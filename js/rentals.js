@@ -302,8 +302,7 @@ function renderVehicleFilters() {
 function renderTwoWheelerFilters() {
   const typeSelect = document.getElementById("vehicleTypeFilter");
   const categorySelect = document.getElementById("vehicleCategoryFilter");
-  const transmissionSelect = document.getElementById("vehicleTransmissionFilter");
-  if (!typeSelect || !categorySelect || !transmissionSelect) return;
+  if (!typeSelect || !categorySelect) return;
 
   const types = Array.from(new Set(allVehicles.map(vehicleType)));
   if (currentFilters.type !== "all" && !types.includes(currentFilters.type)) {
@@ -314,21 +313,11 @@ function renderTwoWheelerFilters() {
     : allVehicles.filter(function (vehicle) { return vehicleType(vehicle) === currentFilters.type; });
   const categories = Array.from(new Set(typeVehicles.map(function (vehicle) {
     return vehicle.category || "other";
+  }).filter(function (category) {
+    return category !== "economy";
   })));
   if (currentFilters.category !== "all" && !categories.includes(currentFilters.category)) {
     currentFilters.category = "all";
-  }
-
-  const categoryVehicles = currentFilters.category === "all"
-    ? typeVehicles
-    : typeVehicles.filter(function (vehicle) {
-      return (vehicle.category || "other") === currentFilters.category;
-    });
-  const transmissions = Array.from(new Set(categoryVehicles.map(function (vehicle) {
-    return vehicle.transmission || "Standard";
-  }))).sort(function (a, b) { return a.localeCompare(b); });
-  if (currentFilters.transmission !== "all" && !transmissions.includes(currentFilters.transmission)) {
-    currentFilters.transmission = "all";
   }
 
   typeSelect.innerHTML = [
@@ -339,6 +328,7 @@ function renderTwoWheelerFilters() {
   ].join("");
   typeSelect.value = currentFilters.type;
 
+  categorySelect.hidden = categories.length === 0;
   categorySelect.innerHTML = [
     `<option value="all">${esc(formatText(categories.length > 1 ? "All categories" : "All"))}</option>`,
     ...categories.map(function (category) {
@@ -349,14 +339,6 @@ function renderTwoWheelerFilters() {
     })
   ].join("");
   categorySelect.value = currentFilters.category;
-
-  transmissionSelect.innerHTML = [
-    `<option value="all">${esc(formatText("All Transmissions"))}</option>`,
-    ...transmissions.map(function (transmission) {
-      return `<option value="${esc(transmission)}">${esc(transmission)}</option>`;
-    })
-  ].join("");
-  transmissionSelect.value = currentFilters.transmission;
 }
 
 function renderSeatAndTypeFilters(seatsSelect, categorySelect) {

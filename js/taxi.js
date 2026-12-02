@@ -10,10 +10,17 @@ document.addEventListener("DOMContentLoaded", function () {
   const passengers = document.getElementById("taxiPassengers");
   const message = document.getElementById("taxiMessage");
   const callNow = document.getElementById("taxiCallNow");
+  const currentLocationButton = document.getElementById("useCurrentLocation");
+  const currentLocationStatus = document.getElementById("currentLocationStatus");
   const mapDialog = document.getElementById("taxiMapDialog");
+  const locateMapButton = document.getElementById("locateTaxiMap");
   const mapStatus = document.getElementById("taxiMapStatus");
   let map;
   let mapMarker;
+  let liveLocationMarker;
+  let liveLocationAccuracy;
+  let liveLocationWatchId = null;
+  let centerOnLiveLocation = true;
   let mapTarget;
   let lookupController;
 
@@ -22,14 +29,56 @@ document.addEventListener("DOMContentLoaded", function () {
   const closePickupSuggestions = addLocationSearch(from, document.getElementById("pickupSuggestions"));
   const closeDestinationSuggestions = addLocationSearch(to, document.getElementById("destinationSuggestions"));
 
+  currentLocationButton.addEventListener("click", function () {
+    currentLocationStatus.textContent = "";
+    if (!navigator.geolocation) {
+      currentLocationStatus.textContent = formatText("Your browser does not support location access.");
+      return;
+    }
+
+    currentLocationButton.disabled = true;
+    currentLocationStatus.textContent = formatText("Finding your current location…");
+    navigator.geolocation.getCurrentPosition(async function (position) {
+      try {
+        const place = await reverseGeocode(
+          position.coords.latitude,
+          position.coords.longitude
+        );
+        from.value = place;
+        closePickupSuggestions();
+        currentLocationStatus.textContent = formatText("Pickup set to your current location.");
+      } catch (error) {
+        console.warn("[SY] Could not identify the current location.", error);
+        currentLocationStatus.textContent =
+          formatText("Could not identify your location. Choose on map or enter your pickup manually.");
+      } finally {
+        currentLocationButton.disabled = false;
+      }
+    }, function (error) {
+      const errorMessages = {
+        1: "Location permission was denied. Allow access or enter your pickup manually.",
+        2: "Your location is unavailable right now. Choose on map or enter your pickup manually.",
+        3: "Location request timed out. Please try again or enter your pickup manually."
+      };
+      currentLocationStatus.textContent = formatText(errorMessages[error.code] ||
+        "Could not get your location. Choose on map or enter your pickup manually.");
+      currentLocationButton.disabled = false;
+    }, {
+      enableHighAccuracy: false,
+      timeout: 5000,
+      maximumAge: 60000
+    });
+  });
+
   document.querySelectorAll("[data-map-target]").forEach(function (button) {
     button.addEventListener("click", function () {
       mapTarget = document.getElementById(button.dataset.mapTarget);
+      if (!mapTarget) return;
       closePickupSuggestions();
       closeDestinationSuggestions();
-      mapStatus.textContent = "";
       document.getElementById("taxiMapTitle").textContent =
         formatText(mapTarget === from ? "Choose pickup location" : "Choose destination");
+      mapStatus.textContent = "";
       mapDialog.showModal();
 
       if (!window.L) {
@@ -38,8 +87,8 @@ document.addEventListener("DOMContentLoaded", function () {
       }
       if (!map) {
         map = window.L.map("taxiMap").setView([15.49, 73.83], 11);
-        window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          attribution: "&copy; OpenStreetMap contributors",
+        window.L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+          attribution: "Sources: Esri, HERE, Garmin, USGS, Intermap, INCREMENT P, NRCan, Esri Japan, METI, Esri China (Hong Kong), Esri Korea, Esri (Thailand), NGCC, &copy; OpenStreetMap contributors, and the GIS User Community",
           maxZoom: 19
         }).addTo(map);
         map.on("click", selectMapLocation);
@@ -48,10 +97,48 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 
+  locateMapButton.addEventListener("click", function () {
+    if (!navigator.geolocation) {
+      mapStatus.textContent = formatText("Your browser does not support location access.");
+      return;
+    }
+
+    if (liveLocationWatchId !== null) {
+      navigator.geolocation.clearWatch(liveLocationWatchId);
+    }
+    centerOnLiveLocation = true;
+    locateMapButton.disabled = true;
+    mapStatus.textContent = formatText("Finding your live location…");
+    liveLocationWatchId = navigator.geolocation.watchPosition(updateLiveLocation, function (error) {
+      if (!mapDialog.open) return;
+      const errorMessages = {
+        1: "Location permission was denied. Allow access or choose a point on the map.",
+        2: "Your location is unavailable right now. Try again or choose a point on the map.",
+        3: "Location request timed out. Please try again."
+      };
+      mapStatus.textContent = formatText(errorMessages[error.code] ||
+        "Could not get your location. Choose a point on the map.");
+      locateMapButton.disabled = false;
+      if (error.code === 1) {
+        navigator.geolocation.clearWatch(liveLocationWatchId);
+        liveLocationWatchId = null;
+      }
+    }, {
+      enableHighAccuracy: false,
+      timeout: 5000,
+      maximumAge: 60000
+    });
+  });
+
   document.getElementById("closeTaxiMap").addEventListener("click", function () {
     mapDialog.close();
   });
   mapDialog.addEventListener("close", function () {
+    if (liveLocationWatchId !== null) {
+      navigator.geolocation.clearWatch(liveLocationWatchId);
+      liveLocationWatchId = null;
+    }
+    locateMapButton.disabled = false;
     if (lookupController) lookupController.abort();
   });
 
@@ -93,6 +180,7 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   async function selectMapLocation(event) {
+    if (!mapTarget) return;
     if (lookupController) lookupController.abort();
     lookupController = new AbortController();
     const { lat, lng } = event.latlng;
@@ -100,17 +188,8 @@ document.addEventListener("DOMContentLoaded", function () {
     else mapMarker = window.L.marker(event.latlng).addTo(map);
     mapStatus.textContent = formatText("Finding this place…");
 
-    const url = new URL("https://photon.komoot.io/reverse");
-    url.search = new URLSearchParams({ lat: String(lat), lon: String(lng) });
-
     try {
-      const response = await fetch(url, { signal: lookupController.signal });
-      if (!response.ok) throw new Error("HTTP " + response.status);
-      const result = await response.json();
-      const feature = result.features && result.features[0];
-      const place = feature && formatPlace(feature.properties);
-      if (!place) throw new Error("No place name was found for the selected point.");
-
+      const place = await reverseGeocode(lat, lng, lookupController.signal);
       mapTarget.value = place;
       mapDialog.close();
       mapTarget.focus();
@@ -121,6 +200,56 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     }
   }
+
+  function updateLiveLocation(position) {
+    if (!mapDialog.open) return;
+    const latlng = window.L.latLng(position.coords.latitude, position.coords.longitude);
+    if (liveLocationMarker) {
+      liveLocationMarker.setLatLng(latlng);
+    } else {
+      liveLocationMarker = window.L.circleMarker(latlng, {
+        radius: 8,
+        color: "#fff",
+        weight: 3,
+        fillColor: "#1687e8",
+        fillOpacity: 1,
+        bubblingMouseEvents: false
+      }).addTo(map).bindTooltip(formatText("Your live location"));
+    }
+
+    if (liveLocationAccuracy) {
+      liveLocationAccuracy.setLatLng(latlng).setRadius(position.coords.accuracy);
+    } else {
+      liveLocationAccuracy = window.L.circle(latlng, {
+        radius: position.coords.accuracy,
+        color: "#1687e8",
+        weight: 1,
+        fillColor: "#1687e8",
+        fillOpacity: 0.12,
+        bubblingMouseEvents: false
+      }).addTo(map);
+    }
+
+    if (centerOnLiveLocation) {
+      map.setView(latlng, 16);
+      centerOnLiveLocation = false;
+    }
+    locateMapButton.disabled = false;
+    mapStatus.textContent = formatText("Your live location is shown on the map. Tap the map to select a place.");
+  }
+
+  async function reverseGeocode(lat, lng, signal) {
+    const url = new URL("https://photon.komoot.io/reverse");
+    url.search = new URLSearchParams({ lat: String(lat), lon: String(lng) });
+    const response = await fetch(url, { signal: signal });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const result = await response.json();
+    const feature = result.features && result.features[0];
+    const place = feature && formatPlace(feature.properties);
+    if (!place) throw new Error("No place name was found for the selected point.");
+    return place;
+  }
+
 });
 
 // Show nearby place suggestions; visitors can still type any address manually.

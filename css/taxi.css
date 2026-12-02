@@ -79,6 +79,26 @@
 }
 .map-pick-button:hover { color: var(--sy-navy); text-decoration: underline; }
 
+.live-location-button {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  gap: .4rem;
+  margin-top: .45rem;
+  padding: .2rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--sy-blue);
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.live-location-button:hover { color: var(--sy-navy); text-decoration: underline; }
+.live-location-button:disabled { opacity: .65; cursor: wait; }
+.location-status { margin: .2rem 0 0; color: var(--sy-muted); font-size: .8rem; }
+.location-status:empty { display: none; }
+
 .location-search { position: relative; }
 .location-suggestions {
   position: absolute;
@@ -122,7 +142,29 @@
 .taxi-map-heading h2 { margin: 0; color: var(--sy-navy); font-size: 1.1rem; }
 .taxi-map-heading p { margin: .25rem 0 0; color: var(--sy-muted); font-size: .85rem; }
 .taxi-map-close { width: 40px; height: 40px; border: 0; border-radius: 50%; background: #f0f4f7; color: var(--sy-navy); font-size: 1.6rem; line-height: 1; cursor: pointer; }
+.taxi-map-canvas { position: relative; }
 #taxiMap { height: min(60vh, 440px); min-height: 280px; border-radius: 8px; background: #e8eef2; }
+.taxi-map-location-button {
+  position: absolute;
+  z-index: 1000;
+  top: .75rem;
+  right: .75rem;
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  gap: .4rem;
+  padding: .5rem .75rem;
+  border: 1px solid var(--sy-border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--sy-navy);
+  font: inherit;
+  font-size: .85rem;
+  font-weight: 600;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, .25);
+  cursor: pointer;
+}
+.taxi-map-location-button:disabled { opacity: .7; cursor: wait; }
 .taxi-map-status { min-height: 1.25rem; margin: .6rem 0 0; color: var(--sy-muted); font-size: .85rem; }
 .taxi-map-status:empty { display: none; }
 

@@ -75,6 +75,11 @@
                                     <div class="location-suggestions" id="pickupSuggestions" role="listbox" hidden>
                                     </div>
                                 </div>
+                                <button class="live-location-button" id="useCurrentLocation" type="button">
+                                    <i class="bi bi-crosshair" aria-hidden="true"></i> Use my current location
+                                </button>
+                                <p class="location-status" id="currentLocationStatus" role="status"
+                                    aria-live="polite"></p>
                                 <button class="map-pick-button" type="button" data-map-target="taxiFrom">
                                     <i class="bi bi-geo-alt" aria-hidden="true"></i> Choose on map
                                 </button>
@@ -130,11 +135,16 @@
         <div class="taxi-map-heading">
             <div>
                 <h2 id="taxiMapTitle">Choose a location</h2>
-                <p>Tap the map to set your location.</p>
+                <p>Tap the map to select a pickup or destination, or use My location to show your current position.</p>
             </div>
             <button class="taxi-map-close" id="closeTaxiMap" type="button" aria-label="Close map">&times;</button>
         </div>
-        <div id="taxiMap" aria-label="Map for choosing a taxi location"></div>
+        <div class="taxi-map-canvas">
+            <div id="taxiMap" aria-label="Map for choosing a taxi location"></div>
+            <button class="taxi-map-location-button" id="locateTaxiMap" type="button">
+                <i class="bi bi-crosshair" aria-hidden="true"></i> My location
+            </button>
+        </div>
         <p class="taxi-map-status" id="taxiMapStatus" role="status" aria-live="polite"></p>
     </dialog>
 
