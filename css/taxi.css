@@ -78,7 +78,7 @@ body[data-page="taxi"] #site-header {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.15fr) minmax(0, 1.1fr) minmax(0, .9fr) minmax(0, .9fr) auto;
   align-items: start;
-  gap: .75rem;
+  gap: .55rem;
 }
 .taxi-field { min-width: 0; }
 .taxi-field:focus-within { position: relative; z-index: 5; }
@@ -221,11 +221,13 @@ body[data-page="taxi"] #site-header {
 .taxi-submit {
   display: inline-flex;
   min-height: 52px;
-  align-self: end;
+  grid-column: auto;
+  justify-self: stretch;
+  align-self: stretch;
   align-items: center;
   justify-content: center;
   gap: .5rem;
-  padding: .65rem 1.1rem;
+  padding: .65rem .85rem;
   border-radius: 9px;
   font-size: .88rem;
   white-space: nowrap;
@@ -356,9 +358,129 @@ body[data-page="taxi"] #site-header {
 .taxi-fleet-book:hover { transform: translateY(-1px); background: var(--sy-yellow-2); }
 .taxi-fleet-book:focus-visible { outline: 3px solid var(--sy-blue); outline-offset: 3px; }
 
-@media (max-width: 991.98px) {
+.taxi-pricing-section {
+  padding: .5rem 0 4rem;
+  background: var(--sy-bg);
+}
+.taxi-pricing-section > .container {
+  max-width: 1280px;
+  padding-right: clamp(1rem, 4vw, 3rem);
+  padding-left: clamp(1rem, 4vw, 3rem);
+}
+.taxi-pricing-heading { margin: 0 0 1.15rem; text-align: center; }
+.taxi-pricing-title-row { display: flex; align-items: center; justify-content: center; gap: .8rem; }
+.taxi-pricing-title-row h2 {
+  margin: 0;
+  color: var(--sy-navy);
+  font-size: clamp(1.55rem, 3.2vw, 2.2rem);
+  font-weight: 800;
+}
+.taxi-pricing-title-line { width: 58px; height: 3px; flex: 0 0 auto; border-radius: 2px; background: var(--sy-yellow); }
+.taxi-pricing-heading p { margin: .15rem 0 0; color: var(--sy-text); font-size: .9rem; }
+.taxi-pricing-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .8rem; }
+.taxi-pricing-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: .45rem;
+  grid-column: span 2;
+  padding: .6rem;
+  border: 1px solid var(--sy-border);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: var(--sy-shadow);
+}
+.taxi-pricing-card:nth-child(n+4) { grid-column: span 3; }
+.taxi-pricing-vehicle {
+  display: grid;
+  min-width: 0;
+  justify-items: center;
+  gap: .25rem;
+  text-align: center;
+}
+.taxi-pricing-vehicle > img { display: block; width: 100%; height: 98px; object-fit: contain; }
+.taxi-pricing-vehicle-details { min-width: 0; }
+.taxi-pricing-vehicle h3 { margin: 0; color: var(--sy-navy); font-size: 1rem; font-weight: 800; line-height: 1.2; }
+.taxi-pricing-features {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .25rem .7rem;
+  margin: .3rem 0 0;
+  padding: 0;
+  color: var(--sy-text);
+  font-size: .72rem;
+  font-weight: 600;
+  list-style: none;
+}
+.taxi-pricing-features li { display: inline-flex; align-items: center; gap: .25rem; white-space: nowrap; }
+.taxi-pricing-features i { color: var(--sy-navy-2); }
+.taxi-rate-package,
+.taxi-rate-night { overflow: hidden; border: 1px solid var(--sy-border); border-radius: 6px; }
+.taxi-rate-package-head,
+.taxi-rate-package-values,
+.taxi-rate-night > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.taxi-rate-package-head span {
+  display: grid;
+  min-height: 40px;
+  place-items: center;
+  padding: .3rem .18rem;
+  background: var(--sy-navy);
+  color: #fff;
+  text-align: center;
+  font-size: .61rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.taxi-rate-package-head span + span,
+.taxi-rate-package-values strong + strong,
+.taxi-rate-night > div span + span { border-left: 1px solid var(--sy-border); }
+.taxi-rate-package-values strong {
+  display: grid;
+  min-height: 31px;
+  place-items: center;
+  color: var(--sy-text);
+  font-size: .77rem;
+}
+.taxi-rate-night > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.taxi-rate-night { background: #fff8ee; }
+.taxi-rate-night h4 {
+  margin: 0;
+  padding: .25rem;
+  background: #fff0dc;
+  color: var(--sy-navy);
+  text-align: center;
+  font-size: .67rem;
+  font-weight: 700;
+}
+.taxi-rate-night > div span {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  padding: .3rem .15rem;
+  color: var(--sy-text);
+  text-align: center;
+  font-size: .61rem;
+  line-height: 1.2;
+}
+.taxi-rate-night strong { color: #111827; font-size: .72rem; }
+.taxi-pricing-footer { display: flex; align-items: center; justify-content: center; gap: .45rem; margin-top: auto; }
+.taxi-pricing-footer .taxi-fleet-book { min-height: 34px; padding: .35rem .8rem; font-size: .75rem; white-space: nowrap; }
+
+@media (max-width: 1199.98px) {
   .taxi-booking-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .taxi-submit { grid-column: 1 / -1; }
+  .taxi-submit { grid-column: 1 / -1; justify-self: end; }
+  .taxi-pricing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .taxi-pricing-card,
+  .taxi-pricing-card:nth-child(n+4) { grid-column: auto; }
+  .taxi-pricing-card:last-child { grid-column: 1 / -1; width: min(100%, 720px); justify-self: center; }
+  .taxi-pricing-card:nth-child(n+4) .taxi-pricing-vehicle { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; }
+  .taxi-pricing-card:nth-child(n+4) .taxi-pricing-vehicle-details { text-align: left; }
+  .taxi-pricing-card:nth-child(n+4) .taxi-pricing-features { justify-content: flex-start; }
+}
+
+@media (max-width: 991.98px) {
   .taxi-fleet-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
@@ -369,8 +491,17 @@ body[data-page="taxi"] #site-header {
   }
   .taxi-section { padding-top: 1.25rem; }
   .taxi-booking-fields { grid-template-columns: 1fr; gap: .8rem; }
-  .taxi-submit { grid-column: auto; width: 100%; }
+  .taxi-submit { grid-column: 1 / -1; justify-self: stretch; width: 100%; }
   .taxi-fleet-section { padding: .5rem 0 3rem; }
   .taxi-fleet-grid { grid-template-columns: 1fr; max-width: 440px; margin: 0 auto; }
   .taxi-fleet-image { height: 190px; }
+  .taxi-pricing-section { padding-bottom: 3rem; }
+  .taxi-pricing-grid { grid-template-columns: minmax(0, 1fr); max-width: 520px; margin: 0 auto; }
+  .taxi-pricing-title-row { gap: .45rem; }
+  .taxi-pricing-title-row h2 { font-size: clamp(1.35rem, 6vw, 1.8rem); }
+  .taxi-pricing-title-line { width: clamp(22px, 8vw, 42px); }
+  .taxi-pricing-card:last-child { grid-column: auto; width: auto; }
+  .taxi-pricing-card:nth-child(n+4) .taxi-pricing-vehicle { grid-template-columns: minmax(0, 1fr); }
+  .taxi-pricing-card:nth-child(n+4) .taxi-pricing-vehicle-details { text-align: center; }
+  .taxi-pricing-card:nth-child(n+4) .taxi-pricing-features { justify-content: center; }
 }

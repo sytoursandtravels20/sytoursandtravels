@@ -1,4 +1,4 @@
-// Suggest Goa locations as the visitor types, then send the trip request to WhatsApp.
+// Suggest Goa locations, validate trip details, and send selected taxis to WhatsApp.
 document.addEventListener("DOMContentLoaded", function () {
   const form = document.getElementById("taxiForm");
   if (!form) return;
@@ -12,6 +12,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const taxiVehicle = document.getElementById("taxiVehicle");
   const message = document.getElementById("taxiMessage");
   const selectionStatus = document.getElementById("taxiSelectionStatus");
+  const fleetSection = document.getElementById("taxiFleet");
   const currentLocationButton = document.getElementById("useCurrentLocation");
   const currentLocationStatus = document.getElementById("currentLocationStatus");
   const mapDialog = document.getElementById("taxiMapDialog");
@@ -39,12 +40,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
   document.querySelectorAll("[data-select-taxi]").forEach(function (button) {
     button.addEventListener("click", function () {
+      if (button.classList.contains("taxi-pricing-enquire")) {
+        sendWhatsAppPricingEnquiry(button);
+        return;
+      }
+      if (!validateBooking()) {
+        form.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
       taxiVehicle.value = button.dataset.selectTaxi;
-      selectionStatus.textContent = formatText("Selected: {vehicle}", {
-        vehicle: taxiVehicle.value
-      });
-      form.scrollIntoView({ behavior: "smooth", block: "center" });
-      from.focus({ preventScroll: true });
+      selectionStatus.textContent = formatText("Opening WhatsApp with your trip details…");
+      sendWhatsAppBooking();
     });
   });
 
@@ -171,27 +177,35 @@ document.addEventListener("DOMContentLoaded", function () {
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();
+    if (!validateBooking()) return;
+
+    selectionStatus.textContent = formatText("Choose a taxi below to continue your booking on WhatsApp.");
+    fleetSection.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  function validateBooking() {
     message.textContent = "";
 
     if (!from.value.trim() || !to.value.trim() || !passengers.value) {
       message.textContent = formatText("Please enter both locations and complete all trip details.");
-      return;
+      return false;
     }
     if (!date.value) {
       message.textContent = formatText("Please choose a travel date.");
       date.focus();
-      return;
+      return false;
     }
     if (date.value < localDateString(new Date()) || !date.validity.valid) {
       message.textContent = formatText("Please choose today or a future travel date.");
       date.focus();
-      return;
+      return false;
     }
     if (!time.value || !time.validity.valid) {
       message.textContent = formatText("Please choose a valid pickup time.");
       time.focus();
-      return;
+      return false;
     }
+
     const passengerCount = passengers.value === "custom"
       ? Number(customPassengers.value)
       : Number(passengers.value);
@@ -199,9 +213,16 @@ document.addEventListener("DOMContentLoaded", function () {
         (passengers.value === "custom" && passengerCount < 11)) {
       message.textContent = formatText("Please check the passenger count.");
       if (passengers.value === "custom") customPassengers.focus();
-      return;
+      return false;
     }
 
+    return true;
+  }
+
+  function sendWhatsAppBooking() {
+    const passengerCount = passengers.value === "custom"
+      ? Number(customPassengers.value)
+      : Number(passengers.value);
     const request = [
       formatText("Taxi Booking Request"),
       formatText("Trip type") + ": " + formatText("One Way"),
@@ -209,13 +230,41 @@ document.addEventListener("DOMContentLoaded", function () {
       formatText("To") + ": " + to.value.trim(),
       formatText("Date") + ": " + formatTravelDate(date.value),
       formatText("Pickup time") + ": " + formatPickupTime(time.value),
-      formatText("Passengers") + ": " + passengerCount
+      formatText("Passengers") + ": " + passengerCount,
+      formatText("Taxi category") + ": " + taxiVehicle.value
     ];
-    if (taxiVehicle.value) {
-      request.push(formatText("Taxi category") + ": " + taxiVehicle.value);
-    }
     window.open("https://wa.me/" + CONFIG.company.phoneRaw + "?text=" + encodeURIComponent(request.join("\n")), "_blank", "noopener");
-  });
+  }
+
+  function sendWhatsAppPricingEnquiry(button) {
+    const card = button.closest(".taxi-pricing-card");
+    const packageLabels = card && Array.from(card.querySelectorAll(".taxi-rate-package-head span"));
+    const packageValues = card && Array.from(card.querySelectorAll(".taxi-rate-package-values strong"));
+    const nightCharges = card && Array.from(card.querySelectorAll(".taxi-rate-night > div span"));
+    if (!card || !button.dataset.selectTaxi || packageLabels.length !== 3 ||
+        packageValues.length !== 3 || nightCharges.length !== 2 ||
+        !nightCharges.every(function (charge) { return charge.querySelector("strong"); })) {
+      console.error("[SY] Could not load the selected taxi's pricing details.");
+      message.textContent = formatText("Could not load this taxi's pricing details. Please try again.");
+      return;
+    }
+
+    const request = [
+      formatText("Taxi Enquiry"),
+      formatText("Selected taxi") + ": " + button.dataset.selectTaxi,
+      formatText("Package") + ": " + packageLabels[0].textContent.replace(/\s+/g, " ").trim(),
+      formatText("Package price") + ": " + packageValues[0].textContent.trim(),
+      packageLabels[1].textContent.replace(/\s+/g, " ").trim() + ": " + packageValues[1].textContent.trim(),
+      packageLabels[2].textContent.replace(/\s+/g, " ").trim() + ": " + packageValues[2].textContent.trim()
+    ];
+    nightCharges.forEach(function (charge) {
+      const amount = charge.querySelector("strong");
+      const label = charge.textContent.replace(amount.textContent, "").trim();
+      request.push(formatText("Driver night charge") + " (" + label + "): " + amount.textContent.trim());
+    });
+
+    window.open("https://wa.me/" + CONFIG.company.phoneRaw + "?text=" + encodeURIComponent(request.join("\n")), "_blank", "noopener");
+  }
 
   async function selectMapLocation(event) {
     if (!mapTarget) return;

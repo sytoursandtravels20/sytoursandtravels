@@ -161,7 +161,7 @@
             </div>
         </section>
 
-        <section class="taxi-fleet-section" aria-labelledby="taxiFleetTitle">
+        <section class="taxi-fleet-section" id="taxiFleet" aria-labelledby="taxiFleetTitle">
             <div class="container">
                 <div class="taxi-fleet-heading">
                     <h2 id="taxiFleetTitle">Our Taxi Fleet</h2>
@@ -178,8 +178,7 @@
                             <p class="taxi-fleet-model">Maruti Dzire or Similar</p>
                             <ul class="taxi-fleet-features">
                                 <li><i class="bi bi-people" aria-hidden="true"></i> 4 Passengers</li>
-                                <li><i class="bi bi-briefcase" aria-hidden="true"></i> 2 Luggage</li>
-                                <li><i class="bi bi-snowflake" aria-hidden="true"></i> AC</li>
+                                <li><i class="bi bi-snow" aria-hidden="true"></i> AC</li>
                             </ul>
                             <div class="taxi-fleet-price">From <strong>₹1,199*</strong></div>
                             <button class="taxi-fleet-book" type="button" data-select-taxi="Sedan Taxi - Maruti Dzire or Similar">
@@ -197,8 +196,7 @@
                             <p class="taxi-fleet-model">Maruti Ertiga or Similar</p>
                             <ul class="taxi-fleet-features">
                                 <li><i class="bi bi-people" aria-hidden="true"></i> 6 Passengers</li>
-                                <li><i class="bi bi-briefcase" aria-hidden="true"></i> 4 Luggage</li>
-                                <li><i class="bi bi-snowflake" aria-hidden="true"></i> AC</li>
+                                <li><i class="bi bi-snow" aria-hidden="true"></i> AC</li>
                             </ul>
                             <div class="taxi-fleet-price">From <strong>₹1,799*</strong></div>
                             <button class="taxi-fleet-book" type="button" data-select-taxi="SUV / 6-Seater Taxi - Maruti Ertiga or Similar">
@@ -216,8 +214,7 @@
                             <p class="taxi-fleet-model">Toyota Innova Crysta</p>
                             <ul class="taxi-fleet-features">
                                 <li><i class="bi bi-people" aria-hidden="true"></i> 6–7 Passengers</li>
-                                <li><i class="bi bi-briefcase" aria-hidden="true"></i> 5 Luggage</li>
-                                <li><i class="bi bi-snowflake" aria-hidden="true"></i> AC</li>
+                                <li><i class="bi bi-snow" aria-hidden="true"></i> AC</li>
                             </ul>
                             <div class="taxi-fleet-price">From <strong>₹2,499*</strong></div>
                             <button class="taxi-fleet-book" type="button" data-select-taxi="Premium Taxi - Toyota Innova Crysta">
@@ -235,14 +232,183 @@
                             <p class="taxi-fleet-model">Tempo Traveller</p>
                             <ul class="taxi-fleet-features">
                                 <li><i class="bi bi-people" aria-hidden="true"></i> 12–17 Passengers</li>
-                                <li><i class="bi bi-briefcase" aria-hidden="true"></i> Spacious Luggage</li>
-                                <li><i class="bi bi-snowflake" aria-hidden="true"></i> AC</li>
+                                <li><i class="bi bi-snow" aria-hidden="true"></i> AC</li>
                             </ul>
                             <div class="taxi-fleet-price">From <strong>₹4,999*</strong></div>
                             <button class="taxi-fleet-book" type="button" data-select-taxi="Group Taxi - Tempo Traveller">
                                 Book Now <i class="bi bi-arrow-right" aria-hidden="true"></i>
                             </button>
                         </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="taxi-pricing-section" aria-labelledby="taxiPricingTitle">
+            <div class="container">
+                <header class="taxi-pricing-heading">
+                    <div class="taxi-pricing-title-row">
+                        <span class="taxi-pricing-title-line" aria-hidden="true"></span>
+                        <h2 id="taxiPricingTitle">Choose Your Taxi</h2>
+                        <span class="taxi-pricing-title-line" aria-hidden="true"></span>
+                    </div>
+                    <p>Transparent pricing, comfortable vehicles and professional drivers.</p>
+                </header>
+                <div class="taxi-pricing-grid">
+                    <article class="taxi-pricing-card">
+                        <div class="taxi-pricing-vehicle">
+                            <img src="/assets/images/taxi.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async" />
+                            <div class="taxi-pricing-vehicle-details">
+                                <h3>Swift Dzire</h3>
+                                <ul class="taxi-pricing-features">
+                                    <li><i class="bi bi-people" aria-hidden="true"></i> 4 Seater</li>
+                                    <li><i class="bi bi-snow" aria-hidden="true"></i> AC</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="taxi-rate-package">
+                            <div class="taxi-rate-package-head">
+                                <span>8 Hrs /<br />80 Kms</span>
+                                <span>Extra Km<br />above 80 Km</span>
+                                <span>Extra Hr.<br />(above 8 Hrs, after 6 PM)</span>
+                            </div>
+                            <div class="taxi-rate-package-values">
+                                <strong>₹2,500</strong><strong>₹18</strong><strong>₹200</strong>
+                            </div>
+                        </div>
+                        <div class="taxi-rate-night">
+                            <h4>Driver Night Charges</h4>
+                            <div><span>6 to 11 PM<strong>₹300</strong></span><span>After 12.00 Night<strong>₹500</strong></span></div>
+                        </div>
+                        <footer class="taxi-pricing-footer">
+                            <button class="taxi-fleet-book taxi-pricing-enquire" type="button" data-select-taxi="Swift Dzire">
+                                Enquire Now <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                            </button>
+                        </footer>
+                    </article>
+                    <article class="taxi-pricing-card">
+                        <div class="taxi-pricing-vehicle">
+                            <img src="/assets/images/taxi.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async" />
+                            <div class="taxi-pricing-vehicle-details">
+                                <h3>Toyota Etios</h3>
+                                <ul class="taxi-pricing-features">
+                                    <li><i class="bi bi-people" aria-hidden="true"></i> 4 Seater</li>
+                                    <li><i class="bi bi-snow" aria-hidden="true"></i> AC</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="taxi-rate-package">
+                            <div class="taxi-rate-package-head">
+                                <span>8 Hrs /<br />80 Kms</span>
+                                <span>Extra Km<br />above 80 Km</span>
+                                <span>Extra Hr.<br />(above 8 Hrs, after 6 PM)</span>
+                            </div>
+                            <div class="taxi-rate-package-values">
+                                <strong>₹2,500</strong><strong>₹20</strong><strong>₹200</strong>
+                            </div>
+                        </div>
+                        <div class="taxi-rate-night">
+                            <h4>Driver Night Charges</h4>
+                            <div><span>6 to 11 PM<strong>₹300</strong></span><span>After 12.00 Night<strong>₹500</strong></span></div>
+                        </div>
+                        <footer class="taxi-pricing-footer">
+                            <button class="taxi-fleet-book taxi-pricing-enquire" type="button" data-select-taxi="Toyota Etios">
+                                Enquire Now <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                            </button>
+                        </footer>
+                    </article>
+                    <article class="taxi-pricing-card">
+                        <div class="taxi-pricing-vehicle">
+                            <img src="/assets/images/rental-car.webp" alt="" width="1645" height="956" loading="lazy" decoding="async" />
+                            <div class="taxi-pricing-vehicle-details">
+                                <h3>Maruti Suzuki Ertiga</h3>
+                                <ul class="taxi-pricing-features">
+                                    <li><i class="bi bi-people" aria-hidden="true"></i> 4 Seater</li>
+                                    <li><i class="bi bi-snow" aria-hidden="true"></i> AC</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="taxi-rate-package">
+                            <div class="taxi-rate-package-head">
+                                <span>8 Hrs /<br />80 Kms</span>
+                                <span>Extra Km<br />above 80 Km</span>
+                                <span>Extra Hr.<br />(above 8 Hrs, after 6 PM)</span>
+                            </div>
+                            <div class="taxi-rate-package-values">
+                                <strong>₹3,000</strong><strong>₹25</strong><strong>₹200</strong>
+                            </div>
+                        </div>
+                        <div class="taxi-rate-night">
+                            <h4>Driver Night Charges</h4>
+                            <div><span>6 to 11 PM<strong>₹300</strong></span><span>After 12.00 Night<strong>₹500</strong></span></div>
+                        </div>
+                        <footer class="taxi-pricing-footer">
+                            <button class="taxi-fleet-book taxi-pricing-enquire" type="button" data-select-taxi="Maruti Suzuki Ertiga">
+                                Enquire Now <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                            </button>
+                        </footer>
+                    </article>
+                    <article class="taxi-pricing-card">
+                        <div class="taxi-pricing-vehicle">
+                            <img src="/assets/images/rental-car.webp" alt="" width="1645" height="956" loading="lazy" decoding="async" />
+                            <div class="taxi-pricing-vehicle-details">
+                                <h3>Toyota Innova</h3>
+                                <ul class="taxi-pricing-features">
+                                    <li><i class="bi bi-people" aria-hidden="true"></i> 7 Seater</li>
+                                    <li><i class="bi bi-snow" aria-hidden="true"></i> AC</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="taxi-rate-package">
+                            <div class="taxi-rate-package-head">
+                                <span>8 Hrs /<br />80 Kms</span>
+                                <span>Extra Km<br />above 80 Km</span>
+                                <span>Extra Hr.<br />(above 8 Hrs, after 6 PM)</span>
+                            </div>
+                            <div class="taxi-rate-package-values">
+                                <strong>₹3,500</strong><strong>₹30</strong><strong>₹300</strong>
+                            </div>
+                        </div>
+                        <div class="taxi-rate-night">
+                            <h4>Driver Night Charges</h4>
+                            <div><span>6 to 11 PM<strong>₹300</strong></span><span>After 12.00 Night<strong>₹500</strong></span></div>
+                        </div>
+                        <footer class="taxi-pricing-footer">
+                            <button class="taxi-fleet-book taxi-pricing-enquire" type="button" data-select-taxi="Toyota Innova">
+                                Enquire Now <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                            </button>
+                        </footer>
+                    </article>
+                    <article class="taxi-pricing-card">
+                        <div class="taxi-pricing-vehicle">
+                            <img src="/assets/images/rental-car.webp" alt="" width="1645" height="956" loading="lazy" decoding="async" />
+                            <div class="taxi-pricing-vehicle-details">
+                                <h3>Tempo Traveller</h3>
+                                <ul class="taxi-pricing-features">
+                                    <li><i class="bi bi-people" aria-hidden="true"></i> 12–17 Seater</li>
+                                    <li><i class="bi bi-snow" aria-hidden="true"></i> AC</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="taxi-rate-package">
+                            <div class="taxi-rate-package-head">
+                                <span>8 Hrs /<br />80 Kms</span>
+                                <span>Extra Km<br />above 80 Km</span>
+                                <span>Extra Hr.<br />(above 8 Hrs, after 6 PM)</span>
+                            </div>
+                            <div class="taxi-rate-package-values">
+                                <strong>₹6,000</strong><strong>₹40</strong><strong>₹400</strong>
+                            </div>
+                        </div>
+                        <div class="taxi-rate-night">
+                            <h4>Driver Night Charges</h4>
+                            <div><span>6 to 11 PM<strong>₹500</strong></span><span>After 12.00 Night<strong>₹1,000</strong></span></div>
+                        </div>
+                        <footer class="taxi-pricing-footer">
+                            <button class="taxi-fleet-book taxi-pricing-enquire" type="button" data-select-taxi="Tempo Traveller">
+                                Enquire Now <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                            </button>
+                        </footer>
                     </article>
                 </div>
             </div>
