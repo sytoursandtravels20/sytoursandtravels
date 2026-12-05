@@ -1,19 +1,40 @@
 /* Taxi booking enquiry form, route picker, suggestions, and map dialog. */
-.taxi-hero {
-  padding: 4.5rem 0 4rem;
-  color: #fff;
-  background-color: var(--sy-navy);
-  background-image:
-    linear-gradient(90deg, rgba(10, 37, 64, .9), rgba(10, 37, 64, .48)),
-    url("https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=1400&q=72");
-  background-size: cover;
-  background-position: center;
+body[data-page="taxi"] #site-header {
+  position: relative;
 }
 
-.taxi-hero-inner { max-width: 760px; }
-.taxi-eyebrow { display: inline-block; margin-bottom: .75rem; color: var(--sy-yellow); font-size: .78rem; font-weight: 600; letter-spacing: 2px; }
-.taxi-title { margin: 0; font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 800; line-height: 1.1; }
-.taxi-intro { max-width: 560px; margin: .9rem 0 0; color: #e1eaf2; }
+.taxi-hero {
+  position: relative;
+  isolation: isolate;
+  height: clamp(280px, 25vw, 346px);
+  overflow: hidden;
+  background: #193b54;
+  line-height: 0;
+}
+.taxi-hero::before {
+  position: absolute;
+  z-index: -1;
+  inset: -18px;
+  background: url("/assets/images/taxi-hero-desktop.webp") center / cover no-repeat;
+  content: "";
+  filter: blur(14px);
+  opacity: .7;
+}
+
+.taxi-hero-picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.taxi-hero-image {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: .72;
+}
 .taxi-section { background: var(--sy-bg); }
 [data-page="taxi"] #syNav .sy-nav-actions > .btn-sy { display: none; }
 
@@ -186,7 +207,10 @@
 .taxi-submit:focus-visible { outline: 3px solid var(--sy-yellow); outline-offset: 3px; }
 
 @media (max-width: 767.98px) {
-  .taxi-hero { padding: 3rem 0; }
+  .taxi-hero { height: clamp(200px, 56vw, 260px); }
+  .taxi-hero::before {
+    background-image: url("/assets/images/taxi-hero-mobile.webp");
+  }
   .taxi-form-fields { grid-template-columns: 1fr; gap: .9rem; }
   .route-picker-heading h2 { font-size: 1.05rem; }
 }

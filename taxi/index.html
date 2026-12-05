@@ -21,6 +21,8 @@
     <meta name="theme-color" content="#0A2540" />
     <link rel="icon" type="image/svg+xml" href="/sy-logo.svg" />
     <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" as="image" href="/assets/images/taxi-hero-desktop.webp" media="(min-width: 768px)" fetchpriority="high" />
+    <link rel="preload" as="image" href="/assets/images/taxi-hero-mobile.webp" media="(max-width: 767.98px)" fetchpriority="high" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -42,11 +44,12 @@
 
     <main>
         <section class="taxi-hero">
-            <div class="container taxi-hero-inner">
-                <span class="taxi-eyebrow">TAXI SERVICE IN GOA</span>
-                <h1 class="taxi-title">Book your taxi quickly and easily</h1>
-                <p class="taxi-intro">Share your trip details and our team will confirm availability on WhatsApp.</p>
-            </div>
+            <picture class="taxi-hero-picture">
+                <source media="(max-width: 767.98px)" srcset="/assets/images/taxi-hero-mobile.webp"
+                    width="1579" height="996" />
+                <img class="taxi-hero-image" src="/assets/images/taxi-hero-desktop.webp"
+                    alt="" width="1774" height="887" fetchpriority="high" decoding="async" />
+            </picture>
         </section>
 
         <section class="section taxi-section">

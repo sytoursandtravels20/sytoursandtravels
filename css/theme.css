@@ -213,8 +213,7 @@ html[data-theme="dark"] .sy-footer { border-top: 1px solid var(--sy-border); }
     .contact-hero,
     .offers-page-hero,
     .faq-hero,
-    .legal-hero,
-    .taxi-hero
+    .legal-hero
   ) {
     padding-top: 6.5rem;
   }
