@@ -52,84 +52,199 @@
             </picture>
         </section>
 
-        <section class="section taxi-section">
+        <section class="taxi-section" id="taxiBooking">
             <div class="container">
                 <form class="taxi-form" id="taxiForm" novalidate>
-                    <section class="route-picker" aria-labelledby="routePickerTitle">
-                        <div class="route-picker-heading">
-                            <div>
-                                <span class="route-picker-kicker">YOUR ROUTE</span>
-                                <h2 id="routePickerTitle">Where are you going?</h2>
-                                <p>Type a place and choose a suggestion, or enter the address yourself.</p>
-                            </div>
-                            <button class="route-swap" id="swapRoute" type="button"
-                                aria-label="Swap pickup and destination">
-                                <i class="bi bi-arrow-down-up" aria-hidden="true"></i> Swap
-                            </button>
-                        </div>
-                        <div class="taxi-form-fields taxi-location-fields">
-                            <div class="taxi-field">
-                                <label for="taxiFrom"><i class="bi bi-geo-alt-fill pickup-icon"></i> Pickup</label>
-                                <div class="location-search">
-                                    <input class="form-control" id="taxiFrom" name="from" type="text"
-                                        placeholder="Search pickup location" autocomplete="off"
-                                        aria-autocomplete="list" aria-controls="pickupSuggestions"
-                                        aria-expanded="false" required />
-                                    <div class="location-suggestions" id="pickupSuggestions" role="listbox" hidden>
+                    <div class="taxi-form-heading">
+                        <h1><i class="bi bi-calendar-event-fill" aria-hidden="true"></i> Book Your Taxi Now (One Way)</h1>
+                    </div>
+                    <p class="taxi-selection-status" id="taxiSelectionStatus" role="status" aria-live="polite"></p>
+                    <input id="taxiVehicle" name="vehicle" type="hidden" value="" />
+                    <div class="taxi-booking-fields">
+                        <div class="taxi-field">
+                            <div class="taxi-booking-control">
+                                <i class="bi bi-geo-alt-fill taxi-control-icon" aria-hidden="true"></i>
+                                <div class="taxi-control-content">
+                                    <label for="taxiFrom">Pickup Location</label>
+                                    <div class="location-search">
+                                        <input class="form-control" id="taxiFrom" name="from" type="text"
+                                            placeholder="Select Location" autocomplete="off" aria-autocomplete="list"
+                                            aria-controls="pickupSuggestions" aria-expanded="false" required />
+                                        <div class="location-suggestions" id="pickupSuggestions" role="listbox" hidden></div>
                                     </div>
                                 </div>
+                                <i class="bi bi-chevron-down taxi-control-chevron" aria-hidden="true"></i>
+                            </div>
+                            <div class="taxi-field-utilities">
                                 <button class="live-location-button" id="useCurrentLocation" type="button">
-                                    <i class="bi bi-crosshair" aria-hidden="true"></i> Use my current location
+                                    <i class="bi bi-crosshair" aria-hidden="true"></i> Use my location
                                 </button>
-                                <p class="location-status" id="currentLocationStatus" role="status"
-                                    aria-live="polite"></p>
                                 <button class="map-pick-button" type="button" data-map-target="taxiFrom">
                                     <i class="bi bi-geo-alt" aria-hidden="true"></i> Choose on map
                                 </button>
+                                <button class="map-pick-button" id="swapRoute" type="button">
+                                    <i class="bi bi-arrow-down-up" aria-hidden="true"></i> Swap locations
+                                </button>
                             </div>
-                            <div class="taxi-field">
-                                <label for="taxiTo"><i class="bi bi-flag-fill destination-icon"></i> Destination</label>
-                                <div class="location-search">
-                                    <input class="form-control" id="taxiTo" name="to" type="text"
-                                        placeholder="Search destination" autocomplete="off" aria-autocomplete="list"
-                                        aria-controls="destinationSuggestions" aria-expanded="false" required />
-                                    <div class="location-suggestions" id="destinationSuggestions" role="listbox"
-                                        hidden></div>
+                            <p class="location-status" id="currentLocationStatus" role="status" aria-live="polite"></p>
+                        </div>
+                        <div class="taxi-field">
+                            <div class="taxi-booking-control">
+                                <i class="bi bi-geo-alt-fill taxi-control-icon" aria-hidden="true"></i>
+                                <div class="taxi-control-content">
+                                    <label for="taxiTo">Drop Location</label>
+                                    <div class="location-search">
+                                        <input class="form-control" id="taxiTo" name="to" type="text"
+                                            placeholder="Select Location" autocomplete="off" aria-autocomplete="list"
+                                            aria-controls="destinationSuggestions" aria-expanded="false" required />
+                                        <div class="location-suggestions" id="destinationSuggestions" role="listbox" hidden></div>
+                                    </div>
                                 </div>
+                                <i class="bi bi-chevron-down taxi-control-chevron" aria-hidden="true"></i>
+                            </div>
+                            <div class="taxi-field-utilities">
                                 <button class="map-pick-button" type="button" data-map-target="taxiTo">
                                     <i class="bi bi-geo-alt" aria-hidden="true"></i> Choose on map
                                 </button>
                             </div>
                         </div>
-                    </section>
-
-                    <div class="taxi-details-heading">Trip details</div>
-                    <div class="taxi-form-fields">
                         <div class="taxi-field">
-                            <label for="taxiDate">Travel Date</label>
-                            <input class="form-control" id="taxiDate" name="date" type="date" required />
+                            <div class="taxi-booking-control">
+                                <i class="bi bi-calendar-event-fill taxi-control-icon" aria-hidden="true"></i>
+                                <div class="taxi-control-content">
+                                    <label for="taxiDate">Travel Date</label>
+                                    <input class="form-control" id="taxiDate" name="date" type="date" required />
+                                </div>
+                                <i class="bi bi-chevron-down taxi-control-chevron" aria-hidden="true"></i>
+                            </div>
                         </div>
                         <div class="taxi-field">
-                            <label for="taxiTime">Pickup Time</label>
-                            <input class="form-control" id="taxiTime" name="time" type="time" required />
+                            <div class="taxi-booking-control">
+                                <i class="bi bi-clock-fill taxi-control-icon" aria-hidden="true"></i>
+                                <div class="taxi-control-content">
+                                    <label for="taxiTime">Pickup Time</label>
+                                    <input class="form-control" id="taxiTime" name="time" type="time" required />
+                                </div>
+                                <i class="bi bi-chevron-down taxi-control-chevron" aria-hidden="true"></i>
+                            </div>
                         </div>
                         <div class="taxi-field">
-                            <label for="taxiPassengers">No. of Passengers</label>
-                            <input class="form-control" id="taxiPassengers" name="passengers" type="number"
-                                min="1" step="1" inputmode="numeric" placeholder="e.g. 2" required />
+                            <div class="taxi-booking-control">
+                                <i class="bi bi-person-fill taxi-control-icon" aria-hidden="true"></i>
+                                <div class="taxi-control-content">
+                                    <label for="taxiPassengers">Passengers</label>
+                                    <select class="form-select" id="taxiPassengers" name="passengers" required>
+                                        <option value="1" selected>1 Passenger</option>
+                                        <option value="2">2 Passengers</option>
+                                        <option value="3">3 Passengers</option>
+                                        <option value="4">4 Passengers</option>
+                                        <option value="5">5 Passengers</option>
+                                        <option value="6">6 Passengers</option>
+                                        <option value="7">7 Passengers</option>
+                                        <option value="8">8 Passengers</option>
+                                        <option value="9">9 Passengers</option>
+                                        <option value="10">10 Passengers</option>
+                                        <option value="custom">More than 10</option>
+                                    </select>
+                                    <input class="form-control taxi-passengers-custom" id="taxiPassengersCustom"
+                                        type="number" min="11" step="1" inputmode="numeric"
+                                        placeholder="Enter passenger count" aria-label="Custom passenger count" hidden />
+                                </div>
+                            </div>
                         </div>
-                    </div>
-
-                    <p class="taxi-message" id="taxiMessage" role="status" aria-live="polite"></p>
-                    <div class="taxi-actions">
-                        <a class="taxi-call" id="taxiCallNow" href="tel:+919021954978">
-                            <i class="bi bi-telephone-fill" aria-hidden="true"></i> Call Now
-                        </a>
                         <button class="btn-sy taxi-submit" type="submit">
-                            Book Now <i class="bi bi-whatsapp" aria-hidden="true"></i>
+                            <i class="bi bi-search" aria-hidden="true"></i> Search Taxi
                         </button>
                     </div>
+                    <p class="taxi-message" id="taxiMessage" role="status" aria-live="polite"></p>
                 </form>
+            </div>
+        </section>
+
+        <section class="taxi-fleet-section" aria-labelledby="taxiFleetTitle">
+            <div class="container">
+                <div class="taxi-fleet-heading">
+                    <h2 id="taxiFleetTitle">Our Taxi Fleet</h2>
+                    <p>Choose from a wide range of well-maintained, comfortable taxis</p>
+                </div>
+                <div class="taxi-fleet-grid">
+                    <article class="taxi-fleet-card">
+                        <div class="taxi-fleet-image">
+                            <img src="/assets/images/taxi.webp" alt="" width="1536" height="1024"
+                                loading="lazy" decoding="async" />
+                        </div>
+                        <div class="taxi-fleet-card-content">
+                            <h3>Sedan Taxi</h3>
+                            <p class="taxi-fleet-model">Maruti Dzire or Similar</p>
+                            <ul class="taxi-fleet-features">
+                                <li><i class="bi bi-people" aria-hidden="true"></i> 4 Passengers</li>
+                                <li><i class="bi bi-briefcase" aria-hidden="true"></i> 2 Luggage</li>
+                                <li><i class="bi bi-snowflake" aria-hidden="true"></i> AC</li>
+                            </ul>
+                            <div class="taxi-fleet-price">From <strong>₹1,199*</strong></div>
+                            <button class="taxi-fleet-book" type="button" data-select-taxi="Sedan Taxi - Maruti Dzire or Similar">
+                                Book Now <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </article>
+                    <article class="taxi-fleet-card">
+                        <div class="taxi-fleet-image">
+                            <img src="/assets/images/rental-car.webp" alt="" width="1645" height="956"
+                                loading="lazy" decoding="async" />
+                        </div>
+                        <div class="taxi-fleet-card-content">
+                            <h3>SUV / 6-Seater Taxi</h3>
+                            <p class="taxi-fleet-model">Maruti Ertiga or Similar</p>
+                            <ul class="taxi-fleet-features">
+                                <li><i class="bi bi-people" aria-hidden="true"></i> 6 Passengers</li>
+                                <li><i class="bi bi-briefcase" aria-hidden="true"></i> 4 Luggage</li>
+                                <li><i class="bi bi-snowflake" aria-hidden="true"></i> AC</li>
+                            </ul>
+                            <div class="taxi-fleet-price">From <strong>₹1,799*</strong></div>
+                            <button class="taxi-fleet-book" type="button" data-select-taxi="SUV / 6-Seater Taxi - Maruti Ertiga or Similar">
+                                Book Now <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </article>
+                    <article class="taxi-fleet-card">
+                        <div class="taxi-fleet-image">
+                            <img src="/assets/images/rental-car.webp" alt="" width="1645" height="956"
+                                loading="lazy" decoding="async" />
+                        </div>
+                        <div class="taxi-fleet-card-content">
+                            <h3>Premium Taxi</h3>
+                            <p class="taxi-fleet-model">Toyota Innova Crysta</p>
+                            <ul class="taxi-fleet-features">
+                                <li><i class="bi bi-people" aria-hidden="true"></i> 6–7 Passengers</li>
+                                <li><i class="bi bi-briefcase" aria-hidden="true"></i> 5 Luggage</li>
+                                <li><i class="bi bi-snowflake" aria-hidden="true"></i> AC</li>
+                            </ul>
+                            <div class="taxi-fleet-price">From <strong>₹2,499*</strong></div>
+                            <button class="taxi-fleet-book" type="button" data-select-taxi="Premium Taxi - Toyota Innova Crysta">
+                                Book Now <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </article>
+                    <article class="taxi-fleet-card">
+                        <div class="taxi-fleet-image">
+                            <img src="/assets/images/taxi.webp" alt="" width="1536" height="1024"
+                                loading="lazy" decoding="async" />
+                        </div>
+                        <div class="taxi-fleet-card-content">
+                            <h3>Group Taxi</h3>
+                            <p class="taxi-fleet-model">Tempo Traveller</p>
+                            <ul class="taxi-fleet-features">
+                                <li><i class="bi bi-people" aria-hidden="true"></i> 12–17 Passengers</li>
+                                <li><i class="bi bi-briefcase" aria-hidden="true"></i> Spacious Luggage</li>
+                                <li><i class="bi bi-snowflake" aria-hidden="true"></i> AC</li>
+                            </ul>
+                            <div class="taxi-fleet-price">From <strong>₹4,999*</strong></div>
+                            <button class="taxi-fleet-book" type="button" data-select-taxi="Group Taxi - Tempo Traveller">
+                                Book Now <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </article>
+                </div>
             </div>
         </section>
     </main>

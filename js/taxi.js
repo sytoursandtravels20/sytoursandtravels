@@ -8,8 +8,10 @@ document.addEventListener("DOMContentLoaded", function () {
   const date = document.getElementById("taxiDate");
   const time = document.getElementById("taxiTime");
   const passengers = document.getElementById("taxiPassengers");
+  const customPassengers = document.getElementById("taxiPassengersCustom");
+  const taxiVehicle = document.getElementById("taxiVehicle");
   const message = document.getElementById("taxiMessage");
-  const callNow = document.getElementById("taxiCallNow");
+  const selectionStatus = document.getElementById("taxiSelectionStatus");
   const currentLocationButton = document.getElementById("useCurrentLocation");
   const currentLocationStatus = document.getElementById("currentLocationStatus");
   const mapDialog = document.getElementById("taxiMapDialog");
@@ -24,10 +26,27 @@ document.addEventListener("DOMContentLoaded", function () {
   let mapTarget;
   let lookupController;
 
-  if (callNow) callNow.href = "tel:+" + CONFIG.company.phoneRaw;
   date.min = localDateString(new Date());
+  passengers.addEventListener("change", function () {
+    const needsCustomCount = passengers.value === "custom";
+    customPassengers.hidden = !needsCustomCount;
+    customPassengers.required = needsCustomCount;
+    if (needsCustomCount) customPassengers.focus();
+    else customPassengers.value = "";
+  });
   const closePickupSuggestions = addLocationSearch(from, document.getElementById("pickupSuggestions"));
   const closeDestinationSuggestions = addLocationSearch(to, document.getElementById("destinationSuggestions"));
+
+  document.querySelectorAll("[data-select-taxi]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      taxiVehicle.value = button.dataset.selectTaxi;
+      selectionStatus.textContent = formatText("Selected: {vehicle}", {
+        vehicle: taxiVehicle.value
+      });
+      form.scrollIntoView({ behavior: "smooth", block: "center" });
+      from.focus({ preventScroll: true });
+    });
+  });
 
   currentLocationButton.addEventListener("click", function () {
     currentLocationStatus.textContent = "";
@@ -154,8 +173,13 @@ document.addEventListener("DOMContentLoaded", function () {
     event.preventDefault();
     message.textContent = "";
 
-    if (!from.value.trim() || !to.value.trim() || !date.value || !time.value || !passengers.value) {
+    if (!from.value.trim() || !to.value.trim() || !passengers.value) {
       message.textContent = formatText("Please enter both locations and complete all trip details.");
+      return;
+    }
+    if (!date.value) {
+      message.textContent = formatText("Please choose a travel date.");
+      date.focus();
       return;
     }
     if (date.value < localDateString(new Date()) || !date.validity.valid) {
@@ -163,20 +187,34 @@ document.addEventListener("DOMContentLoaded", function () {
       date.focus();
       return;
     }
-    if (!time.validity.valid || !Number.isInteger(Number(passengers.value)) || Number(passengers.value) < 1) {
-      message.textContent = formatText("Please check the pickup time and passenger count.");
+    if (!time.value || !time.validity.valid) {
+      message.textContent = formatText("Please choose a valid pickup time.");
+      time.focus();
+      return;
+    }
+    const passengerCount = passengers.value === "custom"
+      ? Number(customPassengers.value)
+      : Number(passengers.value);
+    if (!Number.isInteger(passengerCount) || passengerCount < 1 ||
+        (passengers.value === "custom" && passengerCount < 11)) {
+      message.textContent = formatText("Please check the passenger count.");
+      if (passengers.value === "custom") customPassengers.focus();
       return;
     }
 
     const request = [
       formatText("Taxi Booking Request"),
+      formatText("Trip type") + ": " + formatText("One Way"),
       formatText("From") + ": " + from.value.trim(),
       formatText("To") + ": " + to.value.trim(),
       formatText("Date") + ": " + formatTravelDate(date.value),
       formatText("Pickup time") + ": " + formatPickupTime(time.value),
-      formatText("Passengers") + ": " + passengers.value
-    ].join("\n");
-    window.open("https://wa.me/" + CONFIG.company.phoneRaw + "?text=" + encodeURIComponent(request), "_blank", "noopener");
+      formatText("Passengers") + ": " + passengerCount
+    ];
+    if (taxiVehicle.value) {
+      request.push(formatText("Taxi category") + ": " + taxiVehicle.value);
+    }
+    window.open("https://wa.me/" + CONFIG.company.phoneRaw + "?text=" + encodeURIComponent(request.join("\n")), "_blank", "noopener");
   });
 
   async function selectMapLocation(event) {
@@ -288,6 +326,9 @@ function addLocationSearch(input, suggestions) {
           option.className = "location-suggestion";
           option.setAttribute("role", "option");
           option.textContent = place;
+          option.addEventListener("mousedown", function (event) {
+            event.preventDefault();
+          });
           option.addEventListener("click", function () {
             input.value = place;
             suggestions.hidden = true;
@@ -362,10 +403,7 @@ function formatTravelDate(value) {
 }
 
 function formatPickupTime(value) {
-  const [hour, minute] = value.split(":").map(Number);
-  return new Intl.DateTimeFormat("en-IN", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true
-  }).format(new Date(2000, 0, 1, hour, minute));
+  const [hours, minutes] = value.split(":").map(Number);
+  const period = hours < 12 ? "AM" : "PM";
+  return (hours % 12 || 12) + ":" + String(minutes).padStart(2, "0") + " " + period;
 }
