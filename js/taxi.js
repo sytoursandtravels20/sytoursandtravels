@@ -25,6 +25,7 @@ document.addEventListener("DOMContentLoaded", function () {
   let lookupController;
 
   dateTime.min = localDateString(new Date()) + "T00:00";
+  // The native picker icon works on the input; this also opens it from the surrounding control.
   dateTime.closest(".taxi-booking-control").addEventListener("click", function (event) {
     if (event.target === dateTime || event.target.closest("label")) return;
     if (typeof dateTime.showPicker === "function") dateTime.showPicker();

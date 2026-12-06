@@ -56,6 +56,7 @@ function initVisitorEnquiry() {
     console.warn("[SY] Could not check whether the visitor enquiry was previously shown.", error);
   }
 
+  // Delay the modal so it does not interrupt the initial page load; storage prevents repeat prompts.
   window.setTimeout(function () {
     try {
       window.localStorage.setItem(storageKey, "true");

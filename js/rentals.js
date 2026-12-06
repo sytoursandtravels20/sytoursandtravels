@@ -69,6 +69,7 @@ function initRentalPriceInfo() {
     popover.style.left = "0px";
     popover.style.top = "0px";
 
+    // Measure after opening, then clamp to the viewport so the price details stay visible.
     const anchor = summary.getBoundingClientRect();
     const bounds = popover.getBoundingClientRect();
     const margin = 8;

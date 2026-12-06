@@ -10,6 +10,7 @@ Static marketing and booking-enquiry website for SY Tours & Travels.
 | `/about/` | `about/index.html` |
 | `/offers/` | `offers/index.html` |
 | `/rentals/` | `rentals/index.html` |
+| `/two-wheelers/` | `two-wheelers/index.html` |
 | `/taxi/` | `taxi/index.html` |
 | `/activities/` | `activities/index.html` |
 | `/yachts/` | `yachts/index.html` |
