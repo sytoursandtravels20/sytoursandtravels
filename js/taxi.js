@@ -1,18 +1,15 @@
-// Suggest Goa locations, validate trip details, and send selected taxis to WhatsApp.
+// Suggest Goa locations, validate trip details, and send booking and pricing enquiries.
 document.addEventListener("DOMContentLoaded", function () {
   const form = document.getElementById("taxiForm");
   if (!form) return;
 
   const from = document.getElementById("taxiFrom");
   const to = document.getElementById("taxiTo");
-  const date = document.getElementById("taxiDate");
-  const time = document.getElementById("taxiTime");
+  const dateTime = document.getElementById("taxiDateTime");
   const passengers = document.getElementById("taxiPassengers");
   const customPassengers = document.getElementById("taxiPassengersCustom");
-  const taxiVehicle = document.getElementById("taxiVehicle");
   const message = document.getElementById("taxiMessage");
   const selectionStatus = document.getElementById("taxiSelectionStatus");
-  const fleetSection = document.getElementById("taxiFleet");
   const currentLocationButton = document.getElementById("useCurrentLocation");
   const currentLocationStatus = document.getElementById("currentLocationStatus");
   const mapDialog = document.getElementById("taxiMapDialog");
@@ -27,7 +24,12 @@ document.addEventListener("DOMContentLoaded", function () {
   let mapTarget;
   let lookupController;
 
-  date.min = localDateString(new Date());
+  dateTime.min = localDateString(new Date()) + "T00:00";
+  dateTime.closest(".taxi-booking-control").addEventListener("click", function (event) {
+    if (event.target === dateTime || event.target.closest("label")) return;
+    if (typeof dateTime.showPicker === "function") dateTime.showPicker();
+    else dateTime.focus();
+  });
   passengers.addEventListener("change", function () {
     const needsCustomCount = passengers.value === "custom";
     customPassengers.hidden = !needsCustomCount;
@@ -38,19 +40,9 @@ document.addEventListener("DOMContentLoaded", function () {
   const closePickupSuggestions = addLocationSearch(from, document.getElementById("pickupSuggestions"));
   const closeDestinationSuggestions = addLocationSearch(to, document.getElementById("destinationSuggestions"));
 
-  document.querySelectorAll("[data-select-taxi]").forEach(function (button) {
+  document.querySelectorAll(".taxi-pricing-enquire").forEach(function (button) {
     button.addEventListener("click", function () {
-      if (button.classList.contains("taxi-pricing-enquire")) {
-        sendWhatsAppPricingEnquiry(button);
-        return;
-      }
-      if (!validateBooking()) {
-        form.scrollIntoView({ behavior: "smooth", block: "center" });
-        return;
-      }
-      taxiVehicle.value = button.dataset.selectTaxi;
-      selectionStatus.textContent = formatText("Opening WhatsApp with your trip details…");
-      sendWhatsAppBooking();
+      sendWhatsAppPricingEnquiry(button);
     });
   });
 
@@ -179,8 +171,8 @@ document.addEventListener("DOMContentLoaded", function () {
     event.preventDefault();
     if (!validateBooking()) return;
 
-    selectionStatus.textContent = formatText("Choose a taxi below to continue your booking on WhatsApp.");
-    fleetSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    selectionStatus.textContent = formatText("Opening WhatsApp with your trip details…");
+    sendWhatsAppBooking();
   });
 
   function validateBooking() {
@@ -190,19 +182,14 @@ document.addEventListener("DOMContentLoaded", function () {
       message.textContent = formatText("Please enter both locations and complete all trip details.");
       return false;
     }
-    if (!date.value) {
-      message.textContent = formatText("Please choose a travel date.");
-      date.focus();
+    if (!dateTime.value) {
+      message.textContent = formatText("Please choose a travel date and pickup time.");
+      dateTime.focus();
       return false;
     }
-    if (date.value < localDateString(new Date()) || !date.validity.valid) {
+    if (!dateTime.validity.valid) {
       message.textContent = formatText("Please choose today or a future travel date.");
-      date.focus();
-      return false;
-    }
-    if (!time.value || !time.validity.valid) {
-      message.textContent = formatText("Please choose a valid pickup time.");
-      time.focus();
+      dateTime.focus();
       return false;
     }
 
@@ -223,15 +210,15 @@ document.addEventListener("DOMContentLoaded", function () {
     const passengerCount = passengers.value === "custom"
       ? Number(customPassengers.value)
       : Number(passengers.value);
+    const [travelDate, pickupTime] = dateTime.value.split("T");
     const request = [
       formatText("Taxi Booking Request"),
       formatText("Trip type") + ": " + formatText("One Way"),
       formatText("From") + ": " + from.value.trim(),
       formatText("To") + ": " + to.value.trim(),
-      formatText("Date") + ": " + formatTravelDate(date.value),
-      formatText("Pickup time") + ": " + formatPickupTime(time.value),
-      formatText("Passengers") + ": " + passengerCount,
-      formatText("Taxi category") + ": " + taxiVehicle.value
+      formatText("Date") + ": " + formatTravelDate(travelDate),
+      formatText("Pickup time") + ": " + formatPickupTime(pickupTime),
+      formatText("Passengers") + ": " + passengerCount
     ];
     window.open("https://wa.me/" + CONFIG.company.phoneRaw + "?text=" + encodeURIComponent(request.join("\n")), "_blank", "noopener");
   }

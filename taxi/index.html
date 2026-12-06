@@ -56,10 +56,10 @@
             <div class="container">
                 <form class="taxi-form" id="taxiForm" novalidate>
                     <div class="taxi-form-heading">
-                        <h1><i class="bi bi-calendar-event-fill" aria-hidden="true"></i> Book Your Taxi Now (One Way)</h1>
+                        <h1><i class="bi bi-calendar-event-fill" aria-hidden="true"></i> Book Your Taxi Now</h1>
+                        <span class="taxi-trip-type">One Way</span>
                     </div>
                     <p class="taxi-selection-status" id="taxiSelectionStatus" role="status" aria-live="polite"></p>
-                    <input id="taxiVehicle" name="vehicle" type="hidden" value="" />
                     <div class="taxi-booking-fields">
                         <div class="taxi-field">
                             <div class="taxi-booking-control">
@@ -108,22 +108,12 @@
                                 </button>
                             </div>
                         </div>
-                        <div class="taxi-field">
+                        <div class="taxi-field taxi-field-date-time">
                             <div class="taxi-booking-control">
                                 <i class="bi bi-calendar-event-fill taxi-control-icon" aria-hidden="true"></i>
                                 <div class="taxi-control-content">
-                                    <label for="taxiDate">Travel Date</label>
-                                    <input class="form-control" id="taxiDate" name="date" type="date" required />
-                                </div>
-                                <i class="bi bi-chevron-down taxi-control-chevron" aria-hidden="true"></i>
-                            </div>
-                        </div>
-                        <div class="taxi-field">
-                            <div class="taxi-booking-control">
-                                <i class="bi bi-clock-fill taxi-control-icon" aria-hidden="true"></i>
-                                <div class="taxi-control-content">
-                                    <label for="taxiTime">Pickup Time</label>
-                                    <input class="form-control" id="taxiTime" name="time" type="time" required />
+                                    <label for="taxiDateTime">Travel Date &amp; Time</label>
+                                    <input class="form-control" id="taxiDateTime" name="dateTime" type="datetime-local" required />
                                 </div>
                                 <i class="bi bi-chevron-down taxi-control-chevron" aria-hidden="true"></i>
                             </div>
@@ -152,94 +142,17 @@
                                 </div>
                             </div>
                         </div>
-                        <button class="btn-sy taxi-submit" type="submit">
-                            <i class="bi bi-search" aria-hidden="true"></i> Search Taxi
-                        </button>
+                        <div class="taxi-booking-actions">
+                            <button class="taxi-action-button taxi-whatsapp" type="submit">
+                                <i class="bi bi-whatsapp" aria-hidden="true"></i> WhatsApp
+                            </button>
+                            <a class="taxi-action-button taxi-call-now" href="tel:+919021954978">
+                                <i class="bi bi-telephone-fill" aria-hidden="true"></i> Call Now
+                            </a>
+                        </div>
                     </div>
                     <p class="taxi-message" id="taxiMessage" role="status" aria-live="polite"></p>
                 </form>
-            </div>
-        </section>
-
-        <section class="taxi-fleet-section" id="taxiFleet" aria-label="Available taxi fleet">
-            <div class="container">
-                <div class="taxi-fleet-heading">
-                    <p>Choose from a wide range of well-maintained, comfortable taxis</p>
-                </div>
-                <div class="taxi-fleet-grid">
-                    <article class="taxi-fleet-card">
-                        <div class="taxi-fleet-image">
-                            <img src="/assets/images/taxi.webp" alt="" width="1536" height="1024"
-                                loading="lazy" decoding="async" />
-                        </div>
-                        <div class="taxi-fleet-card-content">
-                            <h3>Sedan Taxi</h3>
-                            <p class="taxi-fleet-model">Maruti Dzire or Similar</p>
-                            <ul class="taxi-fleet-features">
-                                <li><i class="bi bi-people" aria-hidden="true"></i> 4 Passengers</li>
-                                <li><i class="bi bi-snow" aria-hidden="true"></i> AC</li>
-                            </ul>
-                            <div class="taxi-fleet-price">From <strong>₹1,199*</strong></div>
-                            <button class="taxi-fleet-book" type="button" data-select-taxi="Sedan Taxi - Maruti Dzire or Similar">
-                                Book Now <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                            </button>
-                        </div>
-                    </article>
-                    <article class="taxi-fleet-card">
-                        <div class="taxi-fleet-image">
-                            <img src="/assets/images/rental-car.webp" alt="" width="1645" height="956"
-                                loading="lazy" decoding="async" />
-                        </div>
-                        <div class="taxi-fleet-card-content">
-                            <h3>SUV / 6-Seater Taxi</h3>
-                            <p class="taxi-fleet-model">Maruti Ertiga or Similar</p>
-                            <ul class="taxi-fleet-features">
-                                <li><i class="bi bi-people" aria-hidden="true"></i> 6 Passengers</li>
-                                <li><i class="bi bi-snow" aria-hidden="true"></i> AC</li>
-                            </ul>
-                            <div class="taxi-fleet-price">From <strong>₹1,799*</strong></div>
-                            <button class="taxi-fleet-book" type="button" data-select-taxi="SUV / 6-Seater Taxi - Maruti Ertiga or Similar">
-                                Book Now <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                            </button>
-                        </div>
-                    </article>
-                    <article class="taxi-fleet-card">
-                        <div class="taxi-fleet-image">
-                            <img src="/assets/images/rental-car.webp" alt="" width="1645" height="956"
-                                loading="lazy" decoding="async" />
-                        </div>
-                        <div class="taxi-fleet-card-content">
-                            <h3>Premium Taxi</h3>
-                            <p class="taxi-fleet-model">Toyota Innova Crysta</p>
-                            <ul class="taxi-fleet-features">
-                                <li><i class="bi bi-people" aria-hidden="true"></i> 6–7 Passengers</li>
-                                <li><i class="bi bi-snow" aria-hidden="true"></i> AC</li>
-                            </ul>
-                            <div class="taxi-fleet-price">From <strong>₹2,499*</strong></div>
-                            <button class="taxi-fleet-book" type="button" data-select-taxi="Premium Taxi - Toyota Innova Crysta">
-                                Book Now <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                            </button>
-                        </div>
-                    </article>
-                    <article class="taxi-fleet-card">
-                        <div class="taxi-fleet-image">
-                            <img src="/assets/images/taxi.webp" alt="" width="1536" height="1024"
-                                loading="lazy" decoding="async" />
-                        </div>
-                        <div class="taxi-fleet-card-content">
-                            <h3>Group Taxi</h3>
-                            <p class="taxi-fleet-model">Tempo Traveller</p>
-                            <ul class="taxi-fleet-features">
-                                <li><i class="bi bi-people" aria-hidden="true"></i> 12–17 Passengers</li>
-                                <li><i class="bi bi-snow" aria-hidden="true"></i> AC</li>
-                            </ul>
-                            <div class="taxi-fleet-price">From <strong>₹4,999*</strong></div>
-                            <button class="taxi-fleet-book" type="button" data-select-taxi="Group Taxi - Tempo Traveller">
-                                Book Now <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                            </button>
-                        </div>
-                    </article>
-                </div>
             </div>
         </section>
 
