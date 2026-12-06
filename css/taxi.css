@@ -350,12 +350,14 @@ body[data-page="taxi"] #site-header {
 }
 .taxi-pricing-heading { margin: 0 0 1.15rem; text-align: center; }
 .taxi-pricing-title-row { display: flex; align-items: center; justify-content: center; gap: .8rem; }
+.taxi-pricing-title-content { display: flex; min-width: 0; align-items: center; justify-content: center; gap: .7rem; }
 .taxi-pricing-title-row h2 {
   margin: 0;
   color: var(--sy-navy);
   font-size: clamp(1.55rem, 3.2vw, 2.2rem);
   font-weight: 800;
 }
+.taxi-pricing-trip-type { min-width: 96px; min-height: 34px; padding: .3rem .75rem; font-size: .82rem; }
 .taxi-pricing-title-line { width: 58px; height: 3px; flex: 0 0 auto; border-radius: 2px; background: var(--sy-yellow); }
 .taxi-pricing-heading p { margin: .15rem 0 0; color: var(--sy-text); font-size: .9rem; }
 .taxi-pricing-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .8rem; }
@@ -479,6 +481,8 @@ body[data-page="taxi"] #site-header {
   .taxi-pricing-section { padding-bottom: 3rem; }
   .taxi-pricing-grid { grid-template-columns: minmax(0, 1fr); max-width: 520px; margin: 0 auto; }
   .taxi-pricing-title-row { gap: .45rem; }
+  .taxi-pricing-title-content { flex-direction: column; gap: .45rem; }
+  .taxi-pricing-trip-type { min-width: 88px; min-height: 32px; font-size: .8rem; }
   .taxi-pricing-title-row h2 { font-size: clamp(1.35rem, 6vw, 1.8rem); }
   .taxi-pricing-title-line { width: clamp(22px, 8vw, 42px); }
   .taxi-pricing-card:last-child { grid-column: auto; width: auto; }
@@ -563,6 +567,107 @@ body[data-page="taxi"] #site-header {
 }
 .taxi-sightseeing-book:hover { transform: translateY(-1px); background: #11743e; color: #fff; }
 .taxi-sightseeing-book:focus-visible { outline: 3px solid var(--sy-yellow); outline-offset: 3px; }
+.taxi-dudhsagar-section { padding-top: 0; }
+.taxi-dudhsagar-card {
+  display: grid;
+  max-width: 900px;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 0;
+  overflow: hidden;
+  margin: 0 auto;
+  padding: 0;
+}
+.taxi-dudhsagar-photo { position: relative; min-height: 320px; overflow: hidden; background: #dce8e7; }
+.taxi-dudhsagar-photo::after {
+  position: absolute;
+  inset: 35% 0 0;
+  background: linear-gradient(transparent, rgba(5, 28, 38, .68));
+  content: "";
+}
+.taxi-dudhsagar-photo img { display: block; width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; }
+.taxi-dudhsagar-photo > span {
+  position: absolute;
+  z-index: 1;
+  right: 1rem;
+  bottom: 1rem;
+  left: 1rem;
+  color: #fff;
+  font-size: .9rem;
+  font-weight: 700;
+}
+.taxi-dudhsagar-photo > span i { margin-right: .35rem; color: var(--sy-yellow); }
+.taxi-dudhsagar-content { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: clamp(1.25rem, 3.5vw, 2.5rem); }
+.taxi-dudhsagar-kicker { margin-bottom: .5rem; color: #9a7200; font-size: .72rem; font-weight: 800; letter-spacing: .12em; }
+.taxi-dudhsagar-content h3 { margin: 0 0 .75rem; color: var(--sy-navy); font-size: clamp(1.2rem, 2.5vw, 1.65rem); font-weight: 800; line-height: 1.25; }
+.taxi-dudhsagar-content p { margin: 0; color: var(--sy-text); font-size: .9rem; line-height: 1.65; }
+.taxi-dudhsagar-content .taxi-sightseeing-book { margin-top: 1.25rem; }
+
+@media (max-width: 767.98px) {
+  .taxi-dudhsagar-card { grid-template-columns: minmax(0, 1fr); }
+  .taxi-dudhsagar-photo { min-height: 230px; }
+  .taxi-dudhsagar-content { padding: 1.25rem; }
+}
+
+.taxi-popular-section { padding: 0 0 2.5rem; background: var(--sy-bg); }
+.taxi-popular-section > .container {
+  max-width: 1120px;
+  padding-right: clamp(1rem, 4vw, 3rem);
+  padding-left: clamp(1rem, 4vw, 3rem);
+}
+.taxi-popular-heading { margin: 0 0 1rem; text-align: center; }
+.taxi-popular-heading h2 { margin: 0; color: var(--sy-navy); font-size: clamp(1.45rem, 3vw, 1.9rem); font-weight: 800; }
+.taxi-popular-heading p { margin: .2rem 0 0; color: var(--sy-text); font-size: .85rem; }
+.taxi-popular-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
+.taxi-popular-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--sy-border);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: var(--sy-shadow);
+}
+.taxi-popular-card > img { display: block; width: 100%; height: 118px; object-fit: cover; }
+.taxi-popular-card-body {
+  display: grid;
+  min-height: 102px;
+  grid-template-columns: minmax(0, 1fr) 34px;
+  align-items: center;
+  gap: .4rem;
+  padding: .65rem;
+}
+.taxi-popular-card h3 { margin: 0 0 .2rem; color: var(--sy-navy); font-size: .9rem; font-weight: 800; line-height: 1.25; }
+.taxi-popular-card p { margin: 0; color: var(--sy-text); font-size: .72rem; line-height: 1.35; }
+.taxi-popular-arrow {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--sy-yellow);
+  color: var(--sy-navy);
+  font-size: 1rem;
+  text-decoration: none;
+  transition: background-color .2s, transform .2s;
+}
+.taxi-popular-arrow:hover { transform: translateX(2px); background: var(--sy-yellow-2); color: var(--sy-navy); }
+.taxi-popular-arrow:focus-visible { outline: 3px solid var(--sy-blue); outline-offset: 3px; }
+
+@media (max-width: 991.98px) {
+  .taxi-popular-grid {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(240px, 44vw);
+    grid-template-columns: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding: 2px .35rem .75rem;
+    scroll-snap-type: x mandatory;
+  }
+  .taxi-popular-card { scroll-snap-align: start; }
+}
+
+@media (max-width: 479.98px) {
+  .taxi-popular-grid { grid-auto-columns: minmax(250px, 84vw); }
+}
 
 .taxi-benefits-section {
   padding: 0 0 3rem;
@@ -630,6 +735,8 @@ body[data-page="taxi"] #site-header {
   .taxi-sightseeing-list li { grid-template-columns: .75rem minmax(0, 1fr); gap: .25rem; padding-bottom: .35rem; }
   .taxi-sightseeing-list i { font-size: .65rem; }
   .taxi-sightseeing-book { min-height: 36px; gap: .3rem; padding: .4rem .3rem; font-size: .72rem; }
+  .taxi-dudhsagar-photo { min-height: 200px; }
+  .taxi-dudhsagar-content { padding: 1rem; }
   .taxi-benefits-section { padding-bottom: 2rem; }
   .taxi-benefits-section > .container { padding-right: .45rem; padding-left: .45rem; }
   .taxi-benefits-strip li {
