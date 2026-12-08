@@ -498,12 +498,13 @@ html[data-theme="dark"] .rental-grid .rental-card:hover {
   .filter-bar-inner { gap: .3rem; }
   .filter-chip { padding: .45rem .85rem; }
   .filter-controls { gap: .5rem; }
+  .rental-filter-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rental-type-controls .filter-select { width: 100%; }
   .filter-select {
     min-width: 0;
-    padding: .4rem .95rem .4rem .4rem;
-    background-position: right .25rem center;
-    font-size: .65rem;
+    padding: .5rem 1.35rem .5rem .65rem;
+    background-position: right .4rem center;
+    font-size: .78rem;
     text-overflow: ellipsis;
   }
   .filter-toggle { width: auto; justify-content: center; padding: .5rem .65rem; font-size: .78rem; }
@@ -562,6 +563,9 @@ html[data-theme="dark"] .rental-grid .rental-card:hover {
 }
 
 @media (max-width: 359.98px) {
-  .rental-filter-options { gap: .35rem; }
+  .rental-filter-options {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .35rem;
+  }
   .filter-toggle { width: 100%; }
 }

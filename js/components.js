@@ -112,6 +112,14 @@ function waLink(message) {
   return "https://wa.me/" + CONFIG.company.phoneRaw + "?text=" + encodeURIComponent(message);
 }
 
+function sharedServicesWhatsAppMessage(companyName) {
+  return [
+    "Hi " + companyName + ", I'd like to enquire about your rentals, water activities, taxi service, and Goa sightseeing packages.",
+    "North Goa: \u20B93,000; South Goa: \u20B93,500; Dudhsagar: \u20B96,500, including breakfast and lunch at a spice plantation.",
+    "Please share availability and booking details."
+  ].join(" ");
+}
+
 function initMobileRentalMenus() {
   const nav = document.querySelector(".mobile-nav");
   if (!nav) return;
@@ -179,7 +187,7 @@ function setHeaderContactLinks() {
   if (phoneLink) phoneLink.href = "tel:+" + CONFIG.company.phoneRaw;
   const bookNowLink = document.getElementById("headerBookNow");
   if (bookNowLink) {
-    bookNowLink.href = waLink("Hi, I'm interested in booking with SY Tours & Travels.");
+    bookNowLink.href = waLink(sharedServicesWhatsAppMessage(CONFIG.company.name));
   }
 }
 
@@ -224,7 +232,7 @@ function applySharedConfig() {
   }
 
   const footerWhatsApp = document.getElementById("footerWhatsApp");
-  if (footerWhatsApp) footerWhatsApp.href = waLink("Hi " + company.name + ", I'd like to enquire about your services.");
+  if (footerWhatsApp) footerWhatsApp.href = waLink(sharedServicesWhatsAppMessage(company.name));
 
   setText("footerYear", new Date().getFullYear());
   setText("footerCompany", company.name);

@@ -230,7 +230,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const packageValues = card && Array.from(card.querySelectorAll(".taxi-rate-package-values strong"));
     const nightCharges = card && Array.from(card.querySelectorAll(".taxi-rate-night > div span"));
     if (!card || !button.dataset.selectTaxi || packageLabels.length !== 3 ||
-        packageValues.length !== 3 || nightCharges.length !== 2 ||
+        packageValues.length !== 3 || nightCharges.length !== 1 ||
         !nightCharges.every(function (charge) { return charge.querySelector("strong"); })) {
       console.error("[SY] Could not load the selected taxi's pricing details.");
       message.textContent = formatText("Could not load this taxi's pricing details. Please try again.");

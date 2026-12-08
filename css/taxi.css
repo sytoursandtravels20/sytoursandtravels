@@ -47,7 +47,7 @@ body[data-page="taxi"] #site-header {
   margin: 0 auto;
   padding: 1rem clamp(1rem, 1.8vw, 1.5rem);
   background: #fff;
-  border: 1px solid var(--sy-border);
+  border: 2px solid #333;
   border-radius: var(--sy-radius);
   box-shadow: var(--sy-shadow);
 }
@@ -249,7 +249,7 @@ body[data-page="taxi"] #site-header {
 
 .taxi-booking-actions {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
   align-self: stretch;
   gap: .45rem;
 }
@@ -274,8 +274,8 @@ body[data-page="taxi"] #site-header {
 }
 .taxi-whatsapp { background: #168b4b; }
 .taxi-whatsapp:hover { background: #11743e; color: #fff; }
-.taxi-call-now { background: var(--sy-navy); }
-.taxi-call-now:hover { background: var(--sy-navy-2); color: #fff; }
+.taxi-call-now { background: var(--sy-yellow); color: var(--sy-navy); }
+.taxi-call-now:hover { background: var(--sy-yellow-2); color: var(--sy-navy); }
 .taxi-action-button:hover { transform: translateY(-1px); }
 .taxi-action-button:focus-visible { outline: 3px solid var(--sy-yellow); outline-offset: 3px; }
 
@@ -400,6 +400,7 @@ body[data-page="taxi"] #site-header {
 .taxi-pricing-features i { color: var(--sy-navy-2); }
 .taxi-rate-package,
 .taxi-rate-night { overflow: hidden; border: 1px solid var(--sy-border); border-radius: 6px; }
+.taxi-rate-night-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: .45rem; }
 .taxi-rate-package-head,
 .taxi-rate-package-values,
 .taxi-rate-night > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -425,7 +426,7 @@ body[data-page="taxi"] #site-header {
   color: var(--sy-text);
   font-size: .77rem;
 }
-.taxi-rate-night > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.taxi-rate-night > div { grid-template-columns: minmax(0, 1fr); }
 .taxi-rate-night { background: #fff8ee; }
 .taxi-rate-night h4 {
   margin: 0;
@@ -448,7 +449,7 @@ body[data-page="taxi"] #site-header {
   line-height: 1.2;
 }
 .taxi-rate-night strong { color: #111827; font-size: .72rem; }
-.taxi-pricing-footer { display: flex; align-items: center; justify-content: center; gap: .45rem; margin-top: auto; }
+.taxi-pricing-footer { display: flex; align-items: center; justify-content: center; gap: .45rem; }
 .taxi-pricing-footer .taxi-fleet-book { min-height: 34px; padding: .35rem .8rem; font-size: .75rem; white-space: nowrap; }
 
 @media (max-width: 1199.98px) {
@@ -469,16 +470,28 @@ body[data-page="taxi"] #site-header {
     background-image: url("/assets/images/taxi-hero-mobile.webp");
   }
   .taxi-section { padding-top: 1.25rem; }
-  .taxi-form-heading h1 { font-size: 1.05rem; }
+  .taxi-form-heading {
+    flex-wrap: nowrap;
+    gap: clamp(.4rem, 3vw, 1rem);
+    margin-bottom: .9rem;
+  }
+  .taxi-form-heading h1 {
+    min-width: 0;
+    gap: .3rem;
+    font-size: clamp(.7rem, 4.5vw, 1.05rem);
+    white-space: nowrap;
+  }
+  .taxi-form-heading h1 i { font-size: 1.15rem; }
   .taxi-trip-type {
-    min-width: 88px;
+    min-width: 0;
     min-height: 32px;
-    padding: .35rem .75rem;
-    font-size: .8rem;
+    padding: .35rem .5rem;
+    font-size: clamp(.68rem, 3.8vw, .8rem);
   }
   .taxi-booking-fields { grid-template-columns: 1fr; gap: .8rem; }
   .taxi-booking-actions { grid-column: 1 / -1; justify-self: stretch; width: 100%; }
-  .taxi-pricing-section { padding-bottom: 3rem; }
+  .taxi-call-now { gap: .2rem; padding-right: .15rem; padding-left: .15rem; font-size: .68rem; }
+  .taxi-pricing-section { padding: 1.25rem 0 3rem; }
   .taxi-pricing-grid { grid-template-columns: minmax(0, 1fr); max-width: 520px; margin: 0 auto; }
   .taxi-pricing-title-row { gap: .45rem; }
   .taxi-pricing-title-content { flex-direction: column; gap: .45rem; }
@@ -529,6 +542,12 @@ body[data-page="taxi"] #site-header {
   font-size: 1.15rem;
   font-weight: 800;
 }
+.taxi-sightseeing-price {
+  margin: -.4rem 0 .85rem;
+  color: var(--sy-muted);
+  font-size: .9rem;
+}
+.taxi-sightseeing-price strong { color: var(--sy-navy); font-size: 1.05rem; }
 .taxi-sightseeing-list {
   display: grid;
   gap: .55rem;
@@ -600,6 +619,7 @@ body[data-page="taxi"] #site-header {
 .taxi-dudhsagar-kicker { margin-bottom: .5rem; color: #9a7200; font-size: .72rem; font-weight: 800; letter-spacing: .12em; }
 .taxi-dudhsagar-content h3 { margin: 0 0 .75rem; color: var(--sy-navy); font-size: clamp(1.2rem, 2.5vw, 1.65rem); font-weight: 800; line-height: 1.25; }
 .taxi-dudhsagar-content p { margin: 0; color: var(--sy-text); font-size: .9rem; line-height: 1.65; }
+.taxi-dudhsagar-content .taxi-dudhsagar-price { margin-bottom: .35rem; color: var(--sy-navy); font-size: 1.1rem; font-weight: 800; }
 .taxi-dudhsagar-content .taxi-sightseeing-book { margin-top: 1.25rem; }
 
 @media (max-width: 767.98px) {
