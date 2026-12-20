@@ -344,6 +344,10 @@ function openCatalogGallery(dialog, item, isWaterTrip) {
       </button>
       <div class="package-detail-hero">
         <img src="${esc(images[0] || item.image)}" alt="${esc(title)}" fetchpriority="high">
+        <div class="package-detail-hero-copy">
+          <span>${esc(tripType || category || "Goa Experience")}</span>
+          <h1>${esc(title)}</h1>
+        </div>
       </div>
       <div class="package-detail-facts">
         <div><small>Duration</small><strong>${esc(duration)}</strong></div>
