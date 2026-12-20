@@ -35,19 +35,20 @@
     <link href="css/header.css" rel="stylesheet" />
     <link href="css/footer.css?v=20261028-1639" rel="stylesheet" />
     <link href="css/theme.css?v=20261106-1733" rel="stylesheet" />
-    <link href="css/activities.css" rel="stylesheet" />
+    <link href="css/activities.css?v=20261220-0938" rel="stylesheet" />
 </head>
 
-<body data-page="activities">
+<body data-page="activities" aria-busy="true">
     <header id="site-header"></header>
 
     <main>
-        <section class="activities-hero">
+        <section class="activities-hero category-hero">
             <div class="container activities-hero-inner">
-                <span class="activities-eyebrow">WATER ACTIVITIES IN GOA</span>
-                <h1 class="activities-title">Make Waves In Goa</h1>
-                <p class="activities-intro">Dive in, head out, or slow down on the river. Find an experience for your kind of day.</p>
-                <a class="btn-sy btn-lg" href="/activities/#activities">Explore Water Activities <i class="bi bi-arrow-down"></i></a>
+                    <div class="activity-heading">
+                        <span class="activities-eyebrow">EXPLORE GOA · 13 EXPERIENCES</span>
+                        <h1 class="activities-title">Water Sports</h1>
+                        <p class="activities-intro">Feel the adrenaline rush with Goa's best water sports. From jet skiing to parasailing, banana boat rides to combo packages — we have the ultimate aquatic adventure for every thrill-seeker.</p>
+                    </div>
             </div>
         </section>
 
@@ -55,25 +56,31 @@
             <div class="container">
                 <div class="section-head">
                     <div>
-                        <h2 class="section-title">Find Your Goa Experience</h2>
-                        <p class="section-sub">Choose an activity and ask us about availability.</p>
+                            <span class="activities-section-eyebrow">FIND YOUR EXPERIENCE</span>
+                            <h2 class="section-title">Water Sports Packages</h2>
+                            <p class="section-sub">Choose an activity and enquire about availability.</p>
                     </div>
                 </div>
                 <!-- Filter options are created from distinct type/category values in the Activities sheet. -->
-                <div class="catalog-filters" id="activityCatalogFilters"></div>
-                <div class="activity-grid" id="experiencesGrid"></div>
-            </div>
-        </section>
-
-        <section class="section section-alt" id="why">
-            <div class="container">
-                <div class="section-head">
-                    <div>
-                        <h2 class="section-title">Book With Local Support</h2>
-                        <p class="section-sub">Straightforward prices and help from a team that knows Goa.</p>
+                <nav class="activity-category-links" aria-label="Activity categories">
+                    <button class="activity-category-pill is-active" type="button" data-category-filter="all" aria-current="page">All Activities</button>
+                    <button class="activity-category-pill" type="button" data-category-filter="Water Sports">Water Sports</button>
+                    <button class="activity-category-pill" type="button" data-category-filter="Scuba Diving">Scuba Diving</button>
+                    <button class="activity-category-pill" type="button" data-category-filter="Combo">Combos</button>
+                    <button class="activity-category-pill" type="button" data-category-filter="Adventure Combo">Adventure</button>
+                </nav>
+                <div class="activity-catalog-tools">
+                        <label class="activity-catalog-sort">
+                            <span class="visually-hidden">Sort water sports</span>
+                            <select id="activityCatalogSort" aria-label="Sort water sports">
+                                <option value="featured">Featured</option>
+                                <option value="price-asc">Price: low to high</option>
+                                <option value="price-desc">Price: high to low</option>
+                            </select>
+                        </label>
                     </div>
-                </div>
-                <div class="why-grid" id="whyGrid"></div>
+                    <p class="activity-results-note" id="activityCatalogCount" aria-live="polite"></p>
+                <div class="activity-grid" id="experiencesGrid"></div>
             </div>
         </section>
 
@@ -96,8 +103,8 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
     <script src="js/config.js" defer></script>
     <script src="js/data.js" defer></script>
-    <script src="js/components.js?v=20261106-1738" defer></script>
-    <script src="js/main.js" defer></script>
+    <script src="js/components.js?v=20261220-0936" defer></script>
+    <script src="js/main.js?v=20261220-0936" defer></script>
 </body>
 
 </html>

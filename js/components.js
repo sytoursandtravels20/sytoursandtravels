@@ -356,14 +356,41 @@ function vehicleCategoryLabel(category, label) {
 }
 
 function activityCard(a, index) {
+  if (document.body.dataset.page !== "activities") {
+    return `
+      <button class="activity-card" type="button" data-activity-index="${index}"
+            aria-haspopup="dialog" aria-label="View ${esc(a.name)} activity details">
+        <img src="${esc(a.image)}" alt="" loading="lazy" decoding="async">
+        <span class="activity-card-caption">
+          <span class="activity-card-title">${esc(a.name)}</span>
+        </span>
+      </button>`;
+  }
+  const discount = Number(a.originalPrice) > Number(a.price)
+    ? Math.round((1 - Number(a.price) / Number(a.originalPrice)) * 100)
+    : 0;
   return `
-    <button class="activity-card" type="button" data-activity-index="${index}"
-          aria-haspopup="dialog" aria-label="View ${esc(a.name)} activity details">
-      <img src="${esc(a.image)}" alt="" loading="lazy" decoding="async">
-      <span class="activity-card-caption">
-        <span class="activity-card-title">${esc(a.name)}</span>
-      </span>
-    </button>`;
+    <article class="card activity-card" data-activity-index="${index}">
+      <button class="card-photo-button" type="button" aria-haspopup="dialog" aria-label="View ${esc(a.name)} activity details">
+        <img class="card-img" src="${esc(a.image)}" alt="${esc(a.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+        ${discount ? `<span class="discount">${discount}% OFF</span>` : ""}
+      </button>
+      <div class="card-body">
+        <span class="eyebrow">${esc(catalogLabel(a.category || "Water Sports"))}</span>
+        <h3><button class="title-button" type="button" aria-haspopup="dialog">${esc(a.name)}</button></h3>
+        ${a.description ? `<p class="catalog-description">${esc(a.description)}</p>` : ""}
+        ${a.meta ? `<div class="card-meta">◷ ${esc(a.meta)} &nbsp; ♧ Up to 10</div>` : ""}
+        <div class="card-bottom">
+          <div>
+            <strong class="price">₹${fmtPrice(a.price)}</strong>
+            ${a.originalPrice && Number(a.originalPrice) > Number(a.price) ? `<del>₹${fmtPrice(a.originalPrice)}</del>` : ""}
+            <small>${esc(a.unit)}</small>
+          </div>
+          <button class="text-link card-enquire" type="button" aria-haspopup="dialog">Enquire →</button>
+        </div>
+        <button class="category-view" type="button" aria-haspopup="dialog">View experience →</button>
+      </div>
+    </article>`;
 }
 
 function activityImages(activity) {
@@ -463,8 +490,32 @@ async function loadRentalInventory() {
 
 async function loadActivities() {
   const label = "activities";
-  const fallback = getCachedCatalog(CONFIG.activitiesCsvUrl, parseActivitiesCsv, LOCAL_DATA.activities, label);
-  return loadCatalogCsv(CONFIG.activitiesCsvUrl, parseActivitiesCsv, fallback, label);
+  const cached = getCachedCatalog(CONFIG.activitiesCsvUrl, parseActivitiesCsv, LOCAL_DATA.activities, label);
+  const fallback = mergeActivityCatalog(cached, LOCAL_DATA.activities);
+  return loadCatalogCsv(
+    CONFIG.activitiesCsvUrl,
+    function (csv) { return mergeActivityCatalog(parseActivitiesCsv(csv), LOCAL_DATA.activities); },
+    fallback,
+    label
+  );
+}
+
+function mergeActivityCatalog(primary, fallback) {
+  const liveByName = new Map((primary || []).map(function (item) {
+    return [String(item.name || "").trim().toLowerCase(), item];
+  }));
+  return (fallback || []).map(function (fallbackItem) {
+    const key = String(fallbackItem.name || "").trim().toLowerCase();
+    const liveItem = liveByName.get(key);
+    if (!liveItem) return fallbackItem;
+    return Object.assign({}, fallbackItem, liveItem, {
+      image: fallbackItem.image,
+      galleryImages: liveItem.galleryImages && liveItem.galleryImages.length
+        ? liveItem.galleryImages
+        : fallbackItem.galleryImages,
+      originalPrice: fallbackItem.originalPrice
+    });
+  });
 }
 
 async function loadWaterTrips() {
@@ -754,6 +805,10 @@ function parseActivitiesCsv(csv) {
   columns.pricedetails = headers.indexOf("pricedetails");
   columns.description = headers.indexOf("description");
   columns.galleryimages = headers.indexOf("galleryimages");
+  columns.originalprice = headers.indexOf("originalprice");
+  columns.duration = headers.indexOf("duration");
+  columns.groupsize = headers.indexOf("groupsize");
+  columns.location = headers.indexOf("location");
   const localByName = new Map(LOCAL_DATA.activities.map(function (activity) {
     return [activity.name.trim().toLowerCase(), activity];
   }));
@@ -776,7 +831,9 @@ function parseActivitiesCsv(csv) {
         .split("|").map(function (image) { return image.trim(); }).filter(Boolean),
       description: ((columns.description >= 0 ? row[columns.description] : "") || (local && local.description) || "").trim(),
       details: detailsValue,
-      priceDetails: detailsValue
+      priceDetails: detailsValue,
+      originalPrice: (columns.originalprice >= 0 ? parseCatalogPrice(row[columns.originalprice], index + 2) : 0)
+        || (local && local.originalPrice) || 0
     };
     if (!activity.name || !activity.meta || !activity.unit || !activity.image) {
       throw new Error("Activities row " + (index + 2) + " is missing required information.");

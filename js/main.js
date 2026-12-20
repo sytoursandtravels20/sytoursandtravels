@@ -6,9 +6,24 @@ const activityCatalogFilters = { type: "all", category: "all" };
 const waterTripCatalogFilters = { type: "all", category: "all" };
 let activityItemsForGallery = [];
 let waterTripItemsForGallery = [];
+const activityCatalogState = { sort: "featured" };
+let renderedActivityItems = [];
 
 document.addEventListener("DOMContentLoaded", async function () {
   initActivityGallery();
+
+  document.querySelectorAll("[data-category-filter]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      const filter = button.dataset.categoryFilter;
+      document.querySelectorAll("[data-category-filter]").forEach(function (item) {
+        item.classList.toggle("is-active", item === button);
+        item.toggleAttribute("aria-current", item === button);
+      });
+      const value = filter === "all" ? "all" : filter;
+      activityCatalogFilters.category = value;
+      renderExperiences(renderedActivityItems);
+    });
+  });
 
   const componentsReady = Promise.all([
     loadComponent("site-header", "components/header.html"),
@@ -182,12 +197,52 @@ function applyConfig() {
 function renderExperiences(activities) {
   const el = document.getElementById("experiencesGrid");
   const items = activities || [];
+  renderedActivityItems = items;
+  const scrollY = window.scrollY;
   renderSheetCatalogFilters("activityCatalogFilters", items, activityCatalogFilters, function () {
     renderExperiences(items);
   });
   if (el) {
-    activityItemsForGallery = filterSheetCatalog(items, activityCatalogFilters);
+    const sortSelect = document.getElementById("activityCatalogSort");
+    if (sortSelect && sortSelect.dataset.bound !== "true") {
+      sortSelect.dataset.bound = "true";
+      sortSelect.addEventListener("change", function () {
+        activityCatalogState.sort = sortSelect.value;
+        renderExperiences(items);
+      });
+    }
+    if (sortSelect) sortSelect.value = activityCatalogState.sort;
+
+    const catalogueFiltersForButtons = {
+      type: activityCatalogFilters.type,
+      category: "all"
+    };
+    activityItemsForGallery = filterSheetCatalog(items, catalogueFiltersForButtons);
+    if (activityCatalogFilters.category !== "all") {
+      const categoryFilter = activityCatalogFilters.category;
+      activityItemsForGallery = activityItemsForGallery.filter(function (item) {
+        if (categoryFilter === "Combo") {
+          return /combo/i.test(item.category || "");
+        }
+        return (item.category || "").toLowerCase() === categoryFilter.toLowerCase();
+      });
+    }
+    if (activityCatalogState.sort === "price-asc") {
+      activityItemsForGallery.sort(function (a, b) { return Number(a.price) - Number(b.price); });
+    } else if (activityCatalogState.sort === "price-desc") {
+      activityItemsForGallery.sort(function (a, b) { return Number(b.price) - Number(a.price); });
+    }
+    const count = document.getElementById("activityCatalogCount");
+    if (count) {
+      count.textContent = activityItemsForGallery.length + " " +
+        (activityItemsForGallery.length === 1 ? "experience" : "experiences");
+    }
     el.innerHTML = activityItemsForGallery.map(activityCard).join("");
+    document.body.classList.add("catalog-ready");
+    document.body.setAttribute("aria-busy", "false");
+    window.requestAnimationFrame(function () {
+      window.scrollTo({ top: scrollY, left: window.scrollX, behavior: "auto" });
+    });
   }
 }
 
@@ -198,6 +253,24 @@ function initActivityGallery() {
   document.body.appendChild(dialog);
 
   document.addEventListener("click", function (event) {
+    const directEnquiry = event.target instanceof Element
+      ? event.target.closest(".card-enquire")
+      : null;
+    if (directEnquiry) {
+      const card = directEnquiry.closest(".activity-card");
+      if (card) {
+        const index = Number(card.dataset.activityIndex);
+        const item = activityItemsForGallery[index];
+        if (item) {
+          event.preventDefault();
+          const message = "Hi " + CONFIG.company.name + ", I'm interested in the " + item.name +
+            " experience (" + String(item.meta || "") + ") at ₹" + fmtPrice(item.price) +
+            " " + String(item.unit || "") + ". Kindly share availability. Thank you.";
+          window.open(waLink(message), "_blank", "noopener,noreferrer");
+          return;
+        }
+      }
+    }
     const card = event.target instanceof Element
       ? event.target.closest(".activity-card, .water-trip-card, .home-water-trip-card")
       : null;
@@ -211,6 +284,15 @@ function initActivityGallery() {
   });
 
   dialog.addEventListener("click", function (event) {
+    const detailTab = event.target instanceof Element
+      ? event.target.closest("[data-detail-section]")
+      : null;
+    if (detailTab) {
+      event.preventDefault();
+      const section = dialog.querySelector("#" + detailTab.dataset.detailSection);
+      if (section) section.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
     const button = event.target instanceof Element ? event.target.closest("[data-gallery-action]") : null;
     if (button) {
       const action = button.dataset.galleryAction;
@@ -241,6 +323,14 @@ function openCatalogGallery(dialog, item, isWaterTrip) {
   const unit = String(item.unit || "");
   const tripType = isWaterTrip ? catalogTypeLabel(item.type) : "";
   const category = isWaterTrip && item.category ? catalogLabel(item.category) : "";
+  const metaParts = meta.split(" · ");
+  const duration = metaParts[0] || "Duration on request";
+  const location = metaParts.slice(1).join(" · ") || "Goa";
+  const originalPrice = Number(item.originalPrice || 0);
+  const saving = originalPrice > Number(item.price) ? originalPrice - Number(item.price) : 0;
+  const savingPercent = originalPrice > Number(item.price)
+    ? Math.round((1 - Number(item.price) / originalPrice) * 100)
+    : 0;
   const message =
     "Hi " + CONFIG.company.name + ", I'm interested in the " + title +
     (isWaterTrip ? " (" + tripType + (category ? ", " + category : "") + ", " + meta + ")" : " experience (" + meta + ")") +
@@ -248,58 +338,83 @@ function openCatalogGallery(dialog, item, isWaterTrip) {
     ". Kindly share availability. Thank you.";
 
   dialog.innerHTML = `
-    <div class="activity-dialog-header">
-      <h2 id="activityDialogTitle">${esc(title)}</h2>
-      <button class="activity-dialog-close" type="button" data-gallery-action="close" aria-label="Close activity details">
+    <div class="package-detail">
+      <button class="package-detail-close" type="button" data-gallery-action="close" aria-label="Close activity details">
         <i class="bi bi-x-lg" aria-hidden="true"></i>
       </button>
-    </div>
-    <div class="activity-gallery-viewer">
-      <button class="activity-gallery-arrow is-previous" type="button" data-gallery-action="move" data-gallery-move="-1" aria-label="Previous photo"${images.length < 2 ? " hidden" : ""}>
-        <i class="bi bi-chevron-left" aria-hidden="true"></i>
-      </button>
-      <div class="activity-gallery-track" aria-label="Photos of ${esc(title)}" tabindex="0">
-        ${images.map(function (image, index) {
-          return `<figure class="activity-gallery-slide"><img src="${esc(image)}" alt="${esc(title)} photo ${index + 1}"${index ? ' loading="lazy"' : ""}></figure>`;
-        }).join("")}
+      <div class="package-detail-hero">
+        <img src="${esc(images[0] || item.image)}" alt="${esc(title)}" fetchpriority="high">
       </div>
-      <button class="activity-gallery-arrow is-next" type="button" data-gallery-action="move" data-gallery-move="1" aria-label="Next photo"${images.length < 2 ? " hidden" : ""}>
-        <i class="bi bi-chevron-right" aria-hidden="true"></i>
-      </button>
-    </div>
-    ${images.length > 1 ? `
-      <div class="activity-gallery-controls">
-        <span class="activity-gallery-count" aria-live="polite">1 / ${images.length}</span>
-        <div class="activity-gallery-dots" aria-label="Choose a photo">
-          ${images.map(function (_image, index) {
-            return `<button class="activity-gallery-dot" type="button" data-gallery-action="select" data-gallery-index="${index}" aria-label="Show photo ${index + 1}"${index === 0 ? ' aria-current="true"' : ""}></button>`;
-          }).join("")}
+      <div class="package-detail-facts">
+        <div><small>Duration</small><strong>${esc(duration)}</strong></div>
+        <div><small>Group size</small><strong>Up to 10</strong></div>
+        <div><small>Location</small><strong>${esc(location)}</strong></div>
+        <div><small>Departure</small><strong>10:00 AM</strong></div>
+      </div>
+      <div class="package-detail-layout">
+        <div class="package-detail-main">
+          <nav class="package-detail-tabs" aria-label="Package sections">
+            <button type="button" data-detail-section="packageOverview">Overview</button>
+            <button type="button" data-detail-section="packageItinerary">Itinerary</button>
+            <button type="button" data-detail-section="packagePhotos">Photos</button>
+            <button type="button" data-detail-section="packageInformation">Important Information</button>
+          </nav>
+          <section id="packageOverview" class="package-detail-section">
+            <h2>About This Experience</h2>
+            <p>${esc(description || "Experience a thrilling Goa water-sports adventure with professional guidance and safety equipment.")}</p>
+          </section>
+          <section class="package-detail-section">
+            <h2>Highlights</h2>
+            <ul class="package-detail-highlights">
+              <li>Thrilling water-sports experience</li>
+              <li>Professional instructors</li>
+              <li>Safety equipment</li>
+              <li>Crystal-clear beach views</li>
+              <li>Flexible groups and families</li>
+              <li>Easy WhatsApp confirmation</li>
+            </ul>
+          </section>
+          <section id="packageItinerary" class="package-detail-section">
+            <h2>Itinerary</h2>
+            <ol class="package-detail-itinerary">
+              <li><b>1</b><div><h3>Arrival at Beach</h3><p>Arrive at the designated beach and meet your instructor for a safety briefing.</p></div></li>
+              <li><b>2</b><div><h3>Gear Up &amp; Safety Briefing</h3><p>Get fitted with safety equipment and receive instructions for the activity.</p></div></li>
+              <li><b>3</b><div><h3>Adventure Activity</h3><p>Enjoy ${esc(title)} with professional guidance.</p></div></li>
+              <li><b>4</b><div><h3>Wrap Up</h3><p>Return equipment and refresh before finishing the experience.</p></div></li>
+            </ol>
+          </section>
+          <section id="packageInformation" class="package-detail-section package-detail-columns">
+            <div><h2>Inclusions</h2><ul><li>Multiple water-sports activities</li><li>Professional instructor</li><li>Safety equipment</li><li>Equipment rental</li></ul></div>
+            <div><h2>Exclusions</h2><ul><li>Hotel transfers</li><li>Photos &amp; videos</li><li>Personal expenses</li><li>Tips</li></ul></div>
+          </section>
+          ${details ? `<section class="package-detail-section"><h2>Important Information</h2><p>${esc(details)}</p></section>` : ""}
+          <section id="packagePhotos" class="package-detail-section">
+            <h2>Photo Gallery</h2>
+            <div class="package-detail-gallery">
+              ${images.slice(0, 6).map(function (image, index) {
+                return `<figure><img src="${esc(image)}" alt="${esc(title)} photo ${index + 1}" loading="lazy"></figure>`;
+              }).join("")}
+            </div>
+          </section>
         </div>
-      </div>` : ""}
-    <div class="activity-dialog-content">
-      <p class="activity-dialog-meta"><i class="bi ${isWaterTrip ? "bi-info-circle" : "bi-geo-alt-fill"}" aria-hidden="true"></i> ${esc(meta)}</p>
-      ${description ? `<p class="activity-dialog-description">${esc(description)}</p>` : ""}
-      ${details ? `<div class="activity-dialog-details"><h3>Details</h3><p>${esc(details)}</p></div>` : ""}
-      <div class="activity-dialog-footer">
-        <p class="activity-dialog-price"><strong>\u20B9${price}</strong> <span>${esc(unit)}</span></p>
-        <a class="btn-book" href="${waLink(message)}" target="_blank" rel="noopener">Enquire on WhatsApp <i class="bi bi-whatsapp" aria-hidden="true"></i></a>
+        <aside class="package-detail-sidebar">
+          <div class="package-detail-price">
+            <strong>\u20B9${price}</strong>
+            ${originalPrice > Number(item.price) ? `<del>\u20B9${fmtPrice(originalPrice)}</del>` : ""}
+            <small>${esc(unit)}</small>
+            ${savingPercent ? `<span>${savingPercent}% OFF · Save ₹${fmtPrice(saving)}</span>` : ""}
+          </div>
+          <div class="package-detail-book">
+            <a class="package-detail-wa" href="${waLink(message)}" target="_blank" rel="noopener">Enquire on WhatsApp <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            <a class="package-detail-call" href="tel:+919021954978">Call +91 90219 54978</a>
+            <h3>Plan your experience</h3>
+            <p>Share your preferred date and group size with our team. We will confirm availability, final price and booking details.</p>
+          </div>
+        </aside>
       </div>
     </div>`;
 
-  const track = dialog.querySelector(".activity-gallery-track");
-  if (track) {
-    track.addEventListener("scroll", function () {
-      const currentIndex = Math.round(track.scrollLeft / track.clientWidth);
-      const count = dialog.querySelector(".activity-gallery-count");
-      if (count) count.textContent = (currentIndex + 1) + " / " + images.length;
-      dialog.querySelectorAll(".activity-gallery-dot").forEach(function (dot, index) {
-        if (index === currentIndex) dot.setAttribute("aria-current", "true");
-        else dot.removeAttribute("aria-current");
-      });
-    }, { passive: true });
-  }
-
-  dialog.setAttribute("aria-labelledby", "activityDialogTitle");
+  dialog.setAttribute("aria-label", title);
   dialog.showModal();
 }
 function renderYachtsBoatsCruises(DATA) {
