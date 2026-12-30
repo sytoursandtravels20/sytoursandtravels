@@ -275,19 +275,477 @@ const LOCAL_DATA = {
      3. EXCITING EXPERIENCES
      ========================================================== */
   activities: [
-    { name: "5+ Watersports Combo", meta: "3 Hours · Calangute / Baga / Baina", price: 1600, originalPrice: 2000, unit: "per person", category: "Water Sports Combo", image: "/assets/images/water-sports/watersports-combo.jpg", description: "Experience a high-energy Goan water sports combo with five or more activities." },
-    { name: "Advance Watersports Combo", meta: "3 Hours · Calangute / Baga / Baina", price: 1999, originalPrice: 2500, unit: "per person", category: "Water Sports Combo", image: "/assets/images/water-sports/watersports-combo.jpg", description: "A premium adventure combo for thrill-seekers looking for more time on the water." },
-    { name: "Flyboarding In Goa", meta: "30 min · Calangute / Baga", price: 2700, originalPrice: 3500, unit: "per person", category: "Water Sports", image: "/assets/images/water-sports/watersports-jetski.jpg", description: "Fly above the Goan sea and enjoy an unforgettable powered jet-board experience." },
-    { name: "Grand Island Scuba", meta: "2 Hours · Grand Island", price: 1499, originalPrice: 2000, unit: "per person", category: "Scuba Diving", image: "/assets/images/water-sports/scuba-grand.jpg", description: "Explore Goa's underwater world around Grand Island with a guided scuba session." },
-    { name: "Grand Island Trip & Scuba Combo", meta: "3 Hours · Grand Island", price: 1800, originalPrice: 2500, unit: "per person", category: "Scuba Combo", image: "/assets/images/water-sports/scuba-grand.jpg", description: "Combine a Grand Island boat trip with a guided scuba diving experience." },
-    { name: "Scuba, Grand Island Trip & Watersports Combo", meta: "3 Hours · Grand Island", price: 2200, originalPrice: 3000, unit: "per person", category: "Adventure Combo", image: "/assets/images/water-sports/scuba-grand.jpg", description: "The complete Grand Island package: boat trip, scuba and exciting water activities." },
-    { name: "Amboli Waterfall, Scuba Diving & Watersports", meta: "2 Hours · Amboli", price: 1800, originalPrice: 3000, unit: "per person", category: "Adventure Combo", image: "/assets/images/water-sports/scuba-grand.jpg", description: "Plan an adventurous day combining scenic Amboli and Goan water experiences." },
-    { name: "Malvan Scuba & Watersports Combo", meta: "3 Hours · Malvan", price: 1800, originalPrice: 3000, unit: "per person", category: "Adventure Combo", image: "/assets/images/water-sports/scuba-grand.jpg", description: "Discover Malvan waters with scuba diving and thrilling watersports in one package." },
-    { name: "Speed Boat & Parasailing", meta: "2 Hours · Calangute / Baga", price: 1300, originalPrice: 1500, unit: "per person", category: "Combo", image: "/assets/images/water-sports/watersports-parasail.jpg", description: "Pair a fast speed-boat ride with sweeping views during a parasailing session." },
-    { name: "Jetski Ride", meta: "15 min · Calangute / Baga / Baina", price: 800, originalPrice: 999, unit: "per person", category: "Water Sports", image: "/assets/images/water-sports/watersports-jetski.jpg", description: "Enjoy a quick, guided jetski ride along the Goan coastline." },
-    { name: "Banana Ride", meta: "15 min · Calangute / Baga / Baina", price: 800, originalPrice: 999, unit: "per person", category: "Water Sports", image: "/assets/images/water-sports/watersports-combo.jpg", description: "Hold on tight for a fun banana-boat ride with your friends or family." },
-    { name: "Bumper Ride", meta: "15 min · Calangute / Baga / Baina", price: 800, originalPrice: 999, unit: "per person", category: "Water Sports", image: "/assets/images/water-sports/watersports-combo.jpg", description: "Bounce across the sea on an inflatable bumper ride and share plenty of laughs." },
-    { name: "Speed Boat", meta: "15 min · Calangute / Baga / Baina", price: 800, originalPrice: 999, unit: "per person", category: "Water Sports", image: "/assets/images/water-sports/watersports-parasail.jpg", description: "Race across the water and enjoy a fast ride with views of the Goan coast." }
+    {
+      name: "5+ Watersports Combo",
+      meta: "3 Hours · Calangute / Baga / Baina",
+      duration: "3 Hours",
+      groupSize: "Up to 10",
+      location: "Calangute / Baga / Baina",
+      departure: "9:00 AM – 4:30 PM slots",
+      price: 1600,
+      originalPrice: 2000,
+      unit: "per person",
+      badge: "Best Seller",
+      category: "Water Sports Combo",
+      image: "/assets/images/water-sports/watersports-combo.jpg",
+      galleryImages: [
+        "/assets/images/water-sports/watersports-jetski.jpg",
+        "/assets/images/water-sports/watersports-parasail.jpg",
+        "/assets/images/water-sports/banana-ride.webp",
+        "/assets/images/water-sports/bumper-ride.webp"
+      ],
+      description: "Experience Goa's most popular beach adventure bundle combining five or more thrilling rides in a single action-packed session.",
+      highlights: [
+        "Five+ beach water-sports rides in one value bundle",
+        "Typically includes Jet Ski, Parasailing, Banana, Bumper & Speed Boat",
+        "Guided by trained local water-sports operators",
+        "Certified life jackets & safety briefing included",
+        "Ideal for friend groups, couples & first-timers",
+        "Quick slot confirmation over WhatsApp"
+      ],
+      itinerary: [
+        { title: "Beach Check-In", text: "Report at Calangute, Baga, or Baina beach counter and confirm your combo wristband." },
+        { title: "Safety Briefing & Life Jackets", text: "Get fitted with life jackets and review hand signals with the water-sports crew." },
+        { title: "Back-to-Back Water Rides", text: "Enjoy your sequence of high-energy sea rides including jet ski, towable tubes, speed boat, and parasailing." },
+        { title: "Wrap Up at Shore", text: "Return gear to the beach station and relax by the shacks after your session." }
+      ],
+      inclusions: ["5+ guided water-sports rides", "Life jackets & safety gear", "Trained boat & ride operators", "Pre-ride safety briefing"],
+      exclusions: ["Hotel pickup & drop-off", "GoPro / drone photos & videos (optional add-on)", "Towels, swimwear & personal expenses"]
+    },
+    {
+      name: "Advance Watersports Combo",
+      meta: "3 Hours · Calangute / Baga / Baina",
+      duration: "3 Hours",
+      groupSize: "Up to 10",
+      location: "Calangute / Baga / Baina",
+      departure: "9:00 AM – 4:30 PM slots",
+      price: 1999,
+      originalPrice: 2500,
+      unit: "per person",
+      badge: "Popular",
+      category: "Water Sports Combo",
+      image: "/assets/images/water-sports/category-hero.jpg",
+      galleryImages: [
+        "/assets/images/water-sports/watersports-combo.jpg",
+        "/assets/images/water-sports/flyboarding.webp",
+        "/assets/images/water-sports/watersports-jetski.jpg",
+        "/assets/images/water-sports/watersports-parasail.jpg"
+      ],
+      description: "An upgraded adrenaline combo for thrill-seekers who want extended ride durations and fuller time out on Goa's waves.",
+      highlights: [
+        "Extended ride time compared to standard beach combos",
+        "Priority batch coordination for smoother turnaround",
+        "Certified instructors & full safety gear",
+        "Panoramic coastline views during parasailing",
+        "Great pick for bachelors, friends & active families",
+        "Transparent per-person rate with no hidden fees"
+      ],
+      itinerary: [
+        { title: "Check-In & Batch Assignment", text: "Arrive at the confirmed North or South Goa beach desk for priority onboarding." },
+        { title: "Safety Gear & Briefing", text: "Put on certified life jackets and receive guidance for each ride in the upgraded package." },
+        { title: "Extended Water-Sports Session", text: "Complete all included adventure rides with extra time on the water." },
+        { title: "Cooldown & Return", text: "Head back ashore to freshen up and review optional action photos." }
+      ],
+      inclusions: ["Upgraded multi-ride water-sports combo", "Extended session durations", "Safety jackets & harness equipment", "Experienced licensed operators"],
+      exclusions: ["Hotel transfers", "Optional photo/video package", "Food, beverages & personal expenses"]
+    },
+    {
+      name: "Flyboarding In Goa",
+      meta: "30 min · Calangute / Baga",
+      duration: "30 min",
+      groupSize: "Up to 4",
+      location: "Calangute / Baga",
+      departure: "9:30 AM – 4:30 PM (weather permitting)",
+      price: 2700,
+      originalPrice: 3500,
+      unit: "per person",
+      badge: "Trending",
+      category: "Water Sports",
+      image: "/assets/images/water-sports/flyboarding.webp",
+      galleryImages: [
+        "/assets/images/water-sports/watersports-jetski.jpg",
+        "/assets/images/water-sports/speed-boat.webp",
+        "/assets/images/water-sports/category-hero.jpg"
+      ],
+      description: "Hover high above the Arabian Sea on a hydro-powered flyboard with one-on-one coaching from a certified instructor.",
+      highlights: [
+        "Thrilling hydro-jet flight over turquoise Goa waters",
+        "One-on-one balance coaching before lift-off",
+        "Helmet & impact vest safety equipment provided",
+        "Beginner-friendly — no prior experience needed",
+        "Unforgettable action-photo moment off North Goa",
+        "Direct WhatsApp slot booking"
+      ],
+      itinerary: [
+        { title: "Beach Briefing", text: "Meet your flyboard instructor at the designated Calangute/Baga bay for balance tips." },
+        { title: "Gear Fit & Boat Transfer", text: "Suit up with a helmet, life vest, and flyboard boots before heading to the launch zone." },
+        { title: "Flyboarding Session", text: "Lift off above the sea while your instructor controls thrust safely from the jet ski." },
+        { title: "Return to Shore", text: "De-gear aboard the support boat and ride back to the beach." }
+      ],
+      inclusions: ["Guided flyboarding session", "Hydro-board, jet ski & instructor support", "Helmet & impact vest", "Safety briefing"],
+      exclusions: ["Hotel pickup & drop-off", "Video/photo shoots (confirm locally)", "Personal expenses"]
+    },
+    {
+      name: "Grand Island Scuba",
+      meta: "2 Hours · Grand Island",
+      duration: "2 Hours",
+      groupSize: "Up to 10",
+      location: "Grand Island, Goa",
+      departure: "Morning departures (approx. 8:00 AM)",
+      price: 1499,
+      originalPrice: 2000,
+      unit: "per person",
+      badge: "Best Seller",
+      category: "Scuba Diving",
+      image: "/assets/images/water-sports/scuba-grand.jpg",
+      galleryImages: [
+        "/assets/images/yachts/private-boat.webp",
+        "/assets/images/water-sports/malvan-scuba.webp",
+        "/assets/images/water-sports/speed-boat.webp"
+      ],
+      description: "Discover Goa's vibrant coral reefs and marine life around Grand Island on a guided scuba dive designed for beginners and non-swimmers.",
+      highlights: [
+        "Suitable for first-time divers & non-swimmers",
+        "1-on-1 underwater guidance by trained dive masters",
+        "Full scuba kit, wetsuit, mask & fins included",
+        "Explore rocky reefs & colorful coastal fish",
+        "Calm sheltered dive site near Grand Island",
+        "Clear pre-dive orientation included"
+      ],
+      itinerary: [
+        { title: "Morning Check-In & Briefing", text: "Meet the dive crew and complete a short health check and breathing orientation." },
+        { title: "Shallow-Water Practice", text: "Get comfortable breathing through your regulator in calm shallow water with your instructor." },
+        { title: "Guided Scuba Dive", text: "Descend gently alongside a dedicated dive master to explore Grand Island's underwater reef." },
+        { title: "Surface & Wrap Up", text: "Return to the dive boat, rinse off, and conclude your diving session." }
+      ],
+      inclusions: ["Guided scuba diving session", "Trained dive instructor", "Scuba tank, mask, fins & wetsuit", "Underwater briefing"],
+      exclusions: ["Hotel transfers", "Meals (available in combo packages)", "GoPro underwater photos/videos if not specified"]
+    },
+    {
+      name: "Grand Island Trip & Scuba Combo",
+      meta: "3 Hours · Grand Island",
+      duration: "3 Hours",
+      groupSize: "Up to 10",
+      location: "Grand Island, Goa",
+      departure: "Morning departure (approx. 7:30 – 8:00 AM)",
+      price: 1800,
+      originalPrice: 2500,
+      unit: "per person",
+      badge: "Popular",
+      category: "Scuba Combo",
+      image: "/assets/images/yachts/private-boat.webp",
+      galleryImages: [
+        "/assets/images/water-sports/scuba-grand.jpg",
+        "/assets/images/water-sports/watersports-combo.jpg",
+        "/assets/images/water-sports/speed-boat.webp"
+      ],
+      description: "Pair a scenic boat excursion to Grand Island with a guided beginner-friendly scuba diving experience in Goa's clear island waters.",
+      highlights: [
+        "Round-trip boat ride toward scenic Grand Island",
+        "Guided scuba diving session with full equipment",
+        "Coastal sightseeing & dolphin-spotting chance en route",
+        "Non-swimmers welcome with personal dive guide",
+        "Life jackets provided for the entire boat journey",
+        "Easy booking confirmation on WhatsApp"
+      ],
+      itinerary: [
+        { title: "Morning Jetty Boarding", text: "Board the excursion boat from the confirmed North/South Goa jetty." },
+        { title: "Scenic Boat Ride to Grand Island", text: "Cruise past coastal cliffs and Aguada views toward the island waters." },
+        { title: "Training & Guided Scuba Dive", text: "Complete shallow-water training followed by a supervised underwater reef dive." },
+        { title: "Return Cruise to Jetty", text: "Relax on the return boat trip back to the starting jetty." }
+      ],
+      inclusions: ["Grand Island boat excursion", "Guided scuba dive with instructor", "Full scuba equipment & life jackets", "Pre-dive training session"],
+      exclusions: ["Hotel transfers (can be arranged separately)", "Personal snacks & beverages", "Optional underwater media add-on"]
+    },
+    {
+      name: "Scuba, Grand Island Trip & Watersports Combo",
+      meta: "3 Hours · Grand Island",
+      duration: "3 Hours",
+      groupSize: "Up to 10",
+      location: "Grand Island, Goa",
+      departure: "Morning departure (approx. 7:30 – 8:00 AM)",
+      price: 2200,
+      originalPrice: 3000,
+      unit: "per person",
+      badge: "All-in-One",
+      category: "Adventure Combo",
+      image: "/assets/images/Goa%20Forts%2C%20Beaches%20and%20Parasailing.webp",
+      galleryImages: [
+        "/assets/images/water-sports/scuba-grand.jpg",
+        "/assets/images/yachts/private-boat.webp",
+        "/assets/images/water-sports/watersports-parasail.jpg",
+        "/assets/images/water-sports/watersports-combo.jpg"
+      ],
+      description: "The complete Goa sea adventure: a scenic Grand Island boat trip, guided scuba diving, and exciting beach water sports in one package.",
+      highlights: [
+        "All-in-one combo: Island boat trip + Scuba + Water Sports",
+        "Biggest value for a full morning of coastal adventure",
+        "Guided by certified instructors & experienced boat crew",
+        "Non-swimmers welcome for the guided scuba session",
+        "Views of Fort Aguada coastline & turquoise bay waters",
+        "Confirmed directly with our Panjim team"
+      ],
+      itinerary: [
+        { title: "Jetty Departure", text: "Check in at the confirmed jetty and cruise out along Goa's picturesque coastline." },
+        { title: "Grand Island Scuba Dive", text: "Complete your breathing briefing and guided reef dive with full gear." },
+        { title: "Beach Water-Sports Rides", text: "Head to the water-sports zone for thrilling rides included in your combo." },
+        { title: "Wrap Up & Return", text: "Finish your adventure rides and head back relaxed with lasting Goa memories." }
+      ],
+      inclusions: ["Grand Island boat trip", "Guided scuba dive & gear", "Included beach water-sports rides", "Life jackets & safety supervision"],
+      exclusions: ["Hotel pickup/drop-off (available on request)", "Personal towels & extra food", "Optional action photos/videos"]
+    },
+    {
+      name: "Amboli Waterfall, Scuba Diving & Watersports",
+      meta: "2 Hours · Amboli",
+      duration: "2 Hours",
+      groupSize: "Up to 10",
+      location: "Amboli & Coast",
+      departure: "Early morning departure (seasonal)",
+      price: 1800,
+      originalPrice: 3000,
+      unit: "per person",
+      badge: "40% Off",
+      category: "Adventure Combo",
+      image: "/assets/images/water-sports/amboli-waterfall.webp",
+      galleryImages: [
+        "/assets/images/water-sports/scuba-grand.jpg",
+        "/assets/images/water-sports/malvan-scuba.webp",
+        "/assets/images/water-sports/watersports-combo.jpg"
+      ],
+      description: "Combine lush Western Ghats waterfall scenery at Amboli with exciting scuba diving and coastal water sports for an unforgettable day.",
+      highlights: [
+        "Unique hills-and-sea adventure pairing Amboli & coastal diving",
+        "Lush emerald rainforest waterfall photo stops",
+        "Guided scuba diving session with safety gear",
+        "Thrilling water-sports rides included in the plan",
+        "Best value for groups looking beyond the usual beach route",
+        "Seasonal availability confirmed before booking"
+      ],
+      itinerary: [
+        { title: "Early Check-In & Briefing", text: "Confirm exact pickup/meeting schedule and seasonal waterfall conditions with our team." },
+        { title: "Amboli Waterfall Stop", text: "Enjoy misty mountain views and refreshing cascades in the green Western Ghats." },
+        { title: "Scuba Diving & Water Sports", text: "Head to the dive and ride point for guided underwater exploration and sea rides." },
+        { title: "Return Wrap Up", text: "Conclude the adventure trip and receive drop/return guidance." }
+      ],
+      inclusions: ["Guided scuba diving & safety gear", "Included water-sports session", "Amboli waterfall sightseeing visit", "Trip coordination"],
+      exclusions: ["Private hotel cab transfer unless specified", "Meals & personal expenses", "Seasonal entry tickets / media add-ons"]
+    },
+    {
+      name: "Malvan Scuba & Watersports Combo",
+      meta: "3 Hours · Malvan",
+      duration: "3 Hours",
+      groupSize: "Up to 10",
+      location: "Malvan, Sindhudurg",
+      departure: "Morning departures (weather permitting)",
+      price: 1800,
+      originalPrice: 3000,
+      unit: "per person",
+      badge: "40% Off",
+      category: "Adventure Combo",
+      image: "/assets/images/water-sports/malvan-scuba.webp",
+      galleryImages: [
+        "/assets/images/water-sports/scuba-grand.jpg",
+        "/assets/images/water-sports/speed-boat.webp",
+        "/assets/images/water-sports/watersports-parasail.jpg"
+      ],
+      description: "Explore crystal-clear waters off Malvan and Sindhudurg Fort with guided scuba diving and classic Konkan coast water sports.",
+      highlights: [
+        "Clear Konkan reef waters near historic Sindhudurg Fort",
+        "Guided beginner-friendly scuba dive included",
+        "Exciting coastal water-sports rides bundled together",
+        "Great day-trip value from North Goa",
+        "Safety jackets, gear & dive supervision provided",
+        "Confirm transfer & slot easily via WhatsApp"
+      ],
+      itinerary: [
+        { title: "Arrival at Malvan Jetty", text: "Meet the local operator near the Sindhudurg coastal jetty for check-in." },
+        { title: "Boat Ride to Reef Zone", text: "Sail out in traditional dive boats toward the sunlit shallow reef." },
+        { title: "Scuba Diving & Water Sports", text: "Experience guided diving followed by coastal water-sports rides." },
+        { title: "Return to Jetty", text: "Head back ashore to freshen up before returning to Goa." }
+      ],
+      inclusions: ["Malvan guided scuba dive", "Full diving & safety equipment", "Included water-sports rides", "Local boat transfers at site"],
+      exclusions: ["Goa-to-Malvan road transfers unless bundled", "Food, drinks & fort entry fees", "Underwater media add-ons"]
+    },
+    {
+      name: "Speed Boat & Parasailing",
+      meta: "2 Hours · Calangute / Baga",
+      duration: "2 Hours",
+      groupSize: "Up to 10",
+      location: "Calangute / Baga",
+      departure: "9:00 AM – 5:00 PM slots",
+      price: 1300,
+      originalPrice: 1500,
+      unit: "per person",
+      badge: "Combo Deal",
+      category: "Combo",
+      image: "/assets/images/water-sports/watersports-parasail.jpg",
+      galleryImages: [
+        "/assets/images/water-sports/speed-boat.webp",
+        "/assets/images/water-sports/watersports-combo.jpg",
+        "/assets/images/water-sports/category-hero.jpg"
+      ],
+      description: "Pair a fast coastal speed-boat sprint with soaring aerial views over Calangute and Baga beaches during a guided parasailing flight.",
+      highlights: [
+        "Two iconic Goa thrills in one affordable combo",
+        "Soaring bird's-eye views of the palm-lined shoreline",
+        "Trained winch crew & certified harness gear",
+        "High-speed boat transfer to the launch platform",
+        "Ideal for couples, families & solo travelers",
+        "Fast WhatsApp availability check"
+      ],
+      itinerary: [
+        { title: "Shore Check-In", text: "Check in at the Calangute or Baga beach counter and get fitted with a life jacket." },
+        { title: "Speed Boat Ride", text: "Race out across the waves to the offshore parasailing launch boat." },
+        { title: "Parasailing Flight", text: "Strap into the harness and glide smoothly above the sea with panoramic beach views." },
+        { title: "Safe Deck Landing & Return", text: "Land comfortably back on the boat deck and cruise back to shore." }
+      ],
+      inclusions: ["Speed boat ride", "Guided parasailing flight", "Safety harness & life jacket", "Licensed winch & boat crew"],
+      exclusions: ["Hotel transfers", "Optional water dip or GoPro media", "Personal expenses"]
+    },
+    {
+      name: "Jetski Ride",
+      meta: "15 min · Calangute / Baga / Baina",
+      duration: "15 min",
+      groupSize: "1–2 per ski",
+      location: "Calangute / Baga / Baina",
+      departure: "9:00 AM – 5:00 PM slots",
+      price: 800,
+      originalPrice: 999,
+      unit: "per person",
+      badge: "Thrill",
+      category: "Water Sports",
+      image: "/assets/images/water-sports/watersports-jetski.jpg",
+      galleryImages: [
+        "/assets/images/water-sports/speed-boat.webp",
+        "/assets/images/water-sports/flyboarding.webp",
+        "/assets/images/water-sports/watersports-combo.jpg"
+      ],
+      description: "Throttle across sparkling Arabian Sea waves on a guided jet ski ride along Goa's lively coastal shoreline.",
+      highlights: [
+        "High-speed rush right off Goa's popular beaches",
+        "Trained instructor rides with beginners for safety",
+        "Certified life jacket included",
+        "Quick 15-minute slot — easy to fit into any itinerary",
+        "Fun solo or paired with a friend",
+        "Instant WhatsApp confirmation"
+      ],
+      itinerary: [
+        { title: "Beach Counter Check-In", text: "Arrive at Calangute, Baga, or Baina beach and get fitted with a life jacket." },
+        { title: "Quick Controls Briefing", text: "Review throttle control and safety guidance with your rider/instructor." },
+        { title: "Guided Jet Ski Run", text: "Splash across open coastal waves along the designated sea loop." },
+        { title: "Shore Return", text: "Glide smoothly back to the beach landing zone." }
+      ],
+      inclusions: ["Guided jet ski ride", "Life jacket", "Trained ride instructor", "Fuel for the confirmed session"],
+      exclusions: ["Hotel transfers", "Action photos/videos", "Personal expenses"]
+    },
+    {
+      name: "Banana Ride",
+      meta: "15 min · Calangute / Baga / Baina",
+      duration: "15 min",
+      groupSize: "Up to 8",
+      location: "Calangute / Baga / Baina",
+      departure: "9:00 AM – 5:00 PM slots",
+      price: 800,
+      originalPrice: 999,
+      unit: "per person",
+      badge: "Family Fun",
+      category: "Water Sports",
+      image: "/assets/images/water-sports/banana-ride.webp",
+      galleryImages: [
+        "/assets/images/water-sports/bumper-ride.webp",
+        "/assets/images/water-sports/watersports-combo.jpg",
+        "/assets/images/water-sports/speed-boat.webp"
+      ],
+      description: "Hop aboard an inflatable banana boat with friends or family and hold tight through playful splashes and sharp turns.",
+      highlights: [
+        "Classic group laugh-out-loud beach ride",
+        "Life jackets compulsory & provided for all riders",
+        "Tow-speed adjusted for families or thrill-seekers",
+        "Great for kids (age rules apply), friends & couples",
+        "Available at North & South Goa beaches",
+        "Easy WhatsApp booking"
+      ],
+      itinerary: [
+        { title: "Life Jacket & Briefing", text: "Strap into your life jacket and learn the hand signals and grip posture." },
+        { title: "Mount the Banana Boat", text: "Balance together in a row as the tow boat gets into position." },
+        { title: "Wave & Splash Run", text: "Bounce across rolling surf with gentle turns and energetic splashes." },
+        { title: "Return to Beach", text: "Tow safely back to the shallows and wade ashore." }
+      ],
+      inclusions: ["Inflatable banana boat ride", "Life jacket for every rider", "Licensed tow-boat driver", "Safety briefing"],
+      exclusions: ["Hotel transfers", "Photos/videos", "Personal expenses"]
+    },
+    {
+      name: "Bumper Ride",
+      meta: "15 min · Calangute / Baga / Baina",
+      duration: "15 min",
+      groupSize: "Up to 6",
+      location: "Calangute / Baga / Baina",
+      departure: "9:00 AM – 5:00 PM slots",
+      price: 800,
+      originalPrice: 999,
+      unit: "per person",
+      badge: "Family Fun",
+      category: "Water Sports",
+      image: "/assets/images/water-sports/bumper-ride.webp",
+      galleryImages: [
+        "/assets/images/water-sports/banana-ride.webp",
+        "/assets/images/water-sports/watersports-combo.jpg",
+        "/assets/images/water-sports/speed-boat.webp"
+      ],
+      description: "Bounce and skid across sunlit Goa waves inside a cushioned inflatable bumper tube towed briskly behind a speedboat.",
+      highlights: [
+        "Cushioned inflatable sofa/ring ride for big laughs",
+        "Secure grab handles & certified life jackets",
+        "Ideal for friend groups & energetic families",
+        "Fast, easy-to-book beach thrill",
+        "Supervised by experienced local crew",
+        "Quick confirmation on WhatsApp"
+      ],
+      itinerary: [
+        { title: "Check-In & Gear Up", text: "Report to the beach desk and put on your fitted life vest." },
+        { title: "Board the Bumper Tube", text: "Take your seat securely inside the inflatable ring and grip the side handles." },
+        { title: "High-Splash Tow Ride", text: "Enjoy bouncy wakes and sweeping curves across the water." },
+        { title: "Shore Drop", text: "Slow down gently back in shallow water and step ashore." }
+      ],
+      inclusions: ["Bumper tube ride", "Life jacket & safety briefing", "Experienced speedboat operator"],
+      exclusions: ["Hotel transfers", "Photos/videos", "Personal expenses"]
+    },
+    {
+      name: "Speed Boat",
+      meta: "15 min · Calangute / Baga / Baina",
+      duration: "15 min",
+      groupSize: "Up to 6",
+      location: "Calangute / Baga / Baina",
+      departure: "9:00 AM – 5:00 PM slots",
+      price: 800,
+      originalPrice: 999,
+      unit: "per person",
+      badge: "Popular",
+      category: "Water Sports",
+      image: "/assets/images/water-sports/speed-boat.webp",
+      galleryImages: [
+        "/assets/images/water-sports/watersports-parasail.jpg",
+        "/assets/images/water-sports/watersports-jetski.jpg",
+        "/assets/images/yachts/private-boat.webp"
+      ],
+      description: "Slice swiftly across turquoise Goan waters aboard a sleek speedboat and take in breezy panoramic views of the coastline.",
+      highlights: [
+        "Fast, breezy coastal ride without getting soaked like tow tubes",
+        "Great for families, seniors & non-swimmers",
+        "Clear views of palm-lined beaches & coastal forts",
+        "Certified life jackets & licensed skipper",
+        "Available across Calangute, Baga & Baina",
+        "Book quickly via WhatsApp"
+      ],
+      itinerary: [
+        { title: "Boarding at Beach Zone", text: "Meet the boat crew and put on your fitted life jacket." },
+        { title: "Offshore Acceleration", text: "Feel the sea breeze as the speedboat zips out along the coastline." },
+        { title: "Coastal Scenic Loop", text: "Take in sweeping shoreline views and snap photos of Goa from the water." },
+        { title: "Return to Shore", text: "Cruise safely back into the beach boarding area." }
+      ],
+      inclusions: ["Speed boat ride", "Life jackets", "Licensed boat captain", "Fuel for the confirmed loop"],
+      exclusions: ["Hotel transfers", "Photos/videos", "Personal expenses"]
+    }
   ],
 
   /* ==========================================================

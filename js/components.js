@@ -366,29 +366,53 @@ function activityCard(a, index) {
         </span>
       </button>`;
   }
-  const discount = Number(a.originalPrice) > Number(a.price)
-    ? Math.round((1 - Number(a.price) / Number(a.originalPrice)) * 100)
+  const price = Number(a.price || 0);
+  const originalPrice = Number(a.originalPrice || 0);
+  const discount = originalPrice > price
+    ? Math.round((1 - price / originalPrice) * 100)
     : 0;
+  const metaParts = String(a.meta || "").split(" · ").map(function (part) { return part.trim(); }).filter(Boolean);
+  const duration = a.duration || metaParts[0] || "";
+  const location = a.location || metaParts.slice(1).join(" · ") || "Goa";
+  const groupSize = a.groupSize || "Up to 10";
+  const loadingMode = index < 3 ? "eager" : "lazy";
   return `
     <article class="card activity-card" data-activity-index="${index}">
       <button class="card-photo-button" type="button" aria-haspopup="dialog" aria-label="View ${esc(a.name)} activity details">
-        <img class="card-img" src="${esc(a.image)}" alt="${esc(a.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-        ${discount ? `<span class="discount">${discount}% OFF</span>` : ""}
+        <img class="card-img" src="${esc(a.image)}" alt="${esc(a.name)} in Goa" loading="${loadingMode}" decoding="async">
+        ${(discount || a.badge) ? `
+          <span class="activity-card-badges">
+            ${discount ? `<span class="activity-badge activity-badge--discount">${discount}% OFF</span>` : ""}
+            ${a.badge && !/%\s*off/i.test(a.badge) ? `<span class="activity-badge activity-badge--tag">${esc(a.badge)}</span>` : ""}
+          </span>` : ""}
       </button>
       <div class="card-body">
         <span class="eyebrow">${esc(catalogLabel(a.category || "Water Sports"))}</span>
         <h3><button class="title-button" type="button" aria-haspopup="dialog">${esc(a.name)}</button></h3>
         ${a.description ? `<p class="catalog-description">${esc(a.description)}</p>` : ""}
-        ${a.meta ? `<div class="card-meta">◷ ${esc(a.meta)} &nbsp; ♧ Up to 10</div>` : ""}
+        <ul class="card-meta" aria-label="Activity details">
+          ${duration ? `<li><i class="bi bi-clock" aria-hidden="true"></i><span>${esc(duration)}</span></li>` : ""}
+          <li><i class="bi bi-people" aria-hidden="true"></i><span>${esc(groupSize)}</span></li>
+          <li><i class="bi bi-geo-alt" aria-hidden="true"></i><span>${esc(location)}</span></li>
+        </ul>
         <div class="card-bottom">
-          <div>
-            <strong class="price">₹${fmtPrice(a.price)}</strong>
-            ${a.originalPrice && Number(a.originalPrice) > Number(a.price) ? `<del>₹${fmtPrice(a.originalPrice)}</del>` : ""}
+          <div class="card-pricing">
+            <span class="card-price-from">Starting from</span>
+            <div class="card-price-row">
+              <strong class="price">\u20B9${fmtPrice(price)}</strong>
+              ${originalPrice > price ? `<del>\u20B9${fmtPrice(originalPrice)}</del>` : ""}
+            </div>
             <small>${esc(a.unit)}</small>
           </div>
-          <button class="text-link card-enquire" type="button" aria-haspopup="dialog">Enquire →</button>
+          <div class="card-actions">
+            <button class="card-enquire" type="button">
+              <i class="bi bi-whatsapp" aria-hidden="true"></i> Enquire
+            </button>
+            <button class="category-view" type="button" aria-haspopup="dialog">
+              Details <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </button>
+          </div>
         </div>
-        <button class="category-view" type="button" aria-haspopup="dialog">View experience →</button>
       </div>
     </article>`;
 }
@@ -566,11 +590,12 @@ function mergeActivityCatalog(primary, fallback) {
     const key = String(fallbackItem.name || "").trim().toLowerCase();
     const liveItem = liveByName.get(key);
     if (!liveItem) return fallbackItem;
+    const liveGallery = (liveItem.galleryImages || []).filter(isUsableImageUrl);
+    const keepLocalGallery = Boolean(fallbackItem.galleryImages && fallbackItem.galleryImages.length) &&
+      (!liveGallery.length || liveGallery.every(isStockPlaceholderImage));
     return Object.assign({}, fallbackItem, liveItem, {
       image: fallbackItem.image,
-      galleryImages: liveItem.galleryImages && liveItem.galleryImages.length
-        ? liveItem.galleryImages
-        : fallbackItem.galleryImages,
+      galleryImages: keepLocalGallery ? fallbackItem.galleryImages.slice() : liveGallery,
       originalPrice: fallbackItem.originalPrice
     });
   });

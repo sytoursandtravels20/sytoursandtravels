@@ -1,110 +1,469 @@
 <!DOCTYPE html>
-<!-- Activities catalog; js/main.js loads activity inventory and gallery behavior. -->
+<!-- Water activities catalog; js/main.js handles filtering, sorting, group planner, and package detail modal. -->
 <html lang="en-IN">
 
 <head>
-    <meta charset="UTF-8" />
-    <base href="/" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Water Activities in Goa | SY Tours &amp; Travels</title>
-    <meta name="description"
-        content="Explore water activities in Goa, from scuba diving and parasailing to jet skis, dolphin trips and sunset cruises. Book with SY Tours &amp; Travels." />
-    <link rel="canonical" href="https://www.sytoursandtravels.com/activities/" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="Water Activities in Goa | SY Tours &amp; Travels" />
-    <meta property="og:description" content="Explore scuba diving, parasailing, jet skis, dolphin trips and cruises in Goa." />
-    <meta property="og:url" content="https://www.sytoursandtravels.com/activities/" />
-    <meta property="og:image" content="https://www.sytoursandtravels.com/assets/images/explore-goa-desktop-banner.webp" />
-    <meta property="og:image:alt" content="Goa travel experiences, rentals, water activities, and cruises" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#0A2540" />
-    <link rel="icon" type="image/svg+xml" href="/sy-logo.svg" />
-    <link rel="manifest" href="/site.webmanifest" />
+  <meta charset="UTF-8" />
+  <base href="/" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Water Activities in Goa | SY Tours &amp; Travels</title>
+  <meta name="description"
+    content="Book water sports in Goa — jet ski, parasailing, flyboarding, banana &amp; bumper rides, 5+ watersports combos, and Grand Island scuba diving with SY Tours &amp; Travels." />
+  <link rel="canonical" href="https://www.sytoursandtravels.com/activities/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Water Activities in Goa | SY Tours &amp; Travels" />
+  <meta property="og:description" content="Jet skiing, parasailing, flyboarding, banana &amp; bumper rides, 5+ watersports combos, and Grand Island scuba diving in Goa." />
+  <meta property="og:url" content="https://www.sytoursandtravels.com/activities/" />
+  <meta property="og:image" content="https://www.sytoursandtravels.com/assets/images/water-sports/category-hero.jpg" />
+  <meta property="og:image:alt" content="Parasailing, jet skis, and banana boat water sports along a sunny Goa beach" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#0A2540" />
+  <link rel="icon" type="image/svg+xml" href="/sy-logo.svg" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <link rel="preload" as="image" href="/assets/images/water-sports/category-hero.jpg" fetchpriority="high" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
-    <link rel="preconnect" href="https://images.unsplash.com" />
-    <link rel="preconnect" href="https://docs.google.com" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="preconnect" href="https://docs.google.com" crossorigin />
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet" />
-    <link href="css/home.css?v=20261230-1635" rel="stylesheet" />
-    <link href="css/header.css" rel="stylesheet" />
-    <link href="css/footer.css?v=20261028-1639" rel="stylesheet" />
-    <link href="css/theme.css?v=20261106-1733" rel="stylesheet" />
-    <link href="css/activities.css?v=20261220-0945" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link href="css/home.css?v=20261230-1725" rel="stylesheet" />
+  <link href="css/header.css" rel="stylesheet" />
+  <link href="css/footer.css?v=20261028-1639" rel="stylesheet" />
+  <link href="css/faq.css" rel="stylesheet" />
+  <link href="css/theme.css?v=20261106-1733" rel="stylesheet" />
+  <link href="css/activities.css?v=20261230-1725" rel="stylesheet" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "name": "Water Activities & Sports in Goa",
+        "url": "https://www.sytoursandtravels.com/activities/",
+        "description": "Guided water sports, scuba diving, island trips, and combo packages across Goa.",
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "SY Tours & Travels",
+          "url": "https://www.sytoursandtravels.com/"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Can non-swimmers try scuba diving and water sports in Goa?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Most beach water sports provide fitted life jackets, and beginner scuba diving at Grand Island includes shallow-water breathing practice and one-on-one guidance from a trained dive master."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which beaches do your water sports operate from?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Regular beach rides and combos run at Calangute, Baga, and Baina beaches, while scuba excursions operate around Grand Island and Malvan. We share the exact beach counter or jetty pin on WhatsApp when confirming your slot."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What should I bring for a water-sports or scuba session?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Bring quick-dry swimwear or comfortable beachwear, a change of clothes, a towel, sunscreen, and flip-flops. Avoid carrying expensive jewelry or loose valuables onto the rides."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Are life jackets and safety gear included in the price?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. All guided rides and scuba sessions include life jackets, harnesses, helmets (for flyboarding), or full diving kits as applicable, along with a pre-ride safety briefing."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Are hotel transfers and underwater photos included?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Base package prices cover the listed rides and safety equipment. Hotel pickup/drop-off and GoPro/underwater photo or video shoots are optional add-ons that you can confirm on WhatsApp before your trip."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What happens if sea or weather conditions are rough?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Water sports depend on tide, wind, and local safety clearances. If conditions prevent safe operation, our Goa team helps reschedule your slot or guide alternatives as per the operator terms confirmed at booking."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 
 <body data-page="activities" aria-busy="true">
-    <header id="site-header"></header>
+  <header id="site-header"></header>
 
-    <main>
-        <section class="activities-hero category-hero">
-            <div class="container activities-hero-inner">
-                    <div class="activity-heading">
-                        <span class="activities-eyebrow">EXPLORE GOA · 13 EXPERIENCES</span>
-                        <h1 class="activities-title">Water Sports</h1>
-                        <p class="activities-intro">Feel the adrenaline rush with Goa's best water sports. From jet skiing to parasailing, banana boat rides to combo packages — we have the ultimate aquatic adventure for every thrill-seeker.</p>
-                    </div>
+  <main>
+    <section class="activities-hero category-hero">
+      <div class="container activities-hero-inner">
+        <div class="activity-heading">
+          <span class="activities-eyebrow" id="activitiesHeroEyebrow">EXPLORE GOA · 13 EXPERIENCES</span>
+          <h1 class="activities-title">Water Sports &amp; Adventures in Goa</h1>
+          <p class="activities-intro">Feel the rush across Goa's coastline — from jet skiing, parasailing, and flyboarding to value 5+ watersports combos and guided Grand Island scuba diving.</p>
+          <div class="activities-hero-actions">
+            <a class="activities-btn-primary" href="/activities/#activities">
+              Explore Packages <i class="bi bi-arrow-down" aria-hidden="true"></i>
+            </a>
+            <a class="activities-btn-secondary" href="/activities/#activityPlanner">
+              Plan a Group or Combo <i class="bi bi-calendar2-check" aria-hidden="true"></i>
+            </a>
+          </div>
+          <ul class="activities-hero-trust" aria-label="Key booking assurances">
+            <li><i class="bi bi-patch-check-fill" aria-hidden="true"></i> Verified Local Operators</li>
+            <li><i class="bi bi-shield-check" aria-hidden="true"></i> Life Jackets &amp; Guided Safety</li>
+            <li><i class="bi bi-whatsapp" aria-hidden="true"></i> Quick WhatsApp Confirmation</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="activities" aria-labelledby="activitiesCatalogTitle">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="activities-section-eyebrow">FIND YOUR EXPERIENCE</span>
+            <h2 class="section-title" id="activitiesCatalogTitle">Water Sports Packages</h2>
+            <p class="section-sub">Compare solo beach rides, multi-ride combos, and guided scuba excursions. Open any card for highlights, itinerary, inclusions, and photos.</p>
+          </div>
+        </div>
+
+        <div class="activities-toolbar">
+          <nav class="activity-category-links" aria-label="Activity categories">
+            <button class="activity-category-pill is-active" type="button" data-category-filter="all" aria-current="page">All Activities</button>
+            <button class="activity-category-pill" type="button" data-category-filter="Water Sports">Water Sports</button>
+            <button class="activity-category-pill" type="button" data-category-filter="Scuba Diving">Scuba Diving</button>
+            <button class="activity-category-pill" type="button" data-category-filter="Combo">Combos</button>
+            <button class="activity-category-pill" type="button" data-category-filter="Adventure Combo">Adventure</button>
+          </nav>
+
+          <div class="activity-catalog-tools">
+            <label class="activity-catalog-sort">
+              <span class="visually-hidden">Sort water sports</span>
+              <select id="activityCatalogSort" aria-label="Sort water sports">
+                <option value="featured">Featured</option>
+                <option value="price-asc">Price: low to high</option>
+                <option value="price-desc">Price: high to low</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <p class="activity-results-note" id="activityCatalogCount" aria-live="polite"></p>
+        <div class="activity-grid" id="experiencesGrid"></div>
+
+        <div class="activities-empty-state" id="activitiesEmptyState" hidden>
+          <i class="bi bi-water" aria-hidden="true"></i>
+          <h3>No activities match this filter</h3>
+          <p>Switch back to all activities to browse our beach rides, combos, and scuba trips.</p>
+          <button class="activities-btn-primary" type="button" id="resetActivityFilters">Show All Activities</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section activities-guide-section" id="activityGuide" aria-labelledby="activityGuideTitle">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="activities-section-eyebrow">PICK YOUR VIBE</span>
+            <h2 class="section-title" id="activityGuideTitle">Which Package Suits You Best?</h2>
+            <p class="section-sub">Choose a quick beach thrill, an all-day combo bundle, or an unforgettable underwater dive.</p>
+          </div>
+        </div>
+
+        <div class="activities-guide-grid">
+          <article class="activities-guide-card">
+            <div class="activities-guide-head">
+              <span class="activities-guide-icon" aria-hidden="true"><i class="bi bi-lightning-charge-fill"></i></span>
+              <span class="activities-guide-tag">From ₹800 · 15–30 min</span>
             </div>
-        </section>
+            <h3>Quick Beach Thrills</h3>
+            <p>Short, punchy rides like Jet Ski, Banana Boat, Bumper Tube, Speed Boat, or Flyboarding — easy to fit into any beach morning or afternoon.</p>
+            <ul class="activities-guide-points">
+              <li><i class="bi bi-check2" aria-hidden="true"></i> Calangute, Baga &amp; Baina beaches</li>
+              <li><i class="bi bi-check2" aria-hidden="true"></i> Great for solo travelers &amp; families</li>
+            </ul>
+            <button class="activities-guide-link" type="button" data-quick-activity-filter="Water Sports">
+              Browse Beach Rides <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </button>
+          </article>
 
-        <section class="section" id="activities">
-            <div class="container">
-                <div class="section-head">
-                    <div>
-                            <span class="activities-section-eyebrow">FIND YOUR EXPERIENCE</span>
-                            <h2 class="section-title">Water Sports Packages</h2>
-                            <p class="section-sub">Choose an activity and enquire about availability.</p>
-                    </div>
+          <article class="activities-guide-card">
+            <div class="activities-guide-head">
+              <span class="activities-guide-icon" aria-hidden="true"><i class="bi bi-stars"></i></span>
+              <span class="activities-guide-tag">From ₹1,300 · 2–3 Hours</span>
+            </div>
+            <h3>Value Watersports Combos</h3>
+            <p>Bundle 5+ beach rides or pair Speed Boat &amp; Parasailing together for bigger savings and back-to-back excitement on the waves.</p>
+            <ul class="activities-guide-points">
+              <li><i class="bi bi-check2" aria-hidden="true"></i> Lowest cost per activity</li>
+              <li><i class="bi bi-check2" aria-hidden="true"></i> Popular for friends &amp; group trips</li>
+            </ul>
+            <button class="activities-guide-link" type="button" data-quick-activity-filter="Combo">
+              Browse Combos <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </button>
+          </article>
+
+          <article class="activities-guide-card">
+            <div class="activities-guide-head">
+              <span class="activities-guide-icon" aria-hidden="true"><i class="bi bi-tsunami"></i></span>
+              <span class="activities-guide-tag">From ₹1,499 · Morning Slots</span>
+            </div>
+            <h3>Scuba &amp; Island Adventures</h3>
+            <p>Explore Grand Island coral reefs, Sindhudurg waters at Malvan, or pair scuba diving with lush Amboli waterfall day trips.</p>
+            <ul class="activities-guide-points">
+              <li><i class="bi bi-check2" aria-hidden="true"></i> Beginner &amp; non-swimmer friendly</li>
+              <li><i class="bi bi-check2" aria-hidden="true"></i> Dedicated dive guide &amp; full gear</li>
+            </ul>
+            <button class="activities-guide-link" type="button" data-quick-activity-filter="Scuba Diving">
+              Browse Scuba Trips <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section activities-planner-section" id="activityPlanner" aria-labelledby="activityPlannerTitle">
+      <div class="container">
+        <div class="activities-planner-shell">
+          <div class="activities-planner-copy">
+            <span class="activities-section-eyebrow activities-section-eyebrow--light">GROUP BOOKINGS &amp; CUSTOM COMBOS</span>
+            <h2 id="activityPlannerTitle">Planning Water Sports for Your Group in Goa?</h2>
+            <p>Tell us your date, preferred beach area, and group size. Our Panjim team will reply on WhatsApp with live slot availability, inclusions, and the best bundle quote.</p>
+
+            <ul class="activities-planner-highlights">
+              <li>
+                <span class="activities-planner-icon" aria-hidden="true"><i class="bi bi-geo-alt-fill"></i></span>
+                <div>
+                  <strong>North &amp; South Goa Locations</strong>
+                  <span>Calangute, Baga, Baina, Grand Island, plus seasonal Amboli and Malvan adventure combos.</span>
                 </div>
-                <!-- Filter options are created from distinct type/category values in the Activities sheet. -->
-                <nav class="activity-category-links" aria-label="Activity categories">
-                    <button class="activity-category-pill is-active" type="button" data-category-filter="all" aria-current="page">All Activities</button>
-                    <button class="activity-category-pill" type="button" data-category-filter="Water Sports">Water Sports</button>
-                    <button class="activity-category-pill" type="button" data-category-filter="Scuba Diving">Scuba Diving</button>
-                    <button class="activity-category-pill" type="button" data-category-filter="Combo">Combos</button>
-                    <button class="activity-category-pill" type="button" data-category-filter="Adventure Combo">Adventure</button>
-                </nav>
-                <div class="activity-catalog-tools">
-                        <label class="activity-catalog-sort">
-                            <span class="visually-hidden">Sort water sports</span>
-                            <select id="activityCatalogSort" aria-label="Sort water sports">
-                                <option value="featured">Featured</option>
-                                <option value="price-asc">Price: low to high</option>
-                                <option value="price-desc">Price: high to low</option>
-                            </select>
-                        </label>
-                    </div>
-                    <p class="activity-results-note" id="activityCatalogCount" aria-live="polite"></p>
-                <div class="activity-grid" id="experiencesGrid"></div>
+              </li>
+              <li>
+                <span class="activities-planner-icon" aria-hidden="true"><i class="bi bi-people-fill"></i></span>
+                <div>
+                  <strong>Smooth Group Coordination</strong>
+                  <span>Keep couples, families, or large friend groups together with clear reporting times and beach pins.</span>
+                </div>
+              </li>
+              <li>
+                <span class="activities-planner-icon" aria-hidden="true"><i class="bi bi-shield-check"></i></span>
+                <div>
+                  <strong>Honest Upfront Quotes</strong>
+                  <span>Confirm included rides, optional photo/video add-ons, and transfer availability before paying.</span>
+                </div>
+              </li>
+            </ul>
+
+            <div class="activities-planner-direct">
+              <span>Want a quick recommendation? Call our Goa desk:</span>
+              <a id="activityPlannerPhone" href="tel:+919021954978">
+                <i class="bi bi-telephone-fill" aria-hidden="true"></i> +91 90219 54978
+              </a>
             </div>
-        </section>
+          </div>
 
-    </main>
+          <form class="activities-planner-form" id="waterSportsForm" novalidate>
+            <div class="activities-form-header">
+              <h3>Quick Activity Enquiry</h3>
+              <p>Opens a pre-filled WhatsApp message with your trip details.</p>
+            </div>
 
-    <footer id="site-footer"></footer>
+            <div class="activities-form-grid">
+              <label class="activities-form-field activities-form-field--full">
+                <span>Activity or Package</span>
+                <select id="activityPlanPackage" name="package" required>
+                  <option value="5+ Watersports Combo (₹1,600 / person)">5+ Watersports Combo (₹1,600 / person)</option>
+                  <option value="Advance Watersports Combo (₹1,999 / person)">Advance Watersports Combo (₹1,999 / person)</option>
+                  <option value="Grand Island Scuba (₹1,499 / person)">Grand Island Scuba (₹1,499 / person)</option>
+                  <option value="Grand Island Trip &amp; Scuba Combo (₹1,800 / person)">Grand Island Trip &amp; Scuba Combo (₹1,800 / person)</option>
+                  <option value="Scuba, Grand Island Trip &amp; Watersports Combo (₹2,200 / person)">Scuba, Grand Island &amp; Watersports (₹2,200 / person)</option>
+                  <option value="Flyboarding In Goa (₹2,700 / person)">Flyboarding In Goa (₹2,700 / person)</option>
+                  <option value="Speed Boat &amp; Parasailing (₹1,300 / person)">Speed Boat &amp; Parasailing (₹1,300 / person)</option>
+                  <option value="Amboli Waterfall, Scuba &amp; Watersports (₹1,800 / person)">Amboli Waterfall, Scuba &amp; Watersports (₹1,800 / person)</option>
+                  <option value="Malvan Scuba &amp; Watersports Combo (₹1,800 / person)">Malvan Scuba &amp; Watersports (₹1,800 / person)</option>
+                  <option value="Single Beach Ride (Jet Ski / Banana / Bumper / Speed Boat)">Single Beach Ride (From ₹800 / person)</option>
+                  <option value="Custom Water Sports Bundle (Help me choose)">Not sure yet — help me choose</option>
+                </select>
+              </label>
 
-    <nav class="mobile-nav" aria-label="Mobile navigation">
-        <a href="./" class="mobile-nav-item" data-page="home"><i class="bi bi-house-door-fill"></i><span>Home</span></a>
-        <a href="rentals/" class="mobile-nav-item" data-page="rentals"><i class="bi bi-car-front-fill"></i><span>Rentals</span></a>
-        <a href="taxi/" class="mobile-nav-item" data-page="taxi"><i class="bi bi-taxi-front-fill"></i><span>Taxi</span></a>
-        <a href="activities/" class="mobile-nav-item is-active" data-page="activities"><i
-                class="bi bi-water"></i><span>Activities</span></a>
-        <a href="yachts/" class="mobile-nav-item" data-page="yachts"><i
-                class="bi bi-life-preserver"></i><span>Yachts</span></a>
-        <a href="contact/" class="mobile-nav-item" data-page="contact"><i
-            class="bi bi-telephone-fill"></i><span>Contact</span></a>
-    </nav>
+              <label class="activities-form-field">
+                <span>Preferred Date</span>
+                <input id="activityPlanDate" name="date" type="date" required />
+              </label>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
-    <script src="js/config.js" defer></script>
-    <script src="js/data.js?v=20261230-1635" defer></script>
-    <script src="js/components.js?v=20261230-1635" defer></script>
-    <script src="js/main.js?v=20261230-1635" defer></script>
+              <label class="activities-form-field">
+                <span>Preferred Location</span>
+                <select id="activityPlanLocation" name="location" required>
+                  <option value="Calangute / Baga (North Goa)">Calangute / Baga (North Goa)</option>
+                  <option value="Baina Beach (South Goa)">Baina Beach (South Goa)</option>
+                  <option value="Grand Island">Grand Island</option>
+                  <option value="Malvan / Amboli (Day Trip)">Malvan / Amboli (Day Trip)</option>
+                  <option value="Flexible — suggest best option">Flexible — suggest best</option>
+                </select>
+              </label>
+
+              <label class="activities-form-field">
+                <span>Number of Guests</span>
+                <input id="activityPlanGuests" name="guests" type="number" min="1" max="100" step="1" inputmode="numeric" placeholder="e.g. 4" required />
+              </label>
+
+              <label class="activities-form-field">
+                <span>Preferred Time</span>
+                <select id="activityPlanTime" name="time">
+                  <option value="Morning (8:00 AM – 11:30 AM)">Morning (8:00 AM – 11:30 AM)</option>
+                  <option value="Midday (11:30 AM – 2:30 PM)">Midday (11:30 AM – 2:30 PM)</option>
+                  <option value="Afternoon (2:30 PM – 5:00 PM)">Afternoon (2:30 PM – 5:00 PM)</option>
+                  <option value="Flexible timing">Flexible timing</option>
+                </select>
+              </label>
+
+              <label class="activities-form-field activities-form-field--full">
+                <span>Notes or Add-ons (Optional)</span>
+                <textarea id="activityPlanNotes" name="notes" rows="3" placeholder="Need hotel pickup, GoPro videos, or planning for kids / non-swimmers?"></textarea>
+              </label>
+            </div>
+
+            <p class="activities-form-status" id="waterSportsStatus" role="status" aria-live="polite"></p>
+
+            <div class="activities-form-actions">
+              <button class="activities-form-submit" type="submit">
+                <i class="bi bi-whatsapp" aria-hidden="true"></i> Send Enquiry on WhatsApp
+              </button>
+              <a class="activities-form-call" id="activityFormCall" href="tel:+919021954978">
+                <i class="bi bi-telephone-fill" aria-hidden="true"></i> Call Now
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="section activities-steps-section" aria-labelledby="activityStepsTitle">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="activities-section-eyebrow">SIMPLE PROCESS</span>
+            <h2 class="section-title" id="activityStepsTitle">How Booking Works</h2>
+            <p class="section-sub">Four easy steps from choosing a ride to hitting the waves.</p>
+          </div>
+        </div>
+
+        <ol class="activities-steps-grid">
+          <li>
+            <span class="activities-step-num" aria-hidden="true">01</span>
+            <h3>Pick a Ride or Combo</h3>
+            <p>Compare solo water sports, value 5+ combos, or guided scuba excursions above.</p>
+          </li>
+          <li>
+            <span class="activities-step-num" aria-hidden="true">02</span>
+            <h3>Share Date &amp; Guests</h3>
+            <p>Tap Enquire or use our planner to send your preferred date, beach area, and group size.</p>
+          </li>
+          <li>
+            <span class="activities-step-num" aria-hidden="true">03</span>
+            <h3>Confirm Slot &amp; Pin</h3>
+            <p>We verify live weather/tide status, final price, inclusions, and your exact reporting location.</p>
+          </li>
+          <li>
+            <span class="activities-step-num" aria-hidden="true">04</span>
+            <h3>Gear Up &amp; Splash</h3>
+            <p>Arrive on time, get fitted with safety gear by our local crew, and enjoy Goa on the water.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="activities-crosslink-section" aria-label="Explore yachts, boats and cruises">
+      <div class="container">
+        <div class="activities-crosslink-card">
+          <div>
+            <span class="activities-section-eyebrow activities-section-eyebrow--light">MORE ON THE WATER</span>
+            <h2>Looking for Private Yachts or Sunset Cruises?</h2>
+            <p>Pair your daytime water sports with a relaxing golden-hour Mandovi River cruise or private yacht charter.</p>
+          </div>
+          <a class="activities-btn-primary" href="/yachts/">
+            Explore Yachts &amp; Cruises <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section faq-section activities-faq-section" id="activityFaq" aria-labelledby="activityFaqTitle">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="activities-section-eyebrow">GOOD TO KNOW</span>
+            <h2 class="section-title" id="activityFaqTitle">Water Sports &amp; Scuba FAQs</h2>
+            <p class="section-sub">Quick answers before you book your Goa adventure.</p>
+          </div>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item" name="activity-faq">
+            <summary>Can non-swimmers try scuba diving and water sports in Goa?</summary>
+            <p>Yes. Most beach water sports provide fitted life jackets, and beginner scuba diving at Grand Island includes shallow-water breathing practice and one-on-one guidance from a trained dive master.</p>
+          </details>
+          <details class="faq-item" name="activity-faq">
+            <summary>Which beaches do your water sports operate from?</summary>
+            <p>Regular beach rides and combos run at Calangute, Baga, and Baina beaches, while scuba excursions operate around Grand Island and Malvan. We share the exact beach counter or jetty pin on WhatsApp when confirming your slot.</p>
+          </details>
+          <details class="faq-item" name="activity-faq">
+            <summary>What should I bring for a water-sports or scuba session?</summary>
+            <p>Bring quick-dry swimwear or comfortable beachwear, a change of clothes, a towel, sunscreen, and flip-flops. Avoid carrying expensive jewelry or loose valuables onto the rides.</p>
+          </details>
+          <details class="faq-item" name="activity-faq">
+            <summary>Are life jackets and safety gear included in the price?</summary>
+            <p>Yes. All guided rides and scuba sessions include life jackets, harnesses, helmets (for flyboarding), or full diving kits as applicable, along with a pre-ride safety briefing.</p>
+          </details>
+          <details class="faq-item" name="activity-faq">
+            <summary>Are hotel transfers and underwater photos included?</summary>
+            <p>Base package prices cover the listed rides and safety equipment. Hotel pickup/drop-off and GoPro/underwater photo or video shoots are optional add-ons that you can confirm on WhatsApp before your trip.</p>
+          </details>
+          <details class="faq-item" name="activity-faq">
+            <summary>What happens if sea or weather conditions are rough?</summary>
+            <p>Water sports depend on tide, wind, and local safety clearances. If conditions prevent safe operation, our Goa team helps reschedule your slot or guide alternatives as per the operator terms confirmed at booking.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <a href="./" class="mobile-nav-item" data-page="home"><i class="bi bi-house-door-fill"></i><span>Home</span></a>
+    <a href="rentals/" class="mobile-nav-item" data-page="rentals"><i class="bi bi-car-front-fill"></i><span>Rentals</span></a>
+    <a href="taxi/" class="mobile-nav-item" data-page="taxi"><i class="bi bi-taxi-front-fill"></i><span>Taxi</span></a>
+    <a href="activities/" class="mobile-nav-item is-active" data-page="activities"><i class="bi bi-water"></i><span>Activities</span></a>
+    <a href="yachts/" class="mobile-nav-item" data-page="yachts"><i class="bi bi-life-preserver"></i><span>Yachts</span></a>
+    <a href="contact/" class="mobile-nav-item" data-page="contact"><i class="bi bi-telephone-fill"></i><span>Contact</span></a>
+  </nav>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+  <script src="js/config.js" defer></script>
+  <script src="js/data.js?v=20261230-1725" defer></script>
+  <script src="js/components.js?v=20261230-1725" defer></script>
+  <script src="js/main.js?v=20261230-1725" defer></script>
 </body>
 
 </html>

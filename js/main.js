@@ -14,6 +14,7 @@ let renderedWaterTrips = [];
 document.addEventListener("DOMContentLoaded", async function () {
   initActivityGallery();
   initYachtPageControls();
+  initActivityPageControls();
 
   document.querySelectorAll("[data-category-filter]").forEach(function (button) {
     button.addEventListener("click", function () {
@@ -50,11 +51,14 @@ document.addEventListener("DOMContentLoaded", async function () {
   }
 
   if (page === "home") {
-    renderExperiences(getCachedCatalog(
-      CONFIG.activitiesCsvUrl,
-      parseActivitiesCsv,
-      LOCAL_DATA.activities,
-      "activities"
+    renderExperiences(mergeActivityCatalog(
+      getCachedCatalog(
+        CONFIG.activitiesCsvUrl,
+        parseActivitiesCsv,
+        LOCAL_DATA.activities,
+        "activities"
+      ),
+      LOCAL_DATA.activities
     ));
     renderYachtsBoatsCruises({ waterTrips: getCachedCatalog(
       CONFIG.waterTripsCsvUrl,
@@ -66,11 +70,14 @@ document.addEventListener("DOMContentLoaded", async function () {
     renderOfferListings(getCachedCatalog(CONFIG.offersCsvUrl, parseOffersCsv, [], "offers"));
     loadOffers().then(renderOfferListings);
   } else if (page === "activities") {
-    renderExperiences(getCachedCatalog(
-      CONFIG.activitiesCsvUrl,
-      parseActivitiesCsv,
-      LOCAL_DATA.activities,
-      "activities"
+    renderExperiences(mergeActivityCatalog(
+      getCachedCatalog(
+        CONFIG.activitiesCsvUrl,
+        parseActivitiesCsv,
+        LOCAL_DATA.activities,
+        "activities"
+      ),
+      LOCAL_DATA.activities
     ));
     loadActivities().then(renderExperiences);
   } else if (page === "yachts") {
@@ -185,6 +192,14 @@ function applyConfig() {
   const yachtFormCall = document.getElementById("yachtFormCall");
   if (yachtFormCall) yachtFormCall.href = primaryCtaHref;
 
+  const activityPlannerPhone = document.getElementById("activityPlannerPhone");
+  if (activityPlannerPhone) {
+    activityPlannerPhone.href = primaryCtaHref;
+    activityPlannerPhone.innerHTML = '<i class="bi bi-telephone-fill" aria-hidden="true"></i> ' + esc(C.phone);
+  }
+  const activityFormCall = document.getElementById("activityFormCall");
+  if (activityFormCall) activityFormCall.href = primaryCtaHref;
+
   const page = document.body.dataset.page;
   const titles = {
     home: "Explore Goa | Rentals & Experiences | " + C.name,
@@ -204,22 +219,28 @@ function applyConfig() {
   document.title = titles[page] || C.name;
 }
 
-/* ---------- Homepage card rendering ---------- */
+/* ---------- Homepage & activities card rendering ---------- */
 function renderExperiences(activities) {
   const el = document.getElementById("experiencesGrid");
   const items = activities || [];
   renderedActivityItems = items;
   const scrollY = window.scrollY;
   renderSheetCatalogFilters("activityCatalogFilters", items, activityCatalogFilters, function () {
-    renderExperiences(items);
+    renderExperiences(renderedActivityItems);
   });
   if (el) {
+    const heroEyebrow = document.getElementById("activitiesHeroEyebrow");
+    if (heroEyebrow) {
+      heroEyebrow.textContent = "EXPLORE GOA · " + items.length + " " +
+        (items.length === 1 ? "EXPERIENCE" : "EXPERIENCES");
+    }
+
     const sortSelect = document.getElementById("activityCatalogSort");
     if (sortSelect && sortSelect.dataset.bound !== "true") {
       sortSelect.dataset.bound = "true";
       sortSelect.addEventListener("change", function () {
         activityCatalogState.sort = sortSelect.value;
-        renderExperiences(items);
+        renderExperiences(renderedActivityItems);
       });
     }
     if (sortSelect) sortSelect.value = activityCatalogState.sort;
@@ -228,12 +249,15 @@ function renderExperiences(activities) {
       type: activityCatalogFilters.type,
       category: "all"
     };
-    activityItemsForGallery = filterSheetCatalog(items, catalogueFiltersForButtons);
+    activityItemsForGallery = filterSheetCatalog(items, catalogueFiltersForButtons).slice();
     if (activityCatalogFilters.category !== "all") {
       const categoryFilter = activityCatalogFilters.category;
       activityItemsForGallery = activityItemsForGallery.filter(function (item) {
         if (categoryFilter === "Combo") {
           return /combo/i.test(item.category || "");
+        }
+        if (categoryFilter === "Scuba Diving") {
+          return /scuba/i.test((item.category || "") + " " + (item.name || ""));
         }
         return (item.category || "").toLowerCase() === categoryFilter.toLowerCase();
       });
@@ -245,14 +269,110 @@ function renderExperiences(activities) {
     }
     const count = document.getElementById("activityCatalogCount");
     if (count) {
-      count.textContent = activityItemsForGallery.length + " " +
-        (activityItemsForGallery.length === 1 ? "experience" : "experiences");
+      const total = activityItemsForGallery.length;
+      count.textContent = total + " " + (total === 1 ? "experience" : "experiences") + " available";
     }
+    const emptyState = document.getElementById("activitiesEmptyState");
+    if (emptyState) emptyState.hidden = activityItemsForGallery.length > 0;
     el.innerHTML = activityItemsForGallery.map(activityCard).join("");
     document.body.classList.add("catalog-ready");
     document.body.setAttribute("aria-busy", "false");
     window.requestAnimationFrame(function () {
       window.scrollTo({ top: scrollY, left: window.scrollX, behavior: "auto" });
+    });
+  }
+}
+
+function initActivityPageControls() {
+  if (document.body.dataset.page !== "activities") return;
+
+  function setCategoryPillActive(filterValue) {
+    document.querySelectorAll("[data-category-filter]").forEach(function (item) {
+      const active = item.dataset.categoryFilter === filterValue;
+      item.classList.toggle("is-active", active);
+      item.toggleAttribute("aria-current", active);
+    });
+  }
+
+  document.querySelectorAll("[data-quick-activity-filter]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      const filterValue = (button.dataset.quickActivityFilter || "all").trim();
+      activityCatalogFilters.category = filterValue;
+      setCategoryPillActive(filterValue);
+      renderExperiences(renderedActivityItems);
+      const section = document.getElementById("activities");
+      if (section) section.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+
+  const resetBtn = document.getElementById("resetActivityFilters");
+  if (resetBtn) {
+    resetBtn.addEventListener("click", function () {
+      activityCatalogFilters.category = "all";
+      activityCatalogState.sort = "featured";
+      setCategoryPillActive("all");
+      renderExperiences(renderedActivityItems);
+    });
+  }
+
+  const form = document.getElementById("waterSportsForm");
+  const dateInput = document.getElementById("activityPlanDate");
+  const statusEl = document.getElementById("waterSportsStatus");
+  if (dateInput) {
+    const today = new Date();
+    dateInput.min = [
+      today.getFullYear(),
+      String(today.getMonth() + 1).padStart(2, "0"),
+      String(today.getDate()).padStart(2, "0")
+    ].join("-");
+  }
+
+  if (form) {
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (statusEl) {
+        statusEl.textContent = "";
+        statusEl.classList.remove("is-success");
+      }
+
+      const pkg = String(form.elements.package.value || "").trim();
+      const dateVal = String(form.elements.date.value || "").trim();
+      const locationVal = String(form.elements.location.value || "").trim();
+      const guestsVal = Number(form.elements.guests.value);
+      const timeVal = String(form.elements.time.value || "").trim();
+      const notes = String(form.elements.notes.value || "").trim();
+
+      if (!dateVal) {
+        if (statusEl) statusEl.textContent = "Please choose your preferred activity date.";
+        if (dateInput) dateInput.focus();
+        return;
+      }
+      if (!Number.isInteger(guestsVal) || guestsVal < 1) {
+        if (statusEl) statusEl.textContent = "Please enter the number of guests.";
+        if (form.elements.guests) form.elements.guests.focus();
+        return;
+      }
+
+      const parts = dateVal.split("-");
+      const formattedDate = parts.length === 3 ? parts[2] + "/" + parts[1] + "/" + parts[0] : dateVal;
+      const lines = [
+        "Hi " + CONFIG.company.name + ", I'd like to enquire about water sports in Goa:",
+        "Package: " + pkg,
+        "Preferred Date: " + formattedDate,
+        "Preferred Location: " + locationVal,
+        "Guests: " + guestsVal,
+        "Preferred Time: " + timeVal
+      ];
+      if (notes) lines.push("Notes: " + notes);
+      lines.push("", "Please share availability, reporting beach/jetty pin, inclusions, and final quote. Thank you.");
+
+      const url = waLink(lines.join("\n"));
+      const popup = window.open(url, "_blank", "noopener,noreferrer");
+      if (!popup) window.location.assign(url);
+      if (statusEl) {
+        statusEl.textContent = "Opening WhatsApp with your water-sports enquiry...";
+        statusEl.classList.add("is-success");
+      }
     });
   }
 }

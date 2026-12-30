@@ -1756,7 +1756,7 @@ body[data-page="home"] #how .how-text {
   margin: 0;
   border: 0;
   background: transparent;
-  color: inherit;
+  color: var(--sy-muted);
   font-family: inherit;
   font-size: .68rem;
   font-weight: 500;
