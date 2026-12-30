@@ -1,14 +1,14 @@
-/* Water sports & activities page styles — cohesive editorial coastal design system. */
+/* Water sports & activities page styles — aligned with SY Tours & Travels brand tokens. */
 body[data-page="activities"] {
-  --act-deep: #082934;
-  --act-navy: #173f43;
-  --act-teal: #087e89;
-  --act-teal-dark: #06636c;
-  --act-sand: #f6f1e7;
-  --act-gold: #f2cf96;
-  --act-ink: #1f393b;
-  --act-muted: #5d7076;
-  --act-border: #e3e9e7;
+  --act-deep: var(--sy-navy);
+  --act-navy: var(--sy-navy-2);
+  --act-teal: var(--sy-blue);
+  --act-teal-dark: #1557b0;
+  --act-sand: var(--sy-bg);
+  --act-gold: var(--sy-yellow);
+  --act-ink: var(--sy-navy);
+  --act-muted: var(--sy-muted);
+  --act-border: var(--sy-border);
   font-family: Poppins, system-ui, sans-serif;
   color: var(--act-ink);
   background: #fff;
@@ -35,7 +35,7 @@ body[data-page="activities"] main .container {
   color: #fff;
   background-color: var(--act-deep);
   background-image:
-    linear-gradient(95deg, rgba(6, 36, 46, .92) 0%, rgba(8, 41, 52, .72) 48%, rgba(8, 41, 52, .18) 100%),
+    linear-gradient(95deg, rgba(10, 37, 64, .92) 0%, rgba(18, 58, 92, .72) 48%, rgba(10, 37, 64, .22) 100%),
     url("/assets/images/water-sports/category-hero.jpg");
   background-size: cover;
   background-position: center 44%;
@@ -45,7 +45,7 @@ body[data-page="activities"] main .container {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(0deg, rgba(8, 41, 52, .9) 0%, rgba(8, 41, 52, .22) 46%, transparent 80%);
+  background: linear-gradient(0deg, rgba(10, 37, 64, .88) 0%, rgba(10, 37, 64, .22) 46%, transparent 80%);
   pointer-events: none;
 }
 
@@ -82,7 +82,7 @@ body[data-page="activities"] main .container {
 .activities-intro {
   max-width: 620px;
   margin: 1.05rem 0 1.65rem;
-  color: rgba(248, 245, 233, .92);
+  color: rgba(234, 242, 251, .94);
   font-size: 1rem;
   line-height: 1.75;
 }
@@ -124,7 +124,7 @@ body[data-page="activities"] main .container {
 
 .activities-btn-secondary {
   border: 1.5px solid rgba(255, 255, 255, .52);
-  background: rgba(8, 38, 50, .42);
+  background: rgba(10, 37, 64, .46);
   color: #fff;
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
@@ -145,7 +145,7 @@ body[data-page="activities"] main .container {
   padding: 1.2rem 0 0;
   border-top: 1px solid rgba(255, 255, 255, .18);
   list-style: none;
-  color: rgba(248, 245, 233, .9);
+  color: rgba(234, 242, 251, .92);
   font-size: .82rem;
   font-weight: 500;
 }
@@ -226,7 +226,7 @@ body[data-page="activities"] .section-sub {
   align-items: center;
   min-height: 40px;
   padding: .45rem 1.05rem;
-  border: 1px solid #d7e1dd;
+  border: 1px solid var(--sy-border);
   border-radius: 999px;
   background: #fff;
   color: var(--act-navy);
@@ -256,9 +256,9 @@ body[data-page="activities"] .section-sub {
   min-width: 210px;
   min-height: 44px;
   padding: .55rem 2.2rem .55rem .9rem;
-  border: 1.5px solid #dde3df;
+  border: 1.5px solid var(--sy-border);
   border-radius: 12px;
-  background: #f9faf8;
+  background: var(--sy-bg);
   color: var(--act-navy);
   font: 600 .84rem Poppins, sans-serif;
   cursor: pointer;
@@ -297,7 +297,7 @@ body[data-page="activities"] #experiencesGrid .card {
   border-radius: 18px;
   background: #fff;
   color: var(--act-ink);
-  box-shadow: 0 6px 22px rgba(11, 44, 59, .05);
+  box-shadow: var(--sy-shadow);
   transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
   cursor: default;
 }
@@ -305,8 +305,8 @@ body[data-page="activities"] #experiencesGrid .card {
 body[data-page="activities"] .activity-grid .card:hover,
 body[data-page="activities"] #experiencesGrid .card:hover {
   transform: translateY(-4px);
-  border-color: #cbd9d5;
-  box-shadow: 0 16px 36px rgba(11, 44, 59, .1);
+  border-color: #c8d9ec;
+  box-shadow: var(--sy-shadow-lg);
 }
 
 .card-photo-button {
@@ -363,9 +363,9 @@ body[data-page="activities"] .card:hover .card-img {
 }
 
 .activity-badge--tag {
-  background: rgba(11, 44, 59, .86);
+  background: rgba(10, 37, 64, .88);
   color: var(--act-gold);
-  border: 1px solid rgba(242, 207, 150, .35);
+  border: 1px solid rgba(255, 200, 0, .42);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
 }
@@ -424,7 +424,7 @@ body[data-page="activities"] .card-body {
   margin: 0 0 1.1rem;
   padding: 0;
   list-style: none;
-  color: #465d63;
+  color: var(--sy-text);
   font-size: .78rem;
   font-weight: 500;
 }
@@ -448,7 +448,7 @@ body[data-page="activities"] .card-body {
   gap: .85rem;
   margin-top: auto;
   padding-top: 1rem;
-  border-top: 1px solid #ebf0ee;
+  border-top: 1px solid var(--sy-border);
 }
 
 .card-pricing {
@@ -479,7 +479,7 @@ body[data-page="activities"] .card-body {
 }
 
 .card-pricing del {
-  color: #829398;
+  color: var(--sy-muted);
   font-size: .84rem;
   font-weight: 500;
 }
@@ -504,7 +504,7 @@ body[data-page="activities"] .card-body {
   padding: .48rem .95rem;
   border: 0;
   border-radius: 999px;
-  background: var(--act-teal);
+  background: #168b4b;
   color: #fff;
   font: 700 .78rem Poppins, sans-serif;
   cursor: pointer;
@@ -512,7 +512,7 @@ body[data-page="activities"] .card-body {
 }
 
 .card-enquire:hover {
-  background: var(--act-teal-dark);
+  background: #11743e;
   transform: translateY(-1px);
 }
 
@@ -523,7 +523,7 @@ body[data-page="activities"] .card-body {
   min-height: 40px;
   margin: 0;
   padding: .48rem .82rem;
-  border: 1px solid #d2deda;
+  border: 1px solid var(--sy-border);
   border-radius: 999px;
   background: #fff;
   color: var(--act-navy);
@@ -535,12 +535,12 @@ body[data-page="activities"] .card-body {
 .category-view:hover {
   border-color: var(--act-teal);
   color: var(--act-teal);
-  background: #f3faf9;
+  background: var(--sy-sky);
 }
 
 .activities-empty-state {
   padding: 3rem 1.5rem;
-  border: 1px dashed #c8d6d2;
+  border: 1px dashed #bfd3ea;
   border-radius: 18px;
   background: var(--act-sand);
   text-align: center;
@@ -581,10 +581,10 @@ body[data-page="activities"] .card-body {
   display: flex;
   flex-direction: column;
   padding: 1.65rem;
-  border: 1px solid #e6e0d2;
+  border: 1px solid var(--sy-border);
   border-radius: 18px;
   background: #fff;
-  box-shadow: 0 6px 20px rgba(11, 44, 59, .04);
+  box-shadow: var(--sy-shadow);
 }
 
 .activities-guide-head {
@@ -601,7 +601,7 @@ body[data-page="activities"] .card-body {
   height: 46px;
   place-items: center;
   border-radius: 12px;
-  background: #e9f5f5;
+  background: var(--sy-sky);
   color: var(--act-teal);
   font-size: 1.25rem;
 }
@@ -635,7 +635,7 @@ body[data-page="activities"] .card-body {
   margin: 0 0 1.25rem;
   padding: 0;
   list-style: none;
-  color: #3a5358;
+  color: var(--sy-text);
   font-size: .83rem;
 }
 
@@ -683,10 +683,10 @@ body[data-page="activities"] .card-body {
   padding: 2.5rem;
   border-radius: 24px;
   background:
-    radial-gradient(ellipse at 95% 10%, rgba(8, 126, 137, .35), transparent 44%),
-    linear-gradient(135deg, #0b2c3b 0%, #14434c 100%);
+    radial-gradient(ellipse at 95% 10%, rgba(30, 111, 217, .38), transparent 46%),
+    linear-gradient(135deg, #0a2540 0%, #123a5c 100%);
   color: #fff;
-  box-shadow: 0 20px 50px rgba(11, 44, 59, .14);
+  box-shadow: var(--sy-shadow-lg);
 }
 
 .activities-planner-copy h2 {
@@ -700,7 +700,7 @@ body[data-page="activities"] .card-body {
 
 .activities-planner-copy > p {
   margin: 0 0 1.6rem;
-  color: rgba(246, 241, 231, .86);
+  color: rgba(234, 242, 251, .88);
   font-size: .94rem;
   line-height: 1.7;
 }
@@ -726,7 +726,7 @@ body[data-page="activities"] .card-body {
   height: 40px;
   place-items: center;
   border-radius: 11px;
-  background: rgba(242, 207, 150, .14);
+  background: rgba(255, 200, 0, .16);
   color: var(--act-gold);
   font-size: 1.05rem;
 }
@@ -741,7 +741,7 @@ body[data-page="activities"] .card-body {
 
 .activities-planner-highlights span:not(.activities-planner-icon) {
   display: block;
-  color: rgba(246, 241, 231, .78);
+  color: rgba(215, 228, 240, .86);
   font-size: .82rem;
   line-height: 1.55;
 }
@@ -753,7 +753,7 @@ body[data-page="activities"] .card-body {
   gap: .4rem .9rem;
   padding-top: 1.15rem;
   border-top: 1px solid rgba(255, 255, 255, .15);
-  color: rgba(246, 241, 231, .8);
+  color: rgba(215, 228, 240, .86);
   font-size: .84rem;
 }
 
@@ -824,9 +824,9 @@ body[data-page="activities"] .card-body {
   width: 100%;
   min-height: 46px;
   padding: .62rem .8rem;
-  border: 1.5px solid #dbe2df;
+  border: 1.5px solid var(--sy-border);
   border-radius: 11px;
-  background: #fafbf9;
+  background: var(--sy-bg);
   color: var(--act-ink);
   font: 500 .88rem Poppins, sans-serif;
   transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
@@ -848,7 +848,7 @@ body[data-page="activities"] .card-body {
   border-color: var(--act-teal);
   background: #fff;
   outline: none;
-  box-shadow: 0 0 0 3px rgba(8, 126, 137, .14);
+  box-shadow: 0 0 0 3px rgba(30, 111, 217, .16);
 }
 
 .activities-form-status {
@@ -880,7 +880,7 @@ body[data-page="activities"] .card-body {
   padding: .75rem 1.3rem;
   border: 0;
   border-radius: 999px;
-  background: var(--act-teal);
+  background: #168b4b;
   color: #fff;
   font: 700 .9rem Poppins, sans-serif;
   cursor: pointer;
@@ -888,7 +888,7 @@ body[data-page="activities"] .card-body {
 }
 
 .activities-form-submit:hover {
-  background: var(--act-teal-dark);
+  background: #11743e;
   transform: translateY(-1px);
 }
 
@@ -900,7 +900,7 @@ body[data-page="activities"] .card-body {
   gap: .45rem;
   min-height: 50px;
   padding: .75rem 1.3rem;
-  border: 1.5px solid #d2deda;
+  border: 1.5px solid var(--sy-border);
   border-radius: 999px;
   background: #fff;
   color: var(--act-navy);
@@ -918,7 +918,7 @@ body[data-page="activities"] .card-body {
 .activities-steps-section {
   padding: 4rem 0;
   background: #fff;
-  border-top: 1px solid #eef2f0;
+  border-top: 1px solid var(--sy-border);
 }
 
 .activities-steps-grid {
@@ -934,7 +934,7 @@ body[data-page="activities"] .card-body {
   padding: 1.5rem;
   border: 1px solid var(--act-border);
   border-radius: 16px;
-  background: #fafbf9;
+  background: var(--sy-bg);
 }
 
 .activities-step-num {
@@ -981,7 +981,7 @@ body[data-page="activities"] .card-body {
   padding: 2rem 2.25rem;
   border-radius: 20px;
   background:
-    linear-gradient(100deg, rgba(11, 44, 59, .92) 0%, rgba(11, 44, 59, .78) 58%, rgba(11, 44, 59, .5) 100%),
+    linear-gradient(100deg, rgba(10, 37, 64, .92) 0%, rgba(18, 58, 92, .78) 58%, rgba(10, 37, 64, .48) 100%),
     url("/assets/images/yachts/yachts-hero.webp") center 58% / cover no-repeat;
   color: #fff;
 }
@@ -996,7 +996,7 @@ body[data-page="activities"] .card-body {
 .activities-crosslink-card p {
   margin: 0;
   max-width: 560px;
-  color: rgba(246, 241, 231, .88);
+  color: rgba(234, 242, 251, .9);
   font-size: .92rem;
 }
 
@@ -1011,7 +1011,7 @@ body[data-page="activities"] .faq-list {
 }
 
 body[data-page="activities"] .faq-item {
-  border-color: #e6e0d2;
+  border-color: var(--sy-border);
 }
 
 body[data-page="activities"] .faq-item summary {
@@ -1019,8 +1019,8 @@ body[data-page="activities"] .faq-item summary {
 }
 
 body[data-page="activities"] .faq-item summary::after {
-  background: #e6f4f4;
-  color: var(--act-teal);
+  background: #fff3c8;
+  color: #8d6500;
 }
 
 /* ---------- DARK THEME SUPPORT ---------- */
@@ -1039,7 +1039,7 @@ html[data-theme="dark"] .activities-crosslink-section {
 
 html[data-theme="dark"] .activities-guide-section,
 html[data-theme="dark"] .activities-faq-section {
-  background: #142231;
+  background: #152333;
 }
 
 html[data-theme="dark"] body[data-page="activities"] .section-title,
