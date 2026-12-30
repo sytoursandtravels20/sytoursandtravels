@@ -466,9 +466,15 @@ function renderListings(resetPage) {
   const pageVehicles = list.slice(start, start + RENTALS_PER_PAGE);
 
   if (empty) empty.hidden = true;
-  const priorityImageIndex = pageVehicles.findIndex(function (vehicle) { return Boolean(vehicle.image); });
-  grid.innerHTML = pageVehicles.map(function (vehicle, index) {
-    return vehicleCard(vehicle, allVehicles.indexOf(vehicle), index === priorityImageIndex);
+  let visibleImgCount = 0;
+  grid.innerHTML = pageVehicles.map(function (vehicle) {
+    let priority = false;
+    if (vehicle.image) {
+      if (visibleImgCount < 3) priority = "high";
+      else if (visibleImgCount < 6) priority = "eager";
+      visibleImgCount += 1;
+    }
+    return vehicleCard(vehicle, allVehicles.indexOf(vehicle), priority);
   }).join("");
   if (count) {
     count.textContent = formatText("Showing {start}-{end} of {total} vehicles", {

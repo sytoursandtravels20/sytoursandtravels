@@ -322,8 +322,11 @@ function vehicleCard(v, rentalIndex, prioritizeImage) {
   const rentalSpecs = isRentalListing
     ? transmissionSpec + passengerSpec + quantitySpec
     : passengerSpec + transmissionSpec + quantitySpec;
-  const vehicleImage = v.image
-    ? `<img src="${esc(v.image)}" alt="${esc(v.name)}" loading="${prioritizeImage ? "eager" : "lazy"}" decoding="async"${prioritizeImage ? ' fetchpriority="high"' : ""}>`
+  const resolvedImage = resolveRentalImageUrl(v.image);
+  const isHighPriority = prioritizeImage === "high" || prioritizeImage === true;
+  const isEager = isHighPriority || prioritizeImage === "eager";
+  const vehicleImage = resolvedImage
+    ? `<img src="${esc(resolvedImage)}" alt="${esc(v.name)}" loading="${isEager ? "eager" : "lazy"}" decoding="async"${isHighPriority ? ' fetchpriority="high"' : ""}>`
     : "";
 
   return `
@@ -775,6 +778,62 @@ function catalogCacheKey(url) {
   return "sy-catalog-csv-v1:" + url;
 }
 
+const RENTAL_LOCAL_IMAGE_MAP = {
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotos/main/Bajaj%20Pulsar%20150%20Studio%20Showcase.png": "/assets/images/rentals/bajaj-pulsar-150-studio-showcase.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotos/main/Black%20Hyundai%20Alcazar%20Studio%20Showcase.png": "/assets/images/rentals/black-hyundai-alcazar-studio-showcase.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotos/main/Black%20Mahindra%20Thar%20Roxx%20Studio%20SUV.png": "/assets/images/rentals/black-mahindra-thar-roxx-studio-suv.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotos/main/Black%20Mahindra%20Thar%20Studio%20Showcase%20(1)%20(1).png": "/assets/images/rentals/black-mahindra-thar-studio-showcase-1-1.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotos/main/Black%20Mahindra%20Thar%20Studio%20Showcase%20(1).png": "/assets/images/rentals/black-mahindra-thar-studio-showcase-1.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotos/main/Blue%20Honda%20Activa%206G%20Scooter.png": "/assets/images/rentals/blue-honda-activa-6g-scooter.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotos/main/Blue%20Suzuki%20Jimny%20Studio%20Portrait.png": "/assets/images/rentals/blue-suzuki-jimny-studio-portrait.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotos/main/Burgundy%20Kia%20Sonet%20Studio%20Showcase.png": "/assets/images/rentals/burgundy-kia-sonet-studio-showcase.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotos/main/Glossy%20Black%20Hyundai%20i20%20Studio%20Render.png": "/assets/images/rentals/glossy-black-hyundai-i20-studio-render.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotos/main/Hyundai%20Alcazar%20Front%20Three-Quarter%20View.png": "/assets/images/rentals/hyundai-alcazar-front-three-quarter-view.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotos/main/KTM%20Duke%20200%20Studio%20Showcase.png": "/assets/images/rentals/ktm-duke-200-studio-showcase.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotos/main/Kia%20Carens%20Studio%20Front%20View.png": "/assets/images/rentals/kia-carens-studio-front-view.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotos/main/Mahindra%20Thar%20Open-Top%20Studio%20Classic.png": "/assets/images/rentals/mahindra-thar-open-top-studio-classic.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotos/main/Mahindra%20Thar%20Roxx%20Studio%20Showcase.png": "/assets/images/rentals/mahindra-thar-roxx-studio-showcase.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotos/main/Maroon%20Kia%20Seltos%20Studio%20Showcase.png": "/assets/images/rentals/maroon-kia-seltos-studio-showcase.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotos/main/Maroon%20Suzuki%20Ertiga%20Studio%20Showcase.png": "/assets/images/rentals/maroon-suzuki-ertiga-studio-showcase.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotos/main/Maroon%20Toyota%20Innova%20Crysta%20Studio%20Showcase.png": "/assets/images/rentals/maroon-toyota-innova-crysta-studio-showcase.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotos/main/Maruti%20Vitara%20Brezza%20Studio%20Showcase.png": "/assets/images/rentals/maruti-vitara-brezza-studio-showcase.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotos/main/Metallic%20Blue%20Hyundai%20Creta%20SUV.png": "/assets/images/rentals/metallic-blue-hyundai-creta-suv.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotos/main/Metallic%20Blue%20Suzuki%20Swift%20Studio%20Shot.png": "/assets/images/rentals/metallic-blue-suzuki-swift-studio-shot.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotos/main/Mint%20Green%20Vespa%20Scooter%20Product%20Shot.png": "/assets/images/rentals/mint-green-vespa-scooter-product-shot.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotos/main/Olive%20Green%20Suzuki%20Jimny%20Studio%20Render%20(1).png": "/assets/images/rentals/olive-green-suzuki-jimny-studio-render-1.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotos/main/Open-Top%20Mahindra%20Thar%20in%20Black.png": "/assets/images/rentals/open-top-mahindra-thar-in-black.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotos/main/Red%20Kia%20Carens%20Studio%20Showcase.png": "/assets/images/rentals/red-kia-carens-studio-showcase.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotos/main/Royal%20Enfield%20Classic%20350%20in%20Black.png": "/assets/images/rentals/royal-enfield-classic-350-in-black.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotos/main/Royal%20Enfield%20Himalayan%20Adventure%20Motorcycle.png": "/assets/images/rentals/royal-enfield-himalayan-adventure-motorcycle.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotos/main/Royal%20Enfield%20Hunter%20350%20Studio%20Shot.png": "/assets/images/rentals/royal-enfield-hunter-350-studio-shot.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotos/main/Silver%20Suzuki%20Baleno%20Studio%20Showcase.png": "/assets/images/rentals/silver-suzuki-baleno-studio-showcase.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotos/main/TVS%20Ntorq%20125%20Neon%20Studio%20Shot.png": "/assets/images/rentals/tvs-ntorq-125-neon-studio-shot.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotos/main/Toyota%20Fortuner%20Legender%20Studio%20Showcase.png": "/assets/images/rentals/toyota-fortuner-legender-studio-showcase.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotos/main/Toyota%20Innova%20Hycross%20Hybrid%20Studio%20Shot%20(1).png": "/assets/images/rentals/toyota-innova-hycross-hybrid-studio-shot-1.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotos/main/White%20Honda%20Activa%205G%20Scooter.png": "/assets/images/rentals/white-honda-activa-5g-scooter.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotos/main/White%20Hyundai%20Venue%20SUV%20Studio%20Profile.png": "/assets/images/rentals/white-hyundai-venue-suv-studio-profile.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotos/main/White%20Kia%20Seltos%20Studio%20Showcase%20(1).png": "/assets/images/rentals/white-kia-seltos-studio-showcase-1.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotos/main/White%20Suzuki%20Fronx%20Studio%20Showcase.png": "/assets/images/rentals/white-suzuki-fronx-studio-showcase.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotos/main/Yamaha%20Fascino%20125%20in%20Deep%20Blue.png": "/assets/images/rentals/yamaha-fascino-125-in-deep-blue.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotosnew/main/Blue%20Suzuki%20Baleno%20Studio%20Showcase.jpg": "/assets/images/rentals/blue-suzuki-baleno-studio-showcase.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotosnew/main/Maruti%20Suzuki%20Fronx%20Studio%20Showcase.jpg": "/assets/images/rentals/maruti-suzuki-fronx-studio-showcase.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotosnew/main/Metallic%20Blue%20Hyundai%20Venue%20Studio%20Showcase.jpg": "/assets/images/rentals/metallic-blue-hyundai-venue-studio-showcase.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotosnew/main/Red%20Suzuki%20Swift%20Studio%20Profile.jpg": "/assets/images/rentals/red-suzuki-swift-studio-profile.webp",
+  "https://raw.githubusercontent.com/sytoursandtravels20/sytoursandtravels-stockphotosnew/main/White%20Hyundai%20i20%20Studio%20Showcase.jpg": "/assets/images/rentals/white-hyundai-i20-studio-showcase.webp"
+};
+
+// Serve locally optimized WebP copies from the site CDN when available, and bypass github.com /blob 302 redirects for newly added rows.
+function resolveRentalImageUrl(url) {
+  const value = String(url || "").trim();
+  if (!value) return "";
+  if (value.startsWith("/") || value.startsWith("./")) return value;
+  const rawMatch = value.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/([^/]+)\/(.+?)(?:\?raw=true)?$/i);
+  const directUrl = rawMatch
+    ? "https://raw.githubusercontent.com/" + rawMatch[1] + "/" + rawMatch[2] + "/" + rawMatch[3] + "/" + rawMatch[4]
+    : value;
+  return RENTAL_LOCAL_IMAGE_MAP[directUrl] || RENTAL_LOCAL_IMAGE_MAP[value] || directUrl;
+}
+
 // Convert each spreadsheet row into the vehicle shape used by rental cards and filters.
 function parseRentalInventoryCsv(csv) {
   const rows = parseCsvRows(csv);
@@ -829,7 +888,7 @@ function parseRentalInventoryCsv(csv) {
     const category = categoryIsVehicleType
       ? (local && local.category) || "other"
       : sheetCategory || (local && local.category) || "other";
-    const image = get("image") || (local && local.image) || "";
+    const image = resolveRentalImageUrl(get("image") || (local && local.image) || "");
 
     if (!name) throw new Error("Inventory row " + (index + 2) + " has no vehicle name.");
     if (!(Number.isInteger(passengers) && passengers > 0) &&
