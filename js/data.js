@@ -294,24 +294,205 @@ const LOCAL_DATA = {
      4. YACHTS
      ========================================================== */
   yachts: [
-    { name: "Sunseeker 55", meta: "54 ft · 20 Guests · Crew", price: 75000, unit: "per day", badge: "Premium", image: "https://images.unsplash.com/photo-1567899378494-47b22a2ae96a?auto=format&fit=crop&w=800&q=80" },
-    { name: "Princess 48",  meta: "48 ft · 16 Guests · Crew", price: 60000, unit: "per day", badge: "",        image: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80" }
+    {
+      name: "Luxury Yachts",
+      category: "Luxury",
+      meta: "Private yacht charter · Goa",
+      price: 15000,
+      originalPrice: 18000,
+      unit: "per hour",
+      badge: "Premium",
+      duration: "1 Hour+",
+      groupSize: "Up to 15",
+      location: "Panjim / Britona, Goa",
+      departure: "Flexible slots (9:00 AM – 8:00 PM)",
+      image: "/assets/images/yachts/luxury-yacht.webp",
+      galleryImages: [
+        "/assets/images/yachts/yacht-deck.webp",
+        "/assets/images/yachts/yachts-hero.webp",
+        "/assets/images/yachts/sunset-cruise.webp"
+      ],
+      description: "Enjoy a private luxury yacht charter along the Goan coastline with an experienced captain, spacious sun deck, and customizable route for celebrations or serene cruising.",
+      details: "Starting price shown per hour. Confirm the yacht model, guest capacity, minimum booking duration, boarding jetty, route, crew, custom add-ons, and final price before booking.",
+      highlights: [
+        "Exclusive private motor yacht with licensed captain & crew",
+        "Spacious open sun deck & shaded lounge seating",
+        "Onboard Bluetooth music system & life jackets",
+        "Ideal for birthdays, proposals, pre-wedding shoots & gatherings",
+        "Flexible morning, afternoon, or golden-hour sunset slots",
+        "Direct WhatsApp coordination with local Goa team"
+      ],
+      itinerary: [
+        { title: "Boarding & Welcome at Jetty", text: "Meet our local coordinator at the confirmed Panjim or Britona jetty 15 minutes before departure." },
+        { title: "Safety Briefing & Cast Off", text: "Receive a brief orientation from the captain and crew before gliding out onto calm Goan waters." },
+        { title: "Scenic Cruising & Deck Time", text: "Enjoy panoramic views of Goa's coastline, forts, and backwaters with music, photos, and relaxed deck lounging." },
+        { title: "Smooth Return to Jetty", text: "Cruise back to the boarding jetty at the end of your charter with assistance from the crew." }
+      ],
+      inclusions: [
+        "Private yacht charter for your group",
+        "Licensed captain and onboard crew",
+        "Life jackets and marine safety equipment",
+        "Onboard Bluetooth music system",
+        "Drinking water & ice box on request"
+      ],
+      exclusions: [
+        "Hotel pickup and drop-off transfers",
+        "Custom catering, cake, or balloon decor (available on request)",
+        "Professional photography / videography",
+        "Personal expenses and crew gratuities"
+      ]
+    }
   ],
 
   /* ==========================================================
      5. BOATS
      ========================================================== */
   boats: [
-    { name: "Private Boat", meta: "8 Guests · Sightseeing", price: 5000, unit: "per trip", image: "https://images.unsplash.com/photo-1500930287596-c1ecaa373bb2?auto=format&fit=crop&w=800&q=80" },
-    { name: "Speed Boat",   meta: "6 Guests · Thrill Ride", price: 3500, unit: "per trip", image: "https://images.unsplash.com/photo-1502933691298-84fc14542831?auto=format&fit=crop&w=800&q=80" }
+    {
+      name: "Private Boats",
+      category: "Private",
+      meta: "Private boat trip · Goa",
+      price: 5000,
+      originalPrice: 6500,
+      unit: "per hour",
+      badge: "Popular",
+      duration: "1 Hour+",
+      groupSize: "Up to 10",
+      location: "Mandovi / Coastal Goa",
+      departure: "Flexible slots (9:00 AM – 6:30 PM)",
+      image: "/assets/images/yachts/private-boat.webp",
+      galleryImages: [
+        "/assets/images/yachts/yachts-hero.webp",
+        "/assets/images/yachts/sunset-cruise.webp",
+        "/assets/images/yachts/yacht-deck.webp"
+      ],
+      description: "Plan a relaxed private boat trip on Goa's rivers and coastline — perfect for families, couples, and small friend groups seeking scenic sightseeing at their own pace.",
+      details: "Starting price shown per hour. Confirm boat capacity, route, trip duration, departure point, inclusions, operating weather conditions, and final price before booking.",
+      highlights: [
+        "100% private boat exclusively for your group",
+        "Shaded canopy seating with open coastal views",
+        "Experienced local boatman & certified safety jackets",
+        "Flexible itinerary for sightseeing, photos, or sunset cruising",
+        "Great value for families & groups up to 10 guests",
+        "Quick availability check via WhatsApp or call"
+      ],
+      itinerary: [
+        { title: "Check-In at Departure Point", text: "Arrive at the confirmed Goa jetty and meet your boat captain prior to boarding." },
+        { title: "Safety Briefing & Departure", text: "Put on life jackets as required and set off into Goa's calm river or sheltered coastal waters." },
+        { title: "Private Sightseeing Cruise", text: "Take in palm-lined riverbanks, historic forts, and open-water vistas at an unhurried pace." },
+        { title: "Disembark at Jetty", text: "Return comfortably to the starting point with time for parting photos." }
+      ],
+      inclusions: [
+        "Exclusive private boat hire for your group",
+        "Experienced local skipper / boatman",
+        "Life jackets for all passengers",
+        "Fuel for the confirmed hourly route"
+      ],
+      exclusions: [
+        "Hotel transfers to and from the jetty",
+        "Food, snacks, and beverages",
+        "Extra hours beyond booked duration",
+        "Personal expenses"
+      ]
+    }
   ],
 
   /* ==========================================================
      6. CRUISES
      ========================================================== */
   cruises: [
-    { name: "Party Cruise",  meta: "3 hrs · Music & Dance", price: 2500, unit: "per person", image: "https://images.unsplash.com/photo-1548574505-5e239809ee19?auto=format&fit=crop&w=800&q=80" },
-    { name: "Sunset Cruise", meta: "2 hrs · Mandovi River", price: 1500, unit: "per person", image: "https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=800&q=80" }
+    {
+      name: "Party Cruises",
+      category: "Party",
+      meta: "Party cruise · Goa",
+      price: 2500,
+      originalPrice: 3200,
+      unit: "per person",
+      badge: "Popular",
+      duration: "3 Hours",
+      groupSize: "Up to 50",
+      location: "Mandovi River, Panjim",
+      departure: "Evening departures (confirm schedule)",
+      image: "/assets/images/yachts/party-cruise.webp",
+      galleryImages: [
+        "/assets/images/yachts/sunset-cruise.webp",
+        "/assets/images/yachts/yachts-hero.webp",
+        "/assets/images/yachts/yacht-deck.webp"
+      ],
+      description: "Celebrate on the Mandovi River aboard a lively multi-deck party cruise featuring DJ music, dance floor energy, shimmering Panjim skyline views, and festive hospitality.",
+      details: "Starting price shown per person. Confirm schedule, Panjim boarding jetty, onboard food/beverage inclusions, age requirements, and final price before booking.",
+      highlights: [
+        "3-hour evening cruise along the illuminated Mandovi River",
+        "Open-air upper deck with DJ music & dance floor",
+        "Panoramic views of Panjim waterfront & coastal lights",
+        "Ideal for friend groups, couples & festive Goa evenings",
+        "Organized boarding from central Panjim jetty",
+        "Transparent per-person pricing confirmed before booking"
+      ],
+      itinerary: [
+        { title: "Jetty Check-In & Boarding", text: "Report at the Panjim boarding jetty 30 minutes before departure for smooth ticket verification." },
+        { title: "Welcome Aboard & Cast Off", text: "Find your preferred spot on the open upper deck or sheltered lower deck as the cruise departs." },
+        { title: "Music, Dancing & River Views", text: "Enjoy live DJ tracks, entertainment, and illuminated riverfront views along the Mandovi." },
+        { title: "Return to Panjim Jetty", text: "Dock safely back at the Panjim jetty at the close of the 3-hour cruise." }
+      ],
+      inclusions: [
+        "3-hour Mandovi River party cruise entry",
+        "Access to open upper deck & indoor seating",
+        "Onboard DJ music & entertainment",
+        "Safety gear and licensed cruise crew"
+      ],
+      exclusions: [
+        "Hotel pickup and drop-off",
+        "Additional drinks or a-la-carte items not listed in your ticket tier",
+        "Personal expenses"
+      ]
+    },
+    {
+      name: "Sunset Cruises",
+      category: "Sunset",
+      meta: "Sunset cruise · Goa",
+      price: 1500,
+      originalPrice: 2000,
+      unit: "per person",
+      badge: "Best Seller",
+      duration: "2 Hours",
+      groupSize: "Up to 40",
+      location: "Mandovi River, Panjim",
+      departure: "Golden hour (approx. 5:00 PM – 5:30 PM)",
+      image: "/assets/images/yachts/sunset-cruise.webp",
+      galleryImages: [
+        "/assets/images/yachts/party-cruise.webp",
+        "/assets/images/yachts/yachts-hero.webp",
+        "/assets/images/yachts/private-boat.webp"
+      ],
+      description: "Watch Goa's sky turn amber and gold from the water on a relaxing Mandovi River sunset cruise, gliding past Panjim's heritage riverfront and palm-fringed river mouth.",
+      details: "Starting price shown per person. Confirm daily departure timing, boarding jetty, trip duration, onboard entertainment/inclusions, and final price before booking.",
+      highlights: [
+        "2-hour golden-hour cruise on the scenic Mandovi River",
+        "Unobstructed sunset views toward the Arabian Sea mouth",
+        "Family-friendly atmosphere suitable for all ages",
+        "Views of Panjim promenade, Aguada bay & colonial skyline",
+        "Comfortable double-deck sightseeing vessel",
+        "Easy seat reservation via WhatsApp"
+      ],
+      itinerary: [
+        { title: "Evening Boarding at Panjim", text: "Arrive at the confirmed Panjim jetty 20–30 minutes before sunset departure." },
+        { title: "Riverfront Departure", text: "Glide past Panjim's colorful promenade and bridges as the afternoon sun begins to dip." },
+        { title: "Golden-Hour Sunset Sailing", text: "Relax on the open deck with cool sea breezes, music, and sweeping golden sunset photo ops." },
+        { title: "Twilight Return", text: "Cruise gently back under twilight skies as Panjim's waterfront lights come alive." }
+      ],
+      inclusions: [
+        "2-hour scenic Mandovi River sunset cruise",
+        "Upper-deck and lower-deck viewing access",
+        "Onboard music / cultural entertainment (as scheduled)",
+        "Certified crew and safety equipment"
+      ],
+      exclusions: [
+        "Hotel pickup and drop-off",
+        "Optional snacks or beverages purchased onboard",
+        "Personal expenses"
+      ]
+    }
   ],
 
   /* ==========================================================

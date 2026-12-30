@@ -1,67 +1,421 @@
 <!DOCTYPE html>
-<!-- Yachts, boats, and cruises catalog; shared scripts load trip cards and galleries. -->
+<!-- Yachts, boats, and cruises catalog; shared scripts load live WaterTrips data, filters, charter planner, and detail modal. -->
 <html lang="en-IN">
 <head>
   <meta charset="UTF-8" />
   <base href="/" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Yacht, Boat &amp; Cruise Trips in Goa | SY Tours &amp; Travels</title>
-  <meta name="description" content="Explore yacht rentals, private boat trips, speed boats, and Mandovi River cruises in Goa with SY Tours &amp; Travels." />
+  <meta name="description" content="Book private luxury yacht charters, private boat trips, sunset cruises, and party cruises on Goa's Mandovi River and coastline with SY Tours &amp; Travels." />
   <meta name="theme-color" content="#0A2540" />
   <link rel="icon" type="image/svg+xml" href="/sy-logo.svg" />
   <link rel="manifest" href="/site.webmanifest" />
   <link rel="canonical" href="https://www.sytoursandtravels.com/yachts/" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Yacht, Boat &amp; Cruise Trips in Goa | SY Tours &amp; Travels" />
-  <meta property="og:description" content="Explore yacht rentals, private boat trips and river cruises in Goa." />
+  <meta property="og:description" content="Private luxury yacht charters, private boat trips, sunset cruises, and party cruises in Goa with transparent pricing and quick WhatsApp confirmation." />
   <meta property="og:url" content="https://www.sytoursandtravels.com/yachts/" />
-  <meta property="og:image" content="https://www.sytoursandtravels.com/assets/images/explore-goa-desktop-banner.webp" />
-  <meta property="og:image:alt" content="Goa travel experiences, rentals, water activities, and cruises" />
+  <meta property="og:image" content="https://www.sytoursandtravels.com/assets/images/yachts/yachts-hero.webp" />
+  <meta property="og:image:alt" content="Luxury white motor yacht cruising along the palm-lined coast of Goa at golden hour" />
   <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preload" as="image" href="/assets/images/yachts/yachts-hero.webp" fetchpriority="high" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
-  <link rel="preconnect" href="https://images.unsplash.com" />
   <link rel="preconnect" href="https://docs.google.com" crossorigin />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link href="css/home.css?v=20261106-1738" rel="stylesheet" />
+  <link href="css/home.css?v=20261230-1635" rel="stylesheet" />
   <link href="css/header.css" rel="stylesheet" />
   <link href="css/footer.css?v=20261028-1639" rel="stylesheet" />
-  <link href="css/yachts.css" rel="stylesheet" />
+  <link href="css/faq.css" rel="stylesheet" />
   <link href="css/theme.css?v=20261106-1733" rel="stylesheet" />
+  <link href="css/yachts.css?v=20261230-1635" rel="stylesheet" />
+
   <script type="application/ld+json">
-    {"@context":"https://schema.org","@type":"CollectionPage","name":"Yachts, Boats and Cruises in Goa","url":"https://www.sytoursandtravels.com/yachts/","isPartOf":{"@type":"WebSite","name":"SY Tours & Travels","url":"https://www.sytoursandtravels.com/"}}
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "name": "Yachts, Boats and Cruises in Goa",
+        "url": "https://www.sytoursandtravels.com/yachts/",
+        "description": "Private luxury yacht charters, private boat trips, sunset cruises, and party cruises in Goa.",
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "SY Tours & Travels",
+          "url": "https://www.sytoursandtravels.com/"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How is pricing calculated for yachts, boats, and cruises in Goa?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Private luxury yachts and private boats are priced per hour for the entire vessel, while shared Mandovi River sunset and party cruises are priced per person. We confirm the final rate, minimum duration, and all inclusions before you book."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Where do yachts and river cruises depart from in Goa?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Most sunset and party cruises depart from central Panjim jetties along the Mandovi River, while private yachts and boats operate from confirmed Panjim, Britona, or coastal boarding jetties depending on the vessel and route."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can we book a private yacht for a birthday, proposal, or celebration?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Private yachts and boats are ideal for birthdays, anniversaries, proposals, pre-wedding shoots, and friend gatherings. Let us know on WhatsApp if you would like help coordinating cake, light decorations, or refreshments."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How far in advance should I book a yacht or sunset cruise?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "For shared sunset or party cruises, booking 1 to 2 days ahead usually secures seats. For private luxury yachts—especially golden-hour sunset slots, weekends, and peak-season dates—we recommend enquiring 3 to 7 days in advance."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is included in a private yacht or boat charter?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Private charters include the exclusive vessel for your group, a licensed captain and crew, life jackets and marine safety gear, fuel for the confirmed route, and an onboard music system where available. Exact inclusions are confirmed per vessel."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What happens if weather or sea conditions affect our trip?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Guest safety comes first. If coastal weather, tides, or port advisories prevent safe sailing, our local Goa team coordinates a rescheduled slot, an alternative sheltered river route, or cancellation guidance as per the operator terms confirmed at booking."
+            }
+          }
+        ]
+      }
+    ]
+  }
   </script>
 </head>
-<body data-page="yachts">
+<body data-page="yachts" aria-busy="true">
   <header id="site-header"></header>
 
   <main>
     <section class="yachts-hero">
-      <div class="container">
-        <span class="yachts-eyebrow">ON THE WATER IN GOA</span>
-        <h1 class="yachts-title">Yachts, boats &amp; cruises</h1>
-        <p class="yachts-intro">Choose your way to see Goa from the water, from private trips to sunset cruises.</p>
-        <a class="btn-sy btn-lg" href="/yachts/#yachtListings">Explore water trips <i class="bi bi-arrow-down"></i></a>
+      <div class="container yachts-hero-inner">
+        <div class="yachts-heading">
+          <span class="yachts-eyebrow">ON THE WATER IN GOA · YACHTS, BOATS &amp; CRUISES</span>
+          <h1 class="yachts-title">Yachts, Boats &amp; Cruises in Goa</h1>
+          <p class="yachts-intro">Charter a private luxury yacht along Goa's palm-lined coast, set out on an exclusive family boat trip, or step aboard a lively Mandovi River sunset or party cruise.</p>
+          <div class="yachts-hero-actions">
+            <a class="yachts-btn-primary" href="/yachts/#yachtListings">
+              Explore Fleet &amp; Cruises <i class="bi bi-arrow-down" aria-hidden="true"></i>
+            </a>
+            <a class="yachts-btn-secondary" href="/yachts/#customCharter">
+              Plan a Custom Charter <i class="bi bi-calendar2-check" aria-hidden="true"></i>
+            </a>
+          </div>
+          <ul class="yachts-hero-trust" aria-label="Key booking assurances">
+            <li><i class="bi bi-patch-check-fill" aria-hidden="true"></i> Verified Vessels &amp; Licensed Crew</li>
+            <li><i class="bi bi-compass" aria-hidden="true"></i> Panjim, Britona &amp; Coastal Jetties</li>
+            <li><i class="bi bi-whatsapp" aria-hidden="true"></i> Direct WhatsApp Confirmation</li>
+          </ul>
+        </div>
       </div>
     </section>
 
-    <section class="section" id="yachtListings">
+    <section class="section yachts-catalog-section" id="yachtListings" aria-labelledby="yachtCatalogTitle">
       <div class="container">
         <div class="section-head">
           <div>
-            <h2 class="section-title">Find a trip that fits</h2>
-            <p class="section-sub">Prices and details are shown on each listing. Contact us to check availability.</p>
+            <span class="yachts-section-eyebrow">CURATED ON-WATER EXPERIENCES</span>
+            <h2 class="section-title" id="yachtCatalogTitle">Find Your Trip on the Water</h2>
+            <p class="section-sub">Compare private hourly charters and per-person Mandovi River cruises. Select any listing for highlights, boarding itinerary, inclusions, and photos.</p>
           </div>
         </div>
-        <!-- Filter options are created from distinct type/category values in the WaterTrips sheet. -->
-        <div class="catalog-filters" id="waterTripCatalogFilters"></div>
+
+        <div class="yachts-toolbar">
+          <!-- Filter options are built dynamically from distinct type/category values in the WaterTrips sheet. -->
+          <div class="catalog-filters yachts-filter-bar" id="waterTripCatalogFilters" aria-label="Filter water trips"></div>
+          <div class="yachts-catalog-tools">
+            <label class="yachts-catalog-sort">
+              <span class="visually-hidden">Sort water trips</span>
+              <select id="waterTripCatalogSort" aria-label="Sort water trips">
+                <option value="featured">Featured</option>
+                <option value="price-asc">Price: low to high</option>
+                <option value="price-desc">Price: high to low</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <p class="yachts-results-note" id="waterTripCatalogCount" aria-live="polite"></p>
         <div class="yachts-grid" id="yachtsGrid"></div>
+
+        <div class="yachts-empty-state" id="yachtsEmptyState" hidden>
+          <i class="bi bi-compass" aria-hidden="true"></i>
+          <h3>No water trips match this filter</h3>
+          <p>Switch back to all trips to compare our luxury yachts, private boats, and Mandovi River cruises.</p>
+          <button class="yachts-btn-primary" type="button" id="resetYachtFilters">Show All Trips</button>
+        </div>
       </div>
     </section>
 
+    <section class="section yachts-guide-section" id="experienceGuide" aria-labelledby="experienceGuideTitle">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="yachts-section-eyebrow">CHOOSE YOUR STYLE</span>
+            <h2 class="section-title" id="experienceGuideTitle">Private Charter or Shared River Cruise?</h2>
+            <p class="section-sub">Pick the setting that best matches your group size, occasion, and budget.</p>
+          </div>
+        </div>
+
+        <div class="yachts-guide-grid">
+          <article class="yachts-guide-card">
+            <div class="yachts-guide-head">
+              <span class="yachts-guide-icon" aria-hidden="true"><i class="bi bi-gem"></i></span>
+              <span class="yachts-guide-tag">Hourly · Up to 15 Guests</span>
+            </div>
+            <h3>Private Luxury Yachts</h3>
+            <p>An exclusive motor yacht with sun deck seating, licensed crew, and flexible route timing — ideal for birthdays, proposals, pre-wedding shoots, and sunset celebrations.</p>
+            <ul class="yachts-guide-points">
+              <li><i class="bi bi-check2" aria-hidden="true"></i> Entire vessel reserved for your group</li>
+              <li><i class="bi bi-check2" aria-hidden="true"></i> Customizable timing &amp; celebration add-ons</li>
+            </ul>
+            <button class="yachts-guide-link" type="button" data-quick-water-filter="Yacht">
+              Browse Yachts <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </button>
+          </article>
+
+          <article class="yachts-guide-card">
+            <div class="yachts-guide-head">
+              <span class="yachts-guide-icon" aria-hidden="true"><i class="bi bi-compass"></i></span>
+              <span class="yachts-guide-tag">Hourly · Up to 10 Guests</span>
+            </div>
+            <h3>Private Boats</h3>
+            <p>A comfortable, shaded private motorboat for families, couples, and small friend groups wanting peaceful coastal sightseeing without shared crowds.</p>
+            <ul class="yachts-guide-points">
+              <li><i class="bi bi-check2" aria-hidden="true"></i> Budget-friendly exclusive charter rate</li>
+              <li><i class="bi bi-check2" aria-hidden="true"></i> Flexible daytime &amp; late-afternoon slots</li>
+            </ul>
+            <button class="yachts-guide-link" type="button" data-quick-water-filter="Boat">
+              Browse Private Boats <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </button>
+          </article>
+
+          <article class="yachts-guide-card">
+            <div class="yachts-guide-head">
+              <span class="yachts-guide-icon" aria-hidden="true"><i class="bi bi-sunset-fill"></i></span>
+              <span class="yachts-guide-tag">Per Person · 2–3 Hours</span>
+            </div>
+            <h3>Mandovi River Cruises</h3>
+            <p>Step aboard lively evening Party Cruises or scenic golden-hour Sunset Cruises departing from central Panjim with music, open upper decks, and skyline views.</p>
+            <ul class="yachts-guide-points">
+              <li><i class="bi bi-check2" aria-hidden="true"></i> Easy per-person ticket pricing</li>
+              <li><i class="bi bi-check2" aria-hidden="true"></i> Great for couples, families &amp; groups</li>
+            </ul>
+            <button class="yachts-guide-link" type="button" data-quick-water-filter="Cruise">
+              Browse Cruises <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section yachts-planner-section" id="customCharter" aria-labelledby="customCharterTitle">
+      <div class="container">
+        <div class="yachts-planner-shell">
+          <div class="yachts-planner-copy">
+            <span class="yachts-section-eyebrow yachts-section-eyebrow--light">CUSTOM CHARTERS &amp; CELEBRATIONS</span>
+            <h2 id="customCharterTitle">Plan a Private Yacht or Group Cruise in Goa</h2>
+            <p>Share your preferred date, guest count, and occasion. Our Panjim team will reply on WhatsApp with live vessel availability, boarding jetty location, and a clear final quote.</p>
+
+            <ul class="yachts-planner-highlights">
+              <li>
+                <span class="yachts-planner-icon" aria-hidden="true"><i class="bi bi-geo-alt-fill"></i></span>
+                <div>
+                  <strong>Convenient Goa Boarding Points</strong>
+                  <span>Panjim Mandovi jetties, Britona marina, and sheltered coastal departure points confirmed before sailing.</span>
+                </div>
+              </li>
+              <li>
+                <span class="yachts-planner-icon" aria-hidden="true"><i class="bi bi-stars"></i></span>
+                <div>
+                  <strong>Celebrations &amp; Special Setups</strong>
+                  <span>Enquire for birthday cakes, romantic proposal decor, Bluetooth music, or extended multi-hour sunset slots.</span>
+                </div>
+              </li>
+              <li>
+                <span class="yachts-planner-icon" aria-hidden="true"><i class="bi bi-shield-check"></i></span>
+                <div>
+                  <strong>Honest Upfront Quotes</strong>
+                  <span>Know vessel capacity, duration, inclusions, and cancellation terms clearly before confirming.</span>
+                </div>
+              </li>
+            </ul>
+
+            <div class="yachts-planner-direct">
+              <span>Prefer speaking directly with our Goa desk?</span>
+              <a id="yachtPlannerPhone" href="tel:+919021954978">
+                <i class="bi bi-telephone-fill" aria-hidden="true"></i> +91 90219 54978
+              </a>
+            </div>
+          </div>
+
+          <form class="yachts-planner-form" id="yachtCharterForm" novalidate>
+            <div class="yachts-form-header">
+              <h3>Quick Charter &amp; Cruise Enquiry</h3>
+              <p>Opens a pre-filled WhatsApp message directly with our team.</p>
+            </div>
+
+            <div class="yachts-form-grid">
+              <label class="yachts-form-field yachts-form-field--full">
+                <span>Experience Type</span>
+                <select id="charterTripType" name="tripType" required>
+                  <option value="Luxury Yacht Charter">Luxury Yacht Charter (From ₹15,000 / hr)</option>
+                  <option value="Private Boat Trip">Private Boat Trip (From ₹5,000 / hr)</option>
+                  <option value="Party Cruise">Party Cruise (From ₹2,500 / person)</option>
+                  <option value="Sunset Cruise">Sunset Cruise (From ₹1,500 / person)</option>
+                  <option value="Custom Water Trip (Need Recommendation)">Not sure yet — help me choose</option>
+                </select>
+              </label>
+
+              <label class="yachts-form-field">
+                <span>Preferred Date</span>
+                <input id="charterDate" name="date" type="date" required />
+              </label>
+
+              <label class="yachts-form-field">
+                <span>Preferred Slot</span>
+                <select id="charterSlot" name="slot" required>
+                  <option value="Sunset (4:00 PM – 7:00 PM)" selected>Sunset (4:00 PM – 7:00 PM)</option>
+                  <option value="Morning (9:00 AM – 12:00 PM)">Morning (9:00 AM – 12:00 PM)</option>
+                  <option value="Afternoon (12:00 PM – 4:00 PM)">Afternoon (12:00 PM – 4:00 PM)</option>
+                  <option value="Evening / Night (7:00 PM – 11:00 PM)">Evening / Night (7:00 PM – 11:00 PM)</option>
+                  <option value="Flexible">Flexible timing</option>
+                </select>
+              </label>
+
+              <label class="yachts-form-field">
+                <span>Number of Guests</span>
+                <input id="charterGuests" name="guests" type="number" min="1" max="200" step="1" inputmode="numeric" placeholder="e.g. 8" required />
+              </label>
+
+              <label class="yachts-form-field">
+                <span>Occasion</span>
+                <select id="charterOccasion" name="occasion">
+                  <option value="Leisure &amp; Sightseeing">Leisure &amp; Sightseeing</option>
+                  <option value="Birthday / Anniversary">Birthday / Anniversary</option>
+                  <option value="Proposal / Romantic Cruise">Proposal / Romantic Cruise</option>
+                  <option value="Friends Party / Bachelor(ette)">Friends Party / Bachelor(ette)</option>
+                  <option value="Family Outing">Family Outing</option>
+                  <option value="Pre-Wedding Shoot / Corporate">Pre-Wedding Shoot / Corporate</option>
+                </select>
+              </label>
+
+              <label class="yachts-form-field yachts-form-field--full">
+                <span>Notes or Add-ons (Optional)</span>
+                <textarea id="charterNotes" name="notes" rows="3" placeholder="Share preferred duration (e.g. 2 hours), decor/cake requests, or your Goa stay area..."></textarea>
+              </label>
+            </div>
+
+            <p class="yachts-form-status" id="yachtCharterStatus" role="status" aria-live="polite"></p>
+
+            <div class="yachts-form-actions">
+              <button class="yachts-form-submit" type="submit">
+                <i class="bi bi-whatsapp" aria-hidden="true"></i> Send Enquiry on WhatsApp
+              </button>
+              <a class="yachts-form-call" id="yachtFormCall" href="tel:+919021954978">
+                <i class="bi bi-telephone-fill" aria-hidden="true"></i> Call Now
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="section yachts-steps-section" aria-labelledby="yachtStepsTitle">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="yachts-section-eyebrow">SIMPLE PROCESS</span>
+            <h2 class="section-title" id="yachtStepsTitle">How Booking Works</h2>
+            <p class="section-sub">Four clear steps from enquiry to stepping aboard in Goa.</p>
+          </div>
+        </div>
+
+        <ol class="yachts-steps-grid">
+          <li>
+            <span class="yachts-step-num" aria-hidden="true">01</span>
+            <h3>Choose Your Experience</h3>
+            <p>Browse our luxury yachts, private boats, or Mandovi River sunset and party cruises above.</p>
+          </li>
+          <li>
+            <span class="yachts-step-num" aria-hidden="true">02</span>
+            <h3>Share Date &amp; Guests</h3>
+            <p>Tap Enquire or use our planner to share your preferred slot, guest count, and any special requests.</p>
+          </li>
+          <li>
+            <span class="yachts-step-num" aria-hidden="true">03</span>
+            <h3>Confirm Jetty &amp; Price</h3>
+            <p>We verify live availability and share vessel photos, inclusions, boarding jetty pin, and final pricing.</p>
+          </li>
+          <li>
+            <span class="yachts-step-num" aria-hidden="true">04</span>
+            <h3>Board &amp; Enjoy Goa</h3>
+            <p>Arrive 15–30 minutes ahead of sailing, meet our licensed crew, and enjoy Goa from the water.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section faq-section yachts-faq-section" id="yachtFaq" aria-labelledby="yachtFaqTitle">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="yachts-section-eyebrow">GOOD TO KNOW</span>
+            <h2 class="section-title" id="yachtFaqTitle">Yacht, Boat &amp; Cruise FAQs</h2>
+            <p class="section-sub">Answers to common questions before you set sail in Goa.</p>
+          </div>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item" name="yacht-faq">
+            <summary>How is pricing calculated for yachts, boats, and cruises in Goa?</summary>
+            <p>Private luxury yachts and private boats are priced per hour for the entire vessel, while shared Mandovi River sunset and party cruises are priced per person. We confirm the final rate, minimum duration, and all inclusions before you book.</p>
+          </details>
+          <details class="faq-item" name="yacht-faq">
+            <summary>Where do yachts and river cruises depart from in Goa?</summary>
+            <p>Most sunset and party cruises depart from central Panjim jetties along the Mandovi River, while private yachts and boats operate from confirmed Panjim, Britona, or coastal boarding jetties depending on the vessel and route.</p>
+          </details>
+          <details class="faq-item" name="yacht-faq">
+            <summary>Can we book a private yacht for a birthday, proposal, or celebration?</summary>
+            <p>Yes. Private yachts and boats are ideal for birthdays, anniversaries, proposals, pre-wedding shoots, and friend gatherings. Let us know on WhatsApp if you would like help coordinating cake, light decorations, or refreshments.</p>
+          </details>
+          <details class="faq-item" name="yacht-faq">
+            <summary>How far in advance should I book a yacht or sunset cruise?</summary>
+            <p>For shared sunset or party cruises, booking 1 to 2 days ahead usually secures seats. For private luxury yachts — especially golden-hour sunset slots, weekends, and peak-season dates — we recommend enquiring 3 to 7 days in advance.</p>
+          </details>
+          <details class="faq-item" name="yacht-faq">
+            <summary>What is included in a private yacht or boat charter?</summary>
+            <p>Private charters include the exclusive vessel for your group, a licensed captain and crew, life jackets and marine safety gear, fuel for the confirmed route, and an onboard music system where available. Exact inclusions are confirmed per vessel.</p>
+          </details>
+          <details class="faq-item" name="yacht-faq">
+            <summary>What happens if weather or sea conditions affect our trip?</summary>
+            <p>Guest safety comes first. If coastal weather, tides, or port advisories prevent safe sailing, our local Goa team coordinates a rescheduled slot, an alternative sheltered river route, or cancellation guidance as per the operator terms confirmed at booking.</p>
+          </details>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer id="site-footer"></footer>
@@ -77,8 +431,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
   <script src="js/config.js" defer></script>
-  <script src="js/data.js" defer></script>
-  <script src="js/components.js?v=20261106-1738" defer></script>
-  <script src="js/main.js" defer></script>
+  <script src="js/data.js?v=20261230-1635" defer></script>
+  <script src="js/components.js?v=20261230-1635" defer></script>
+  <script src="js/main.js?v=20261230-1635" defer></script>
 </body>
 </html>

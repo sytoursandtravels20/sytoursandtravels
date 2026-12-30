@@ -403,18 +403,76 @@ function activityImages(activity) {
 }
 
 function waterCard(item, index) {
+  if (document.body.dataset.page !== "yachts") {
+    return `
+      <button class="water-trip-card" type="button" data-water-trip-index="${index}"
+              aria-haspopup="dialog" aria-label="View ${esc(item.name)} details">
+        <span class="water-trip-card-image">
+          <img src="${esc(item.image)}" alt="" loading="lazy" decoding="async">
+          ${item.badge ? `<span class="sy-badge">${esc(item.badge)}</span>` : ""}
+        </span>
+        <span class="water-trip-card-body">
+          <span class="water-trip-card-title">${esc(item.name)}</span>
+          <span class="water-trip-card-price">From \u20B9${fmtPrice(item.price)} <span>/ ${esc(item.unit)}</span></span>
+        </span>
+      </button>`;
+  }
+
+  const price = Number(item.price || 0);
+  const originalPrice = Number(item.originalPrice || 0);
+  const discount = originalPrice > price
+    ? Math.round((1 - price / originalPrice) * 100)
+    : 0;
+  const metaParts = String(item.meta || "").split(" · ").map(function (part) { return part.trim(); }).filter(Boolean);
+  const duration = item.duration || (metaParts.length > 1 ? metaParts[0] : "");
+  const location = item.location || (metaParts.length > 1 ? metaParts.slice(1).join(" · ") : metaParts[0] || "Goa");
+  const groupSize = item.groupSize || "";
+  const categoryLabel = item.category ? catalogLabel(item.category) : "";
+  const typeLabel = item.type ? catalogLabel(item.type) : "Water Trip";
+  const eyebrow = categoryLabel && categoryLabel.toLowerCase() !== typeLabel.toLowerCase()
+    ? categoryLabel + " " + typeLabel
+    : typeLabel;
+  const loadingMode = index < 2 ? "eager" : "lazy";
+
   return `
-    <button class="water-trip-card" type="button" data-water-trip-index="${index}"
-            aria-haspopup="dialog" aria-label="View ${esc(item.name)} details">
-      <span class="water-trip-card-image">
-        <img src="${esc(item.image)}" alt="" loading="lazy" decoding="async">
-        ${item.badge ? `<span class="sy-badge">${esc(item.badge)}</span>` : ""}
-      </span>
-      <span class="water-trip-card-body">
-        <span class="water-trip-card-title">${esc(item.name)}</span>
-        <span class="water-trip-card-price">From \u20B9${fmtPrice(item.price)} <span>/ ${esc(item.unit)}</span></span>
-      </span>
-    </button>`;
+    <article class="yacht-card water-trip-card" data-water-trip-index="${index}">
+      <button class="yacht-card-photo" type="button" aria-haspopup="dialog" aria-label="View ${esc(item.name)} details">
+        <img class="yacht-card-img" src="${esc(item.image)}" alt="${esc(item.name)} in Goa" loading="${loadingMode}" decoding="async">
+        ${(discount || item.badge) ? `
+          <span class="yacht-card-badges">
+            ${discount ? `<span class="yacht-badge yacht-badge--discount">${discount}% OFF</span>` : ""}
+            ${item.badge ? `<span class="yacht-badge yacht-badge--tag">${esc(item.badge)}</span>` : ""}
+          </span>` : ""}
+      </button>
+      <div class="yacht-card-body">
+        <span class="yacht-card-eyebrow">${esc(eyebrow)}</span>
+        <h3><button class="yacht-title-button" type="button" aria-haspopup="dialog">${esc(item.name)}</button></h3>
+        ${item.description ? `<p class="yacht-card-desc">${esc(item.description)}</p>` : ""}
+        <ul class="yacht-card-meta" aria-label="Trip specifications">
+          ${duration ? `<li><i class="bi bi-clock" aria-hidden="true"></i><span>${esc(duration)}</span></li>` : ""}
+          ${groupSize ? `<li><i class="bi bi-people" aria-hidden="true"></i><span>${esc(groupSize)}</span></li>` : ""}
+          ${location ? `<li><i class="bi bi-geo-alt" aria-hidden="true"></i><span>${esc(location)}</span></li>` : ""}
+        </ul>
+        <div class="yacht-card-bottom">
+          <div class="yacht-card-pricing">
+            <span class="yacht-price-from">Starting from</span>
+            <div class="yacht-price-row">
+              <strong class="yacht-price">\u20B9${fmtPrice(price)}</strong>
+              ${originalPrice > price ? `<del>\u20B9${fmtPrice(originalPrice)}</del>` : ""}
+            </div>
+            <small>${esc(item.unit)}</small>
+          </div>
+          <div class="yacht-card-actions">
+            <button class="yacht-card-enquire card-enquire" type="button">
+              <i class="bi bi-whatsapp" aria-hidden="true"></i> Enquire
+            </button>
+            <button class="yacht-card-view" type="button" aria-haspopup="dialog">
+              View details <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </article>`;
 }
 
 function homeWaterTripCard(item, index) {
@@ -842,6 +900,22 @@ function parseActivitiesCsv(csv) {
   });
 }
 
+function isUsableImageUrl(value) {
+  const url = String(value || "").trim();
+  return /^(\/|\.\/|https?:\/\/)/i.test(url);
+}
+
+function isStockPlaceholderImage(value) {
+  return /^https?:\/\/images\.unsplash\.com\//i.test(String(value || "").trim());
+}
+
+function parseOptionalCatalogPrice(value) {
+  const cleaned = String(value || "").replace(/[₹,\s]/g, "");
+  if (!cleaned) return 0;
+  const price = Number(cleaned);
+  return Number.isFinite(price) && price > 0 ? price : 0;
+}
+
 // Convert yacht, boat, cruise, and any future water-trip types from the sheet.
 function parseWaterTripsCsv(csv) {
   const rows = parseCsvRows(csv);
@@ -852,15 +926,38 @@ function parseWaterTripsCsv(csv) {
   columns.pricedetails = headers.indexOf("pricedetails");
   columns.description = headers.indexOf("description");
   columns.galleryimages = headers.indexOf("galleryimages");
+  columns.originalprice = headers.indexOf("originalprice");
+  columns.duration = headers.indexOf("duration");
+  columns.groupsize = headers.indexOf("groupsize");
+  columns.location = headers.indexOf("location");
+  columns.departure = headers.indexOf("departure");
   const localByName = new Map(getLocalWaterTrips().map(function (trip) {
     return [trip.name.trim().toLowerCase(), trip];
   }));
-  return csvDataRows(rows, "water trips").map(function (row, index) {
-    const get = function (header) { return (row[columns[header]] || "").trim(); };
-    const detailsValue = (columns.details >= 0 ? row[columns.details] : "") || (columns.pricedetails >= 0 ? row[columns.pricedetails] : "") || "";
+  const trips = csvDataRows(rows, "water trips").reduce(function (result, row, index) {
+    const get = function (header) {
+      return columns[header] >= 0 ? (row[columns[header]] || "").trim() : "";
+    };
     const name = get("name");
     const kind = get("type");
+    // Water-sports Activity rows belong on /activities/, not on /yachts/.
+    if (!kind || kind.toLowerCase() === "activity") return result;
+
     const local = localByName.get(name.toLowerCase());
+    const detailsValue = get("details") || get("pricedetails") || (local && local.details) || "";
+    const sheetImage = get("image");
+    const useLocalImage = Boolean(local && local.image) && (!isUsableImageUrl(sheetImage) || isStockPlaceholderImage(sheetImage));
+    const image = useLocalImage
+      ? local.image
+      : (isUsableImageUrl(sheetImage) ? sheetImage : (local && local.image) || "");
+    const sheetGallery = get("galleryimages")
+      .split("|")
+      .map(function (entry) { return entry.trim(); })
+      .filter(isUsableImageUrl);
+    const useLocalGallery = Boolean(local && local.galleryImages && local.galleryImages.length) &&
+      (!sheetGallery.length || sheetGallery.every(isStockPlaceholderImage));
+    const galleryImages = useLocalGallery ? local.galleryImages.slice() : sheetGallery;
+    const originalPrice = parseOptionalCatalogPrice(get("originalprice")) || (local && local.originalPrice) || 0;
     const trip = {
       name: name,
       type: kind,
@@ -869,20 +966,31 @@ function parseWaterTripsCsv(csv) {
       categoryLabel: "",
       meta: get("meta"),
       price: parseCatalogPrice(get("price"), index + 2),
+      originalPrice: originalPrice,
       unit: get("unit"),
-      badge: get("badge"),
-      image: get("image") || (local && local.image),
-      galleryImages: ((columns.galleryimages >= 0 ? row[columns.galleryimages] : "") || "")
-        .split("|").map(function (image) { return image.trim(); }).filter(Boolean),
-      description: ((columns.description >= 0 ? row[columns.description] : "") || (local && local.description) || "").trim(),
+      badge: get("badge") || (local && local.badge) || "",
+      duration: get("duration") || (local && local.duration) || "",
+      groupSize: get("groupsize") || (local && local.groupSize) || "",
+      location: get("location") || (local && local.location) || "",
+      departure: get("departure") || (local && local.departure) || "",
+      image: image,
+      galleryImages: galleryImages,
+      description: get("description") || (local && local.description) || "",
       details: detailsValue,
-      priceDetails: detailsValue
+      priceDetails: detailsValue,
+      highlights: local && local.highlights ? local.highlights.slice() : null,
+      itinerary: local && local.itinerary ? local.itinerary.slice() : null,
+      inclusions: local && local.inclusions ? local.inclusions.slice() : null,
+      exclusions: local && local.exclusions ? local.exclusions.slice() : null
     };
     if (!trip.name || !trip.type || !trip.meta || !trip.unit || !trip.image) {
       throw new Error("WaterTrips row " + (index + 2) + " is missing required information.");
     }
-    return trip;
-  });
+    result.push(trip);
+    return result;
+  }, []);
+  if (!trips.length) throw new Error("WaterTrips CSV has no yacht, boat, or cruise rows.");
+  return trips;
 }
 
 function parseOffersCsv(csv) {
