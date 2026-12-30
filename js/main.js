@@ -30,7 +30,7 @@ document.addEventListener("DOMContentLoaded", async function () {
   });
 
   const componentsReady = Promise.all([
-    loadComponent("site-header", "components/header.html"),
+    loadComponent("site-header", "components/header.html?v=20261230-1816"),
     loadComponent("site-footer", "components/footer.html")
   ]);
 

@@ -131,13 +131,34 @@
 
 /* --- Responsive --- */
 @media (min-width: 1200px) {
-  .sy-nav .container { justify-content: space-between; }
+  .sy-nav .container {
+    max-width: min(1440px, 100%);
+    padding-right: clamp(1rem, 2vw, 1.75rem);
+    padding-left: clamp(1rem, 2vw, 1.75rem);
+    justify-content: space-between;
+    gap: .5rem;
+  }
   .sy-brand { flex-shrink: 0; }
-  .sy-nav .navbar-collapse { order: 2; flex: 0 0 auto; }
+  .sy-nav .navbar-collapse { order: 2; flex: 0 1 auto; min-width: 0; }
   .sy-nav-tools { order: 3; }
-  .sy-nav-links { margin: 0 .5rem 0 0 !important; }
-  .sy-nav-links .nav-link { padding-right: .55rem; padding-left: .55rem; }
+  .sy-nav-links { margin: 0 .45rem 0 0 !important; flex-wrap: nowrap; }
+  .sy-nav-links .nav-link {
+    padding-right: .45rem;
+    padding-left: .45rem;
+    font-size: .875rem;
+    white-space: nowrap;
+  }
+  .sy-nav-links .nav-link.active::after,
+  .sy-nav-links .nav-link:hover::after {
+    right: .45rem;
+    left: .45rem;
+  }
   .sy-nav-actions { flex-shrink: 0; }
+  .sy-nav-actions #headerBookNow {
+    padding: .58rem 1rem;
+    font-size: .86rem;
+    white-space: nowrap;
+  }
   .sy-nav-rentals { position: relative; }
   .sy-nav-rentals > summary .sy-nav-caret {
     display: inline-block;
@@ -165,6 +186,26 @@
   .sy-nav-sublink + .sy-nav-sublink { border-top: 1px solid var(--sy-border); }
   .sy-nav-sublink.active,
   .sy-nav-sublink:hover { color: var(--sy-blue); }
+}
+
+@media (min-width: 1200px) and (max-width: 1419.98px) {
+  .sy-nav .container { gap: .35rem; padding-right: 1rem; padding-left: 1rem; }
+  .sy-brand-name { font-size: .95rem; }
+  .sy-nav-links .nav-link {
+    padding-right: .32rem;
+    padding-left: .32rem;
+    font-size: .82rem;
+  }
+  .sy-nav-links .nav-link.active::after,
+  .sy-nav-links .nav-link:hover::after {
+    right: .32rem;
+    left: .32rem;
+  }
+  .sy-book-suffix { display: none; }
+  .sy-nav-actions #headerBookNow {
+    padding: .5rem .88rem;
+    font-size: .83rem;
+  }
 }
 
 @media (max-width: 1199.98px) {

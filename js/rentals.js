@@ -22,7 +22,7 @@ let currentFilters = {
 document.addEventListener("DOMContentLoaded", async function () {
 
   const componentsReady = Promise.all([
-    loadComponent("site-header", "components/header.html"),
+    loadComponent("site-header", "components/header.html?v=20261230-1816"),
     loadComponent("site-footer", "components/footer.html")
   ]);
 
@@ -594,5 +594,7 @@ function applyConfig() {
   const ctaWa = document.getElementById("ctaWa");
   if (ctaWa) ctaWa.href = waLink("Hi " + C.name + ", I'd like to enquire about renting a vehicle in Goa. Please share availability.");
 
-  document.title = "Car Rentals in Goa — " + C.name;
+  document.title = rentalPageType === "two-wheeler"
+    ? "Scooty & Bike Rentals in Goa | " + C.name
+    : "Car Rentals in Goa | " + C.name;
 }
