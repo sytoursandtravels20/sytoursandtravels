@@ -19,6 +19,13 @@ RewriteEngine On
   <FilesMatch "\.(css|js)$">
     Header set Cache-Control "public, max-age=86400"
   </FilesMatch>
+  # Always revalidate the service worker and manifest so app updates are never delayed by the 24h asset rule.
+  <Files "sw.js">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </Files>
+  <Files "site.webmanifest">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </Files>
   <FilesMatch "\.(png|jpe?g|webp|svg)$">
     Header set Cache-Control "public, max-age=2592000"
   </FilesMatch>
@@ -32,6 +39,7 @@ RewriteEngine On
 
 <IfModule mod_mime.c>
   AddType image/webp .webp
+  AddType application/manifest+json .webmanifest
 </IfModule>
 
 # Redirect /index.html → /  (clean URL)

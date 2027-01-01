@@ -2,7 +2,225 @@
 
 document.documentElement.dataset.theme = "light";
 
-document.addEventListener("DOMContentLoaded", initMobileRentalMenus);
+document.addEventListener("DOMContentLoaded", function () {
+  initMobileRentalMenus();
+  initPwaApp();
+});
+
+const PWA_DISMISS_KEY = "sy-pwa-banner-dismissed";
+const PWA_DISMISS_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+let deferredPwaPrompt = null;
+let pwaBannerEl = null;
+let pwaIosDialogEl = null;
+let pwaToastEl = null;
+let pwaToastTimer = null;
+
+function isInstalledApp() {
+  return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+    window.navigator.standalone === true;
+}
+
+function isIosSafariBrowser() {
+  const ua = window.navigator.userAgent || "";
+  return /iphone|ipad|ipod/i.test(ua) && /safari/i.test(ua) && !/crios|fxios|edgios|opios/i.test(ua);
+}
+
+function isPwaBannerSnoozed() {
+  try {
+    const saved = Number(window.localStorage.getItem(PWA_DISMISS_KEY) || 0);
+    return saved > 0 && Date.now() - saved < PWA_DISMISS_TTL_MS;
+  } catch (error) {
+    return false;
+  }
+}
+
+function snoozePwaBanner() {
+  try {
+    window.localStorage.setItem(PWA_DISMISS_KEY, String(Date.now()));
+  } catch (error) {
+    // Ignore storage limits or private-mode restrictions.
+  }
+}
+
+// Re-run after async header/footer injection so newly inserted [data-pwa-install] buttons match current state.
+function syncPwaInstallButtons() {
+  const canInstall = !isInstalledApp() && (Boolean(deferredPwaPrompt) || isIosSafariBrowser());
+  document.querySelectorAll("[data-pwa-install]").forEach(function (btn) {
+    btn.hidden = !canInstall;
+  });
+}
+
+function showPwaToast(text) {
+  if (!pwaToastEl) {
+    pwaToastEl = document.createElement("div");
+    pwaToastEl.className = "pwa-toast";
+    pwaToastEl.setAttribute("role", "status");
+    document.body.appendChild(pwaToastEl);
+  }
+  window.clearTimeout(pwaToastTimer);
+  pwaToastEl.textContent = text;
+  pwaToastEl.hidden = false;
+  pwaToastTimer = window.setTimeout(function () {
+    pwaToastEl.hidden = true;
+    pwaToastEl.textContent = "";
+  }, 3200);
+}
+
+function openIosInstallDialog() {
+  if (!pwaIosDialogEl) {
+    pwaIosDialogEl = document.createElement("dialog");
+    pwaIosDialogEl.className = "pwa-ios-dialog";
+    pwaIosDialogEl.setAttribute("closedby", "any");
+    pwaIosDialogEl.setAttribute("aria-labelledby", "pwaIosTitle");
+    pwaIosDialogEl.innerHTML =
+      '<div class="pwa-ios-inner">' +
+        '<div class="pwa-ios-head">' +
+          '<h2 id="pwaIosTitle">Install SY Tours App</h2>' +
+          '<button type="button" class="pwa-ios-close" data-pwa-ios-close aria-label="Close install instructions">' +
+            '<i class="bi bi-x-lg" aria-hidden="true"></i>' +
+          '</button>' +
+        '</div>' +
+        '<p class="pwa-ios-intro">Add SY Tours to your iPhone or iPad Home Screen for quick booking and offline access in Goa:</p>' +
+        '<ol class="pwa-ios-steps">' +
+          '<li><span>1</span>Tap the <strong>Share</strong> button <i class="bi bi-box-arrow-up" aria-hidden="true"></i> in Safari.</li>' +
+          '<li><span>2</span>Scroll down and tap <strong>Add to Home Screen</strong>.</li>' +
+        '</ol>' +
+        '<button type="button" class="pwa-ios-done" data-pwa-ios-close>Got it</button>' +
+      '</div>';
+    pwaIosDialogEl.addEventListener("click", function (event) {
+      if (event.target instanceof Element && event.target.closest("[data-pwa-ios-close]")) {
+        pwaIosDialogEl.close();
+      }
+    });
+    // Fallback backdrop dismiss for Safari builds without <dialog closedby="any">.
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      pwaIosDialogEl.addEventListener("click", function (event) {
+        if (event.target !== pwaIosDialogEl) return;
+        const rect = pwaIosDialogEl.getBoundingClientRect();
+        const inside = rect.top <= event.clientY && event.clientY <= rect.top + rect.height &&
+          rect.left <= event.clientX && event.clientX <= rect.left + rect.width;
+        if (!inside) pwaIosDialogEl.close();
+      });
+    }
+    document.body.appendChild(pwaIosDialogEl);
+  }
+  pwaIosDialogEl.showModal();
+}
+
+function hidePwaBanner() {
+  if (pwaBannerEl) pwaBannerEl.hidden = true;
+}
+
+function ensurePwaBanner() {
+  if (pwaBannerEl) return pwaBannerEl;
+  pwaBannerEl = document.createElement("aside");
+  pwaBannerEl.className = "pwa-install-banner";
+  pwaBannerEl.setAttribute("aria-label", "Install SY Tours App");
+  pwaBannerEl.hidden = true;
+  pwaBannerEl.innerHTML =
+    '<img class="pwa-install-logo" src="/assets/icons/icon-192.png" alt="" width="40" height="40" />' +
+    '<div class="pwa-install-copy">' +
+      '<strong>Install SY Tours App</strong>' +
+      '<span>Fast access &amp; offline Goa guide</span>' +
+    '</div>' +
+    '<button type="button" class="pwa-install-action" data-pwa-install-trigger>Install</button>' +
+    '<button type="button" class="pwa-install-dismiss" data-pwa-dismiss aria-label="Dismiss install banner">' +
+      '<i class="bi bi-x-lg" aria-hidden="true"></i>' +
+    '</button>';
+  pwaBannerEl.addEventListener("click", function (event) {
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+    if (target.closest("[data-pwa-dismiss]")) {
+      snoozePwaBanner();
+      hidePwaBanner();
+    } else if (target.closest("[data-pwa-install-trigger]")) {
+      triggerPwaInstall();
+    }
+  });
+  document.body.appendChild(pwaBannerEl);
+  return pwaBannerEl;
+}
+
+async function triggerPwaInstall() {
+  if (deferredPwaPrompt) {
+    deferredPwaPrompt.prompt();
+    try {
+      const choice = await deferredPwaPrompt.userChoice;
+      if (choice && choice.outcome === "accepted") {
+        hidePwaBanner();
+      }
+    } finally {
+      deferredPwaPrompt = null;
+      syncPwaInstallButtons();
+    }
+    return;
+  }
+  if (isIosSafariBrowser()) {
+    openIosInstallDialog();
+  }
+}
+
+function initOfflineBar() {
+  const bar = document.createElement("div");
+  bar.className = "pwa-offline-bar";
+  bar.setAttribute("role", "status");
+  const phoneRaw = (typeof CONFIG !== "undefined" && CONFIG.company && CONFIG.company.phoneRaw) || "919021954978";
+  bar.innerHTML =
+    '<span class="pwa-offline-text"><i class="bi bi-wifi-off" aria-hidden="true"></i> Offline mode — showing saved Goa prices</span>' +
+    '<a class="pwa-offline-call" href="tel:+' + phoneRaw + '">Call</a>';
+  document.body.appendChild(bar);
+
+  function syncOnlineState() {
+    bar.hidden = window.navigator.onLine !== false;
+  }
+  syncOnlineState();
+  window.addEventListener("online", syncOnlineState);
+  window.addEventListener("offline", syncOnlineState);
+}
+
+function initPwaApp() {
+  initOfflineBar();
+
+  // Wait until window load so service worker precaching never slows down first paint or hero LCP.
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(function (error) {
+        console.warn("[SY] Service worker registration failed.", error);
+      });
+    });
+  }
+
+  document.addEventListener("click", function (event) {
+    const btn = event.target instanceof Element ? event.target.closest("[data-pwa-install]") : null;
+    if (btn) triggerPwaInstall();
+  });
+
+  window.addEventListener("beforeinstallprompt", function (event) {
+    event.preventDefault();
+    deferredPwaPrompt = event;
+    syncPwaInstallButtons();
+    if (!isInstalledApp() && !isPwaBannerSnoozed()) {
+      ensurePwaBanner().hidden = false;
+    }
+  });
+
+  window.addEventListener("appinstalled", function () {
+    deferredPwaPrompt = null;
+    hidePwaBanner();
+    syncPwaInstallButtons();
+    showPwaToast("SY Tours App installed");
+  });
+
+  // Expose iOS Safari instructions calmly since Safari does not fire beforeinstallprompt.
+  if (isIosSafariBrowser() && !isInstalledApp()) {
+    syncPwaInstallButtons();
+    if (!isPwaBannerSnoozed()) {
+      ensurePwaBanner().hidden = false;
+    }
+  } else {
+    syncPwaInstallButtons();
+  }
+}
 
 function formatText(source, values) {
   return String(source).replace(/\{([^}]+)\}/g, function (placeholder, key) {
@@ -23,6 +241,7 @@ async function loadComponent(targetId, path) {
       old.replaceWith(s);
     });
     if (targetId === "site-footer") initVisitorEnquiry();
+    syncPwaInstallButtons();
   } catch (err) {
     console.error("Failed to load", path, err);
     el.innerHTML =

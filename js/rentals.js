@@ -22,8 +22,8 @@ let currentFilters = {
 document.addEventListener("DOMContentLoaded", async function () {
 
   const componentsReady = Promise.all([
-    loadComponent("site-header", "components/header.html?v=20261230-1816"),
-    loadComponent("site-footer", "components/footer.html")
+    loadComponent("site-header", "components/header.html?v=20270101-1800"),
+    loadComponent("site-footer", "components/footer.html?v=20270101-1800")
   ]);
 
   // Draw the last saved sheet data (or built-in fallback), then refresh in the background.

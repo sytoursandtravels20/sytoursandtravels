@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<!-- Self-contained offline pocket page served by sw.js when an uncached route is opened without signal. -->
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8" />
+  <base href="/" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#0A2540" />
+  <title>Offline Pocket Guide | SY Tours &amp; Travels</title>
+  <link rel="icon" type="image/svg+xml" href="/sy-logo.svg" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png" />
+  <style>
+    /* Inline critical styles so this page looks crisp even when external CDNs are unreachable. */
+    :root {
+      --navy: #0A2540;
+      --blue: #1E6FD9;
+      --yellow: #FFC800;
+      --bg: #F5F8FC;
+      --card: #FFFFFF;
+      --text: #16263D;
+      --muted: #6B7A90;
+      --border: #E4ECF5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 1.25rem 1rem 2rem;
+    }
+    .wrap {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: .65rem;
+      color: var(--navy);
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .brand img {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: block;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.6rem 1.25rem;
+      box-shadow: 0 8px 26px rgba(10, 37, 64, .08);
+    }
+    .pill {
+      display: inline-block;
+      padding: .28rem .7rem;
+      border-radius: 999px;
+      background: #FFF6CC;
+      color: #5C4300;
+      font-size: .74rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: .75rem 0 .45rem;
+      color: var(--navy);
+      font-size: 1.45rem;
+      line-height: 1.25;
+    }
+    p {
+      margin: 0 0 1.25rem;
+      color: var(--muted);
+      font-size: .95rem;
+      line-height: 1.6;
+    }
+    .actions {
+      display: grid;
+      gap: .65rem;
+      margin-bottom: 1.5rem;
+    }
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: .7rem 1rem;
+      border-radius: 999px;
+      border: 0;
+      font: 700 .94rem system-ui, -apple-system, sans-serif;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn-call { background: var(--yellow); color: var(--navy); }
+    .btn-wa { background: #168b4b; color: #fff; }
+    .btn-retry {
+      background: var(--bg);
+      color: var(--navy);
+      border: 1px solid var(--border);
+    }
+    h2 {
+      margin: 0 0 .7rem;
+      color: var(--navy);
+      font-size: .88rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+    .links {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .55rem;
+    }
+    .links a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      padding: .5rem .8rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--navy);
+      font-size: .86rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .links a:last-child { grid-column: 1 / -1; justify-content: center; }
+    .address {
+      margin: 1.15rem 0 0;
+      text-align: center;
+      font-size: .8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <a class="brand" href="./">
+      <img src="/sy-logo.svg" alt="SY Tours &amp; Travels" width="40" height="40" />
+      <span>SY Tours &amp; Travels</span>
+    </a>
+
+    <section class="card">
+      <span class="pill">Offline Mode</span>
+      <h1>You're Offline — Pocket Guide Ready</h1>
+      <p>Low signal near beaches or islands? You can still call our Panjim team directly or browse saved Goa pages below.</p>
+
+      <div class="actions">
+        <a class="btn btn-call" href="tel:+919021954978">Call +91 90219 54978</a>
+        <a class="btn btn-wa" href="https://wa.me/919021954978?text=Hi%20SY%20Tours%20%26%20Travels%2C%20I%27d%20like%20help%20with%20my%20Goa%20trip.">WhatsApp Us</a>
+        <button class="btn btn-retry" type="button" onclick="window.location.reload()">Try Reconnecting</button>
+      </div>
+
+      <h2>Saved Pages</h2>
+      <nav class="links" aria-label="Saved offline pages">
+        <a href="./">Home</a>
+        <a href="rentals/">Car Rentals</a>
+        <a href="two-wheelers/">Scooty &amp; Bike</a>
+        <a href="taxi/">Taxi Service</a>
+        <a href="activities/">Water Activities</a>
+        <a href="yachts/">Yachts &amp; Boats</a>
+        <a href="contact/">Contact Panjim Office</a>
+      </nav>
+    </section>
+
+    <p class="address">Panjim, Goa, India · sytourandtravels20@gmail.com</p>
+  </main>
+</body>
+</html>

@@ -1,11 +1,70 @@
 {
-  "name": "SY Tours & Travels",
+  "id": "/",
+  "name": "SY Tours & Travels — Goa Rentals & Experiences",
   "short_name": "SY Tours",
-  "start_url": "/",
+  "description": "Rent cars, bikes, scooties, book taxis, water activities, yachts, and cruises in Goa with offline pocket access.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
   "background_color": "#0A2540",
   "theme_color": "#0A2540",
+  "categories": ["travel", "navigation"],
   "icons": [
-    { "src": "/sy-logo.svg", "sizes": "any", "type": "image/svg+xml" }
+    {
+      "src": "/assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/sy-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Rent a Car",
+      "short_name": "Cars",
+      "description": "Browse self-drive car rentals in Goa",
+      "url": "/rentals/",
+      "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Water Activities",
+      "short_name": "Activities",
+      "description": "Scuba diving, jet ski, parasailing, and combos",
+      "url": "/activities/",
+      "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Yachts & Boats",
+      "short_name": "Yachts",
+      "description": "Luxury yachts, private boats, and Mandovi cruises",
+      "url": "/yachts/",
+      "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Book Taxi",
+      "short_name": "Taxi",
+      "description": "Airport transfers and sightseeing taxis in Goa",
+      "url": "/taxi/",
+      "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
   ]
 }
