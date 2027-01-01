@@ -8,8 +8,98 @@ const activityCatalogState = { sort: "featured" };
 const waterTripCatalogState = { sort: "featured" };
 let renderedActivityItems = [];
 let renderedWaterTrips = [];
+let pendingReturnScrollY = null;
+let returnScrollCleanupTimer = null;
+
+function applyPendingReturnScroll() {
+  if (pendingReturnScrollY === null) return;
+  // Use "instant" because css/home.css enables smooth scrolling globally; animated scrolling
+  // fights immediate position restoration when returning to a catalog page.
+  window.scrollTo({ top: pendingReturnScrollY, left: 0, behavior: "instant" });
+}
+
+function clearPendingReturnScroll() {
+  pendingReturnScrollY = null;
+  window.clearTimeout(returnScrollCleanupTimer);
+  returnScrollCleanupTimer = null;
+  if ("scrollRestoration" in window.history) {
+    window.history.scrollRestoration = "auto";
+  }
+}
+
+function initListingReturnState(page) {
+  if (!["activities", "yachts", "home"].includes(page)) return;
+
+  const saveCurrentState = function () {
+    saveReturnState(window.location.pathname, {
+      scrollY: Math.round(window.scrollY),
+      activityCategory: activityCatalogFilters.category,
+      activityType: activityCatalogFilters.type,
+      activitySort: activityCatalogState.sort,
+      waterType: waterTripCatalogFilters.type,
+      waterCategory: waterTripCatalogFilters.category,
+      waterSort: waterTripCatalogState.sort
+    });
+  };
+
+  // Capture exact scroll and filter state when clicking any package link (and on pagehide as backup).
+  document.addEventListener("click", function (event) {
+    const link = event.target instanceof Element ? event.target.closest('a[href*="package/?"]') : null;
+    if (link) saveCurrentState();
+  });
+  window.addEventListener("pagehide", saveCurrentState);
+
+  const saved = readReturnState(window.location.pathname);
+  if (shouldRestoreReturn(window.location.pathname) && saved) {
+    if (page === "activities") {
+      if (typeof saved.activityCategory === "string") activityCatalogFilters.category = saved.activityCategory;
+      if (typeof saved.activityType === "string") activityCatalogFilters.type = saved.activityType;
+      if (typeof saved.activitySort === "string") activityCatalogState.sort = saved.activitySort;
+      document.querySelectorAll("[data-category-filter]").forEach(function (item) {
+        const active = item.dataset.categoryFilter === activityCatalogFilters.category;
+        item.classList.toggle("is-active", active);
+        item.toggleAttribute("aria-current", active);
+      });
+    } else if (page === "yachts") {
+      const hasUrlType = new URLSearchParams(window.location.search).has("type");
+      if (!hasUrlType && typeof saved.waterType === "string") waterTripCatalogFilters.type = saved.waterType;
+      if (typeof saved.waterCategory === "string") waterTripCatalogFilters.category = saved.waterCategory;
+      if (typeof saved.waterSort === "string") waterTripCatalogState.sort = saved.waterSort;
+    }
+
+    if (typeof saved.scrollY === "number" && saved.scrollY > 0) {
+      pendingReturnScrollY = saved.scrollY;
+      if ("scrollRestoration" in window.history) {
+        window.history.scrollRestoration = "manual";
+      }
+      const cancelOnUserInput = function (event) {
+        if (event.type === "keydown" && !/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/.test(event.key)) {
+          return;
+        }
+        clearPendingReturnScroll();
+      };
+      ["wheel", "touchstart", "pointerdown", "keydown"].forEach(function (eventName) {
+        window.addEventListener(eventName, cancelOnUserInput, { passive: true, once: true });
+      });
+      returnScrollCleanupTimer = window.setTimeout(clearPendingReturnScroll, 1500);
+    }
+  }
+
+  // Handle BFCache restores (mobile Safari/Chrome) so a cached return still lands at the saved spot.
+  window.addEventListener("pageshow", function (event) {
+    if (!event.persisted) return;
+    try { window.sessionStorage.removeItem(RETURN_PENDING_KEY); } catch (error) { /* ignore */ }
+    const latest = readReturnState(window.location.pathname);
+    if (window.scrollY === 0 && latest && typeof latest.scrollY === "number" && latest.scrollY > 0) {
+      window.scrollTo({ top: latest.scrollY, left: 0, behavior: "instant" });
+    }
+  });
+}
 
 document.addEventListener("DOMContentLoaded", async function () {
+  const page = document.body.dataset.page;
+  // Restore saved filters and scroll target before page controls and catalogs render.
+  initListingReturnState(page);
   initYachtPageControls();
   initActivityPageControls();
 
@@ -31,7 +121,6 @@ document.addEventListener("DOMContentLoaded", async function () {
     loadComponent("site-footer", "components/footer.html")
   ]);
 
-  const page = document.body.dataset.page;
   // Show saved/local content immediately, then replace it when the latest sheet loads.
   if (page === "privacy") {
     loadLegalPolicy(
@@ -131,6 +220,8 @@ document.addEventListener("DOMContentLoaded", async function () {
   setHeaderContactLinks();
   markActiveNav();
   initHeaderShadow();
+  // Re-apply once the shared header and footer finish injecting their heights into the page.
+  window.requestAnimationFrame(applyPendingReturnScroll);
 });
 
 function applyConfig() {
@@ -276,7 +367,13 @@ function renderExperiences(activities) {
     document.body.classList.add("catalog-ready");
     document.body.setAttribute("aria-busy", "false");
     window.requestAnimationFrame(function () {
-      window.scrollTo({ top: scrollY, left: window.scrollX, behavior: "auto" });
+      // On initial back navigation window.scrollY starts at 0 before cards render; restoring
+      // pendingReturnScrollY prevents jumping back to the top when catalogs populate.
+      if (pendingReturnScrollY !== null) {
+        applyPendingReturnScroll();
+      } else {
+        window.scrollTo({ top: scrollY, left: window.scrollX, behavior: "instant" });
+      }
     });
   }
 }
@@ -417,7 +514,13 @@ function renderYachtsBoatsCruises(DATA) {
   document.body.classList.add("catalog-ready");
   document.body.setAttribute("aria-busy", "false");
   window.requestAnimationFrame(function () {
-    window.scrollTo({ top: scrollY, left: window.scrollX, behavior: "auto" });
+    // On initial back navigation window.scrollY starts at 0 before cards render; restoring
+    // pendingReturnScrollY prevents jumping back to the top when catalogs populate.
+    if (pendingReturnScrollY !== null) {
+      applyPendingReturnScroll();
+    } else {
+      window.scrollTo({ top: scrollY, left: window.scrollX, behavior: "instant" });
+    }
   });
 }
 
@@ -530,6 +633,7 @@ function renderHomepagePopularWaterTrips(trips) {
   grid.innerHTML = popularTrips.map(homeWaterTripCard).join("");
   emptyState.hidden = popularTrips.length > 0;
   grid.hidden = popularTrips.length === 0;
+  window.requestAnimationFrame(applyPendingReturnScroll);
 }
 
 function renderOfferListings(offers) {

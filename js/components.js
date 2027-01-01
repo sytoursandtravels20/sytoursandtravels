@@ -387,6 +387,66 @@ function packageDetailUrl(item, kind) {
   return "package/?type=" + encodeURIComponent(safeKind) + "&slug=" + encodeURIComponent(packageSlug(item));
 }
 
+// Normalize paths (e.g. /activities, /activities/index.html -> /activities/) so
+// document.referrer and window.location.pathname always match the same storage key.
+function normalizePagePath(pathname) {
+  let clean = String(pathname || "/").replace(/\/index\.html$/i, "/");
+  if (!clean.startsWith("/")) clean = "/" + clean;
+  if (clean !== "/" && !clean.endsWith("/")) clean += "/";
+  return clean;
+}
+
+const RETURN_STATE_PREFIX = "sy-return-state:";
+const RETURN_PENDING_KEY = "sy-restore-return";
+const RETURN_STATE_TTL_MS = 30 * 60 * 1000;
+
+function saveReturnState(pathname, state) {
+  try {
+    const key = RETURN_STATE_PREFIX + normalizePagePath(pathname);
+    window.sessionStorage.setItem(key, JSON.stringify(Object.assign({}, state, { savedAt: Date.now() })));
+  } catch (error) {
+    // Ignore storage failures in private browsing modes so navigation still works normally.
+  }
+}
+
+function readReturnState(pathname) {
+  try {
+    const raw = window.sessionStorage.getItem(RETURN_STATE_PREFIX + normalizePagePath(pathname));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return null;
+    if (Date.now() - Number(parsed.savedAt || 0) > RETURN_STATE_TTL_MS) return null;
+    return parsed;
+  } catch (error) {
+    return null;
+  }
+}
+
+function markPendingReturn(pathname) {
+  try {
+    window.sessionStorage.setItem(RETURN_PENDING_KEY, normalizePagePath(pathname));
+  } catch (error) {
+    // Fallback gracefully to normal navigation if sessionStorage is unavailable.
+  }
+}
+
+// Only restore scroll/filters on an explicit Back link click or browser back_forward navigation,
+// so fresh clicks from the navbar always start cleanly at the top of the page.
+function shouldRestoreReturn(pathname) {
+  const normalized = normalizePagePath(pathname);
+  let marked = false;
+  try {
+    marked = window.sessionStorage.getItem(RETURN_PENDING_KEY) === normalized;
+    window.sessionStorage.removeItem(RETURN_PENDING_KEY);
+  } catch (error) {
+    marked = false;
+  }
+  const navEntry = window.performance && typeof window.performance.getEntriesByType === "function"
+    ? window.performance.getEntriesByType("navigation")[0]
+    : null;
+  return marked || Boolean(navEntry && navEntry.type === "back_forward");
+}
+
 function packageEnquiryMessage(item, isWaterTrip) {
   const title = String(item && item.name || "");
   const price = fmtPrice(item && item.price);

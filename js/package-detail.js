@@ -1,6 +1,7 @@
 /* ============================================================
    package-detail.js — renders /package/?type=<activity|water>&slug=<slug>
-   inside the full site layout (header, footer, and mobile bottom nav).
+   inside the full site layout with a calm, scannable layout matching
+   SY Tours & Travels' brand theme and restoring scroll on Back.
    ============================================================ */
 (function () {
   if (document.body.dataset.page !== "package") return;
@@ -23,10 +24,12 @@
     ? "water"
     : (/^(activity|activities)$/.test(rawType) ? "activity" : "");
 
-  // Keep lightbox state in module scope so a silent Sheet refresh never drops open event handlers.
+  // Keep photo and back-navigation state in module scope so a silent Sheet refresh
+  // never loses the selected thumbnail or breaks event listeners.
   let lightboxImages = [];
   let lightboxTitle = "";
   let activePhotoIndex = 0;
+  let currentBackTarget = { href: "activities/", path: "/activities/", label: "Back to Water Activities", canHistoryBack: false };
   let lastRenderedSignature = "";
   let lastShareAnnouncement = "";
   let shareTimer = null;
@@ -42,10 +45,10 @@
         highlights: [
           "Thrilling water-sports experience",
           "Professional instructors",
-          "Safety equipment",
+          "Safety equipment included",
           "Crystal-clear beach views",
-          "Flexible groups and families",
-          "Easy WhatsApp confirmation"
+          "Great for groups and families",
+          "Quick WhatsApp confirmation"
         ],
         itinerary: [
           { title: "Arrival at Beach", text: "Arrive at the designated beach and meet your instructor for a safety briefing." },
@@ -54,7 +57,7 @@
           { title: "Wrap Up", text: "Return equipment and refresh before finishing the experience." }
         ],
         inclusions: [
-          "Multiple water-sports activities",
+          "Listed water-sports activities",
           "Professional instructor",
           "Safety equipment",
           "Equipment rental"
@@ -135,6 +138,38 @@
     };
   }
 
+  // Send visitors back to the exact listing they came from (Home, Activities, or Yachts)
+  // so scroll position and filters can be restored seamlessly via history.back().
+  function getBackTarget(isWaterTrip) {
+    const fallbackHref = isWaterTrip ? "yachts/" : "activities/";
+    const fallbackLabel = isWaterTrip ? "Yachts & Boats" : "Water Activities";
+    if (document.referrer) {
+      try {
+        const refUrl = new URL(document.referrer);
+        if (refUrl.origin === window.location.origin) {
+          const refPath = normalizePagePath(refUrl.pathname);
+          if (refPath === "/activities/") {
+            return { href: "activities/", path: "/activities/", label: "Back to Water Activities", canHistoryBack: true };
+          }
+          if (refPath === "/yachts/") {
+            return { href: "yachts/", path: "/yachts/", label: "Back to Yachts & Boats", canHistoryBack: true };
+          }
+          if (refPath === "/") {
+            return { href: "./", path: "/", label: "Back to Home", canHistoryBack: true };
+          }
+        }
+      } catch (error) {
+        // Fall through to the section default when document.referrer cannot be parsed.
+      }
+    }
+    return {
+      href: fallbackHref,
+      path: "/" + fallbackHref,
+      label: "Back to " + fallbackLabel,
+      canHistoryBack: false
+    };
+  }
+
   function findPackage(targetSlug, kindHint, activities, waterTrips) {
     if (!targetSlug) return null;
     const order = kindHint === "water"
@@ -160,6 +195,25 @@
     if (!kind) return;
     document.body.dataset.navPage = kind === "water" ? "yachts" : "activities";
     markActiveNav();
+  }
+
+  function updateMainPhoto(index) {
+    if (!lightboxImages.length) return;
+    activePhotoIndex = (index + lightboxImages.length) % lightboxImages.length;
+    const mainImg = document.getElementById("packageMainImg");
+    const countLabel = document.getElementById("packagePhotoCount");
+    if (mainImg) {
+      mainImg.src = lightboxImages[activePhotoIndex];
+      mainImg.alt = lightboxTitle + " photo " + (activePhotoIndex + 1);
+    }
+    if (countLabel) {
+      countLabel.textContent = (activePhotoIndex + 1) + " / " + lightboxImages.length + " · View photos";
+    }
+    root.querySelectorAll(".package-thumb").forEach(function (thumb) {
+      const isSelected = Number(thumb.dataset.thumbIndex) === activePhotoIndex;
+      thumb.classList.toggle("is-active", isSelected);
+      thumb.setAttribute("aria-pressed", String(isSelected));
+    });
   }
 
   function renderMoreExperiences(currentItem, kind, list) {
@@ -203,8 +257,6 @@
 
   function renderPackage(item, kind, list) {
     const isWaterTrip = kind === "water";
-    const sectionHref = isWaterTrip ? "yachts/" : "activities/";
-    const sectionLabel = isWaterTrip ? "Yachts & Boats" : "Water Activities";
     const title = String(item.name || "Goa Experience");
     const images = activityImages(item).slice(0, 6);
     const details = String(item.details || item.priceDetails || "").trim();
@@ -232,10 +284,13 @@
     const eyebrowText = isWaterTrip
       ? [category, item.type ? catalogLabel(item.type) : ""].filter(Boolean).join(" · ") || tripType || "On the Water in Goa"
       : (item.category ? catalogLabel(item.category) : "Goa Experience");
+    const badgeTag = item.badge && !/%\s*off/i.test(item.badge) ? String(item.badge).trim() : "";
     const enquiryUrl = waLink(packageEnquiryMessage(item, isWaterTrip));
 
     lightboxImages = images;
     lightboxTitle = title;
+    if (activePhotoIndex >= images.length) activePhotoIndex = 0;
+    currentBackTarget = getBackTarget(isWaterTrip);
     setSectionNavHighlight(kind);
     document.title = title + " | " + CONFIG.company.name;
     if (metaDescription) {
@@ -245,19 +300,10 @@
     root.innerHTML = `
       <div class="package-topbar">
         <div class="container package-topbar-inner">
-          <div class="package-topbar-left">
-            <a class="package-back-link" href="${sectionHref}">
-              <i class="bi bi-arrow-left" aria-hidden="true"></i>
-              <span>Back to ${esc(sectionLabel)}</span>
-            </a>
-            <nav class="package-breadcrumb" aria-label="Breadcrumbs">
-              <ol>
-                <li><a href="./">Home</a></li>
-                <li><a href="${sectionHref}">${esc(sectionLabel)}</a></li>
-                <li><a href="${esc(packageDetailUrl(item, kind))}" aria-current="page">${esc(title)}</a></li>
-              </ol>
-            </nav>
-          </div>
+          <a class="package-back-link" href="${esc(currentBackTarget.href)}">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+            <span>${esc(currentBackTarget.label)}</span>
+          </a>
           <span class="package-share-wrap">
             <button class="package-share-btn" type="button" id="packageShareBtn" aria-label="Share ${esc(title)}">
               <i class="bi bi-share" aria-hidden="true"></i>
@@ -268,92 +314,111 @@
         </div>
       </div>
 
-      <div class="container package-hero-wrap">
-        <div class="package-detail-hero">
-          <img src="${esc(images[0] || item.image)}" alt="${esc(title)} in Goa" fetchpriority="high" decoding="async" />
-          <div class="package-detail-hero-copy">
-            <span>${esc(eyebrowText)}</span>
-            <h1>${esc(title)}</h1>
-          </div>
-        </div>
-        <div class="package-detail-facts">
-          <div><small>Duration</small><strong>${esc(duration)}</strong></div>
-          <div><small>${isWaterTrip ? "Capacity" : "Group size"}</small><strong>${esc(groupSize)}</strong></div>
-          <div><small>Location</small><strong>${esc(location)}</strong></div>
-          <div><small>${isWaterTrip ? "Timings" : "Departure"}</small><strong>${esc(departure)}</strong></div>
-        </div>
-      </div>
-
-      <div class="container package-detail-layout">
-        <div class="package-detail-main">
-          <!-- Buttons are used instead of #hash anchors because <base href="/" /> would resolve bare hash links to the homepage. -->
-          <nav class="package-detail-tabs" aria-label="Package sections">
-            <button type="button" data-detail-section="packageOverview">Overview</button>
-            <button type="button" data-detail-section="packageItinerary">Itinerary</button>
-            <button type="button" data-detail-section="packageInformation">Inclusions</button>
-            <button type="button" data-detail-section="packagePhotos">Photos</button>
-          </nav>
-
-          <section id="packageOverview" class="package-detail-section">
-            <h2>About This Experience</h2>
-            <p>${esc(description || defaults.aboutFallback)}</p>
-          </section>
-
-          <section class="package-detail-section">
-            <h2>Highlights</h2>
-            <ul class="package-detail-highlights">
-              ${highlights.map(function (point) { return `<li>${esc(point)}</li>`; }).join("")}
-            </ul>
-          </section>
-
-          <section id="packageItinerary" class="package-detail-section">
-            <h2>${isWaterTrip ? "Boarding &amp; Sailing Flow" : "Itinerary"}</h2>
-            <ol class="package-detail-itinerary">
-              ${itinerary.map(function (step, index) {
-                return `<li><b>${index + 1}</b><div><h3>${esc(step.title)}</h3><p>${esc(step.text)}</p></div></li>`;
-              }).join("")}
-            </ol>
-          </section>
-
-          <section id="packageInformation" class="package-detail-section package-detail-columns">
-            <div><h2>Inclusions</h2><ul>${inclusions.map(function (entry) { return `<li>${esc(entry)}</li>`; }).join("")}</ul></div>
-            <div><h2>Exclusions</h2><ul>${exclusions.map(function (entry) { return `<li>${esc(entry)}</li>`; }).join("")}</ul></div>
-          </section>
-
-          ${details ? `<section class="package-detail-section"><h2>Important Information</h2><p>${esc(details)}</p></section>` : ""}
-
-          <section id="packagePhotos" class="package-detail-section">
-            <h2>Photo Gallery</h2>
-            <div class="package-detail-gallery">
+      <div class="container package-shell">
+        <section class="package-media" aria-label="Experience photos">
+          <button class="package-main-photo" type="button" data-lightbox-open aria-label="Open full-size photos for ${esc(title)}">
+            <img id="packageMainImg" src="${esc(images[activePhotoIndex] || item.image)}" alt="${esc(title)} photo ${activePhotoIndex + 1}" fetchpriority="high" decoding="async" />
+            <span class="package-photo-count" id="packagePhotoCount">
+              ${activePhotoIndex + 1} / ${images.length} · View photos
+            </span>
+          </button>
+          ${images.length > 1 ? `
+            <div class="package-thumbs" role="group" aria-label="Choose photo">
               ${images.map(function (image, index) {
+                const isSelected = index === activePhotoIndex;
                 return `
-                  <button class="package-photo-trigger" type="button" data-lightbox-index="${index}" aria-label="View photo ${index + 1} of ${images.length} for ${esc(title)}">
-                    <img src="${esc(image)}" alt="${esc(title)} photo ${index + 1}" loading="lazy" decoding="async" />
-                    <span class="package-photo-zoom-icon" aria-hidden="true"><i class="bi bi-arrows-fullscreen"></i></span>
+                  <button class="package-thumb${isSelected ? " is-active" : ""}" type="button" data-thumb-index="${index}" aria-pressed="${isSelected}" aria-label="Show photo ${index + 1}">
+                    <img src="${esc(image)}" alt="" loading="lazy" decoding="async" />
                   </button>`;
               }).join("")}
-            </div>
-          </section>
-        </div>
+            </div>` : ""}
+        </section>
 
-        <aside class="package-detail-sidebar" aria-label="Booking summary">
-          <div class="package-detail-price">
-            <strong>\u20B9${price}</strong>
-            ${originalPrice > Number(item.price) ? `<del>\u20B9${fmtPrice(originalPrice)}</del>` : ""}
-            <small>${esc(unit)}</small>
-            ${savingPercent ? `<span>${savingPercent}% OFF · Save ₹${fmtPrice(saving)}</span>` : ""}
+        <section class="package-summary">
+          <div class="package-eyebrow-row">
+            <span class="package-category-label">${esc(eyebrowText)}</span>
+            ${badgeTag ? `<span class="package-tag-badge">${esc(badgeTag)}</span>` : ""}
           </div>
-          <div class="package-detail-book">
-            <a class="package-detail-wa" href="${esc(enquiryUrl)}" target="_blank" rel="noopener">
-              <i class="bi bi-whatsapp" aria-hidden="true"></i> Enquire on WhatsApp <i class="bi bi-arrow-right" aria-hidden="true"></i>
-            </a>
-            <a class="package-detail-call" href="tel:+${esc(CONFIG.company.phoneRaw)}">
-              <i class="bi bi-telephone-fill" aria-hidden="true"></i> Call ${esc(CONFIG.company.phone)}
-            </a>
-            <h3>Plan your experience</h3>
-            <p>Share your preferred date and group size with our team. We will confirm availability, boarding point, final price and booking details.</p>
+          <h1 class="package-title">${esc(title)}</h1>
+          <p class="package-lead">${esc(description || defaults.aboutFallback)}</p>
+          <ul class="package-facts-strip" aria-label="Quick facts">
+            <li><i class="bi bi-clock" aria-hidden="true"></i><div><small>Duration</small><strong>${esc(duration)}</strong></div></li>
+            <li><i class="bi bi-people" aria-hidden="true"></i><div><small>${isWaterTrip ? "Capacity" : "Group size"}</small><strong>${esc(groupSize)}</strong></div></li>
+            <li><i class="bi bi-geo-alt" aria-hidden="true"></i><div><small>Location</small><strong>${esc(location)}</strong></div></li>
+            <li><i class="bi bi-calendar-event" aria-hidden="true"></i><div><small>${isWaterTrip ? "Timings" : "Departure"}</small><strong>${esc(departure)}</strong></div></li>
+          </ul>
+        </section>
+
+        <aside class="package-booking-col" aria-label="Price and booking">
+          <div class="package-booking-card">
+            <div class="package-price-head">
+              <small class="package-price-intro">Starting from</small>
+              <div class="package-price-row">
+                <strong>\u20B9${price}</strong>
+                ${originalPrice > Number(item.price) ? `<del>\u20B9${fmtPrice(originalPrice)}</del>` : ""}
+              </div>
+              <span class="package-price-unit">${esc(unit)}</span>
+              ${savingPercent ? `<span class="package-price-save">${savingPercent}% OFF · Save ₹${fmtPrice(saving)}</span>` : ""}
+            </div>
+            <div class="package-book-actions">
+              <a class="package-btn-wa" href="${esc(enquiryUrl)}" target="_blank" rel="noopener">
+                <i class="bi bi-whatsapp" aria-hidden="true"></i> Enquire on WhatsApp
+              </a>
+              <a class="package-btn-call" href="tel:+${esc(CONFIG.company.phoneRaw)}">
+                <i class="bi bi-telephone-fill" aria-hidden="true"></i> Call ${esc(CONFIG.company.phone)}
+              </a>
+              <ul class="package-trust-list">
+                <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Quick WhatsApp confirmation</li>
+                <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Transparent pricing, no hidden fees</li>
+                <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Local Goa support</li>
+              </ul>
+            </div>
           </div>
         </aside>
+
+        <section class="package-details-card" aria-label="Experience details">
+          <div class="package-highlights-block">
+            <h2>Highlights</h2>
+            <ul class="package-highlights-list">
+              ${highlights.map(function (point) { return `<li>${esc(point)}</li>`; }).join("")}
+            </ul>
+          </div>
+
+          <div class="package-accordion">
+            <details class="package-accordion-item" open>
+              <summary><i class="bi bi-chevron-right package-accordion-chevron" aria-hidden="true"></i><span>What's Included &amp; Not Included</span></summary>
+              <div class="package-accordion-body package-inc-grid">
+                <div>
+                  <h3>Included</h3>
+                  <ul class="package-list package-list--in">${inclusions.map(function (entry) { return `<li>${esc(entry)}</li>`; }).join("")}</ul>
+                </div>
+                <div>
+                  <h3>Not Included</h3>
+                  <ul class="package-list package-list--out">${exclusions.map(function (entry) { return `<li>${esc(entry)}</li>`; }).join("")}</ul>
+                </div>
+              </div>
+            </details>
+
+            <details class="package-accordion-item">
+              <summary><i class="bi bi-chevron-right package-accordion-chevron" aria-hidden="true"></i><span>${isWaterTrip ? "Boarding &amp; Sailing Flow" : "Itinerary &amp; How It Works"}</span></summary>
+              <div class="package-accordion-body">
+                <ol class="package-itinerary-list">
+                  ${itinerary.map(function (step, index) {
+                    return `<li><b>${index + 1}</b><div><h3>${esc(step.title)}</h3><p>${esc(step.text)}</p></div></li>`;
+                  }).join("")}
+                </ol>
+              </div>
+            </details>
+
+            ${details ? `
+              <details class="package-accordion-item">
+                <summary><i class="bi bi-chevron-right package-accordion-chevron" aria-hidden="true"></i><span>Important Information</span></summary>
+                <div class="package-accordion-body">
+                  <p class="package-note-text">${esc(details)}</p>
+                </div>
+              </details>` : ""}
+          </div>
+        </section>
       </div>`;
 
     renderMoreExperiences(item, kind, list);
@@ -453,6 +518,7 @@
     lightbox.querySelectorAll(".photo-lightbox-nav").forEach(function (button) {
       button.hidden = singlePhoto;
     });
+    updateMainPhoto(activePhotoIndex);
   }
 
   function bindEvents() {
@@ -460,11 +526,19 @@
       const target = event.target instanceof Element ? event.target : null;
       if (!target) return;
 
-      const tab = target.closest("[data-detail-section]");
-      if (tab) {
-        event.preventDefault();
-        const section = document.getElementById(tab.dataset.detailSection);
-        if (section) section.scrollIntoView({ behavior: "smooth", block: "start" });
+      const backLink = target.closest(".package-back-link");
+      if (backLink) {
+        markPendingReturn(currentBackTarget.path);
+        if (currentBackTarget.canHistoryBack && window.history.length > 1) {
+          event.preventDefault();
+          window.history.back();
+        }
+        return;
+      }
+
+      const thumb = target.closest("[data-thumb-index]");
+      if (thumb) {
+        updateMainPhoto(Number(thumb.dataset.thumbIndex));
         return;
       }
 
@@ -474,9 +548,8 @@
         return;
       }
 
-      const photoTrigger = target.closest("[data-lightbox-index]");
-      if (photoTrigger && lightbox && lightboxImages.length) {
-        showLightboxPhoto(Number(photoTrigger.dataset.lightboxIndex));
+      if (target.closest("[data-lightbox-open]") && lightbox && lightboxImages.length) {
+        showLightboxPhoto(activePhotoIndex);
         lightbox.showModal();
       }
     });
@@ -528,7 +601,7 @@
     }
     const siblingSlugs = matched.list.map(packageSlug);
     const signature = JSON.stringify({ kind: matched.kind, item: matched.item, siblings: siblingSlugs });
-    // Skip re-rendering identical data so a live Sheet poll never interrupts scrolling or lightbox focus.
+    // Skip re-rendering identical data so a live Sheet poll never collapses open accordions or lightbox focus.
     if (signature === lastRenderedSignature || (lightbox && lightbox.open)) return;
     lastRenderedSignature = signature;
     renderPackage(matched.item, matched.kind, matched.list);
