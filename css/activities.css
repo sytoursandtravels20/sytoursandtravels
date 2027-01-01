@@ -1103,10 +1103,10 @@ html[data-theme="dark"] .activities-form-field span {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .activities-guide-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .activities-planner-shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     padding: 2rem;
   }
   .activities-steps-grid {
@@ -1153,13 +1153,26 @@ html[data-theme="dark"] .activities-form-field span {
   .activities-crosslink-card {
     padding: 1.5rem;
   }
+  .activities-crosslink-card > div {
+    min-width: 0;
+  }
+  .activities-crosslink-card .activities-btn-primary {
+    width: 100%;
+  }
   .activities-toolbar {
-    flex-direction: column;
-    align-items: stretch;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .85rem;
+    width: 100%;
   }
   .activity-category-links {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     flex-wrap: nowrap;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
     padding-bottom: .35rem;
     scrollbar-width: none;
   }
@@ -1170,14 +1183,23 @@ html[data-theme="dark"] .activities-form-field span {
     flex: 0 0 auto;
     min-height: 44px;
   }
-  .activity-catalog-sort,
+  .activity-catalog-tools {
+    width: 100%;
+    min-width: 0;
+  }
+  .activity-catalog-sort {
+    display: block;
+    width: 100%;
+  }
   .activity-catalog-sort select {
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
     font-size: 16px;
   }
   .activity-grid,
   body[data-page="activities"] #experiencesGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
   }
   .card-photo-button {
@@ -1195,20 +1217,30 @@ html[data-theme="dark"] .activities-form-field span {
     min-height: 44px;
     justify-content: center;
   }
+  .activities-guide-link {
+    min-height: 44px;
+  }
   .activities-planner-shell {
     padding: 1.35rem;
     border-radius: 18px;
     gap: 1.5rem;
   }
+  .activities-planner-copy,
+  .activities-planner-form {
+    min-width: 0;
+    max-width: 100%;
+  }
   .activities-planner-form {
     padding: 1.25rem;
   }
   .activities-form-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .activities-form-field input,
   .activities-form-field select,
   .activities-form-field textarea {
+    min-width: 0;
+    max-width: 100%;
     font-size: 16px;
   }
   .activities-form-actions {
@@ -1220,6 +1252,6 @@ html[data-theme="dark"] .activities-form-field span {
     flex: none;
   }
   .activities-steps-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -101,5 +101,12 @@
   .about-hero { min-height: 380px; padding: 3.5rem 0; }
   .about-title { font-size: 2.4rem; }
   .about-contact-inner { align-items: flex-start; flex-direction: column; }
-  .about-founder-inner { grid-template-columns: 1fr; gap: 1rem; }
+  .about-contact-inner .btn-sy { width: 100%; justify-content: center; }
+  .about-founder-inner { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+  .about-founder-metrics { gap: .6rem; }
+  .about-metric { padding: .75rem .45rem; }
+}
+
+@media (max-width: 359.98px) {
+  .about-founder-metrics { grid-template-columns: minmax(0, 1fr); }
 }

@@ -259,6 +259,16 @@ html[data-theme="dark"] .visitor-enquiry-heading h2 { color: var(--sy-text); }
   }
   .sy-footer-company-help { display: contents; }
   .sy-footer-contact { grid-column: 1 / -1; }
+  .visitor-enquiry-fields { grid-template-columns: minmax(0, 1fr); }
+  .visitor-enquiry-field input,
+  .visitor-enquiry-field textarea {
+    font-size: 16px;
+    min-height: 44px;
+  }
+  .visitor-enquiry-close {
+    width: 44px;
+    height: 44px;
+  }
 }
 
 @media (max-width: 575.98px) {
@@ -283,5 +293,5 @@ html[data-theme="dark"] .visitor-enquiry-heading h2 { color: var(--sy-text); }
   }
   .sy-footer-art { width: 100%; }
   .visitor-enquiry-form { gap: .8rem; padding: 1rem; }
-  .visitor-enquiry-fields { grid-template-columns: 1fr; }
+  .visitor-enquiry-fields { grid-template-columns: minmax(0, 1fr); }
 }

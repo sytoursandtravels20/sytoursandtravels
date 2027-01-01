@@ -43,7 +43,8 @@ body {
   color: var(--sy-text);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
+  overflow-wrap: break-word;
 }
 
 a { color: inherit; text-decoration: none; }
@@ -700,7 +701,7 @@ body[data-page="home"] .hero-cta .btn-ghost:hover {
   right: 0;
   bottom: calc(100% + .4rem);
   z-index: 5;
-  width: min(280px, calc(100vw - 3rem));
+  width: min(280px, calc(100dvw - 2rem));
   max-height: min(240px, 45vh);
   overflow: auto;
   margin: 0;
@@ -1042,9 +1043,12 @@ body[data-page="home"] .hero-cta .btn-ghost:hover {
   display: flex;
   gap: 22px;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
   border-bottom: 1px solid var(--sy-border);
   white-space: nowrap;
 }
+.package-detail-tabs::-webkit-scrollbar { display: none; }
 .package-detail-tabs button {
   padding: 13px 0;
   border: 0;
@@ -1069,11 +1073,11 @@ body[data-page="home"] .hero-cta .btn-ghost:hover {
 }
 .package-detail-section p,
 .package-detail-section li { color: var(--sy-text); font-size: 14.5px; line-height: 1.8; }
-.package-detail-highlights { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0; list-style: none; }
+.package-detail-highlights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 0; list-style: none; }
 .package-detail-highlights li { padding: 14px 16px; border: 1px solid var(--sy-border); border-radius: 10px; background: #fff; }
 .package-detail-highlights li::before { content: "\2713"; margin-right: 9px; color: var(--sy-blue); font-weight: 800; }
 .package-detail-itinerary { margin: 0; padding: 0; list-style: none; }
-.package-detail-itinerary li { display: grid; grid-template-columns: 38px 1fr; gap: 12px; padding: 0 0 22px; }
+.package-detail-itinerary li { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 12px; padding: 0 0 22px; }
 .package-detail-itinerary li:last-child { padding-bottom: 0; }
 .package-detail-itinerary b {
   display: grid;
@@ -1087,7 +1091,7 @@ body[data-page="home"] .hero-cta .btn-ghost:hover {
 }
 .package-detail-itinerary h3 { margin: 0; color: var(--sy-navy); font-size: 16.5px; font-weight: 700; }
 .package-detail-itinerary p { margin: 6px 0 0; }
-.package-detail-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.package-detail-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
 .package-detail-columns ul { padding-left: 20px; margin: 0; }
 .package-detail-gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .package-detail-gallery figure { height: 165px; margin: 0; overflow: hidden; border-radius: 10px; background: var(--sy-navy); }
@@ -1131,15 +1135,15 @@ body[data-page="home"] .hero-cta .btn-ghost:hover {
 
 @media (max-width: 900px) {
   .package-detail-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .package-detail-layout { grid-template-columns: 1fr; gap: 28px; }
+  .package-detail-layout { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .package-detail-sidebar { position: static; order: -1; }
 }
 @media (max-width: 700px) {
-  .activity-gallery-dialog:has(.package-detail) { width: 100vw; max-height: 100dvh; height: 100dvh; border-radius: 0; }
-  .package-detail-close { position: fixed; top: 10px; right: 10px; margin: 0; }
+  .activity-gallery-dialog:has(.package-detail) { width: 100%; max-width: 100%; margin: 0; max-height: 100dvh; height: 100dvh; border-radius: 0; }
+  .package-detail-close { position: fixed; top: max(10px, env(safe-area-inset-top, 10px)); right: max(10px, env(safe-area-inset-right, 10px)); width: 44px; height: 44px; margin: 0; }
   .package-detail-hero { height: 220px; }
   .package-detail-hero-copy { right: 16px; bottom: 16px; left: 16px; }
-  .package-detail-hero-copy h1 { max-width: calc(100% - 48px); font-size: 24px; }
+  .package-detail-hero-copy h1 { max-width: 100%; font-size: 24px; }
   .package-detail-hero-copy span { font-size: 9.5px; letter-spacing: 1.5px; }
   .package-detail-facts { gap: 8px; padding: 12px; }
   .package-detail-facts > div { min-height: 64px; padding: 12px; }
@@ -1149,7 +1153,7 @@ body[data-page="home"] .hero-cta .btn-ghost:hover {
   .package-detail-section { padding: 20px 0 22px; margin-bottom: 18px; }
   .package-detail-section h2 { font-size: 21px; }
   .package-detail-highlights,
-  .package-detail-columns { grid-template-columns: 1fr; }
+  .package-detail-columns { grid-template-columns: minmax(0, 1fr); }
   .package-detail-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .package-detail-gallery figure { height: 125px; }
 }
@@ -1769,12 +1773,13 @@ body[data-page="home"] #how .how-text {
   position: absolute;
   z-index: 1;
   bottom: calc(100% + .5rem);
-  left: 50%;
+  left: -.5rem;
   display: grid;
   width: max-content;
   min-width: 200px;
+  max-width: calc(100dvw - 1.5rem);
   padding: .35rem;
-  transform: translateX(-50%);
+  transform: none;
   border: 1px solid var(--sy-border);
   border-radius: 12px;
   background: #fff;
@@ -2587,6 +2592,34 @@ body[data-page="home"] .home-reviews-section .section-sub {
   color: var(--sy-navy);
   font-size: 1rem;
 }
+@media (max-width: 575.98px) {
+  .home-water-trip-card {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .home-water-trip-copy {
+    padding: .55rem .65rem .7rem;
+  }
+  .home-water-trip-title {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    font-size: .85rem;
+    line-height: 1.25;
+  }
+  .home-water-trip-price {
+    padding-right: 2.2rem;
+  }
+  .home-water-trip-arrow {
+    position: absolute;
+    right: .5rem;
+    bottom: .5rem;
+    width: 1.85rem;
+    height: 1.85rem;
+    margin: 0;
+    font-size: .88rem;
+  }
+}
 .home-popular-empty {
   margin: 0;
   color: var(--sy-muted);
@@ -2722,8 +2755,11 @@ html[data-theme="dark"] .home-reviews-cta-copy h3 { color: var(--sy-text); }
 html[data-theme="dark"] .home-reviews-cta-copy p { color: var(--sy-muted); }
 @media (max-width: 575.98px) {
   .home-reviews-cta-card { padding: 1.2rem; }
+  .home-reviews-cta-copy { flex: 1 1 100%; align-items: flex-start; }
   .home-reviews-cta-actions { width: 100%; }
   .home-reviews-cta-actions a { flex: 1 1 180px; }
+  .home-reviews-link,
+  .home-reviews-wa { white-space: normal; text-align: center; }
 }
 html[data-theme="dark"] body[data-page="home"] .home-popular-section,
 html[data-theme="dark"] body[data-page="home"] .home-reviews-section {

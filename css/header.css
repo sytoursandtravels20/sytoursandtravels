@@ -209,6 +209,17 @@
 }
 
 @media (max-width: 1199.98px) {
+  .sy-brand {
+    min-width: 0;
+    max-width: calc(100% - 58px);
+  }
+  .sy-brand-text {
+    min-width: 0;
+  }
+  .sy-brand-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   /* The collapsible menu becomes a full, touch-friendly panel on small screens. */
   body[data-page] #site-header .navbar-collapse {
     position: relative;
@@ -279,25 +290,25 @@
   .sy-nav-links .nav-item:last-child { border-bottom: 0; }
   .sy-nav-links .nav-link {
     display: flex;
-    min-height: 36px;
+    min-height: 44px;
     align-items: center;
     gap: .7rem;
-    padding: .38rem .55rem;
+    padding: .48rem .65rem;
     border-radius: 8px;
     color: #fff;
-    font-size: .82rem;
+    font-size: .88rem;
     font-weight: 600;
     line-height: 1.25;
   }
   body[data-page] #site-header .sy-nav-rentals > summary {
     display: flex;
     width: 100%;
-    min-height: 36px;
+    min-height: 44px;
     align-items: center;
     gap: .7rem;
-    padding: .38rem .55rem;
+    padding: .48rem .65rem;
     color: #fff;
-    font-size: .82rem;
+    font-size: .88rem;
     font-weight: 600;
     line-height: 1.25;
     cursor: pointer;
@@ -345,11 +356,12 @@
   .sy-nav-rentals[open] > .sy-nav-submenu { display: grid; }
   .sy-nav-sublink {
     display: flex;
-    min-height: 30px;
+    min-height: 40px;
     align-items: center;
     gap: .6rem;
+    padding: .35rem .25rem;
     color: rgba(255, 255, 255, .88);
-    font-size: .74rem;
+    font-size: .82rem;
     text-decoration: none;
   }
   .sy-nav-sublink + .sy-nav-sublink { border-top: 1px solid rgba(255, 255, 255, .1); }

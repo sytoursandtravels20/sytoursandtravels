@@ -49,7 +49,8 @@
 @media (max-width: 767.98px) {
   .blog-hero { padding: 3rem 0; }
   .blog-title { font-size: 2.35rem; }
-  .blog-grid { grid-template-columns: 1fr; }
+  .blog-grid { grid-template-columns: minmax(0, 1fr); }
+  .blog-read-button { display: inline-flex; align-items: center; min-height: 44px; }
   .blog-reader-title { font-size: 1.6rem; }
   .blog-reader { padding-bottom: 4rem; }
   .blog-reader .blog-back-button {

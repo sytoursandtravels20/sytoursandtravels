@@ -75,4 +75,5 @@
   .contact-hero { padding: 3rem 0; }
   .contact-title { font-size: 2.25rem; }
   .contact-form { padding: 1rem; }
+  .contact-form .btn-sy { width: 100%; justify-content: center; }
 }

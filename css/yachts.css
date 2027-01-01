@@ -830,6 +830,11 @@ body[data-page="yachts"] .yacht-card:hover .yacht-card-img {
   transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
 }
 
+.yachts-form-field select {
+  padding-right: 2.1rem;
+  text-overflow: ellipsis;
+}
+
 .yachts-form-field textarea {
   min-height: 82px;
   resize: vertical;
@@ -1052,10 +1057,10 @@ html[data-theme="dark"] .yachts-form-field span {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .yachts-guide-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .yachts-planner-shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     padding: 2rem;
   }
   .yachts-steps-grid {
@@ -1097,12 +1102,24 @@ html[data-theme="dark"] .yachts-form-field span {
     padding: 2.75rem 0;
   }
   .yachts-toolbar {
-    flex-direction: column;
-    align-items: stretch;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .85rem;
+    width: 100%;
+  }
+  .yachts-filter-bar,
+  .yachts-catalog-tools {
+    width: 100%;
+    min-width: 0;
   }
   body[data-page="yachts"] .catalog-filter-group {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     flex-wrap: nowrap;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
     padding-bottom: .35rem;
     scrollbar-width: none;
   }
@@ -1113,14 +1130,19 @@ html[data-theme="dark"] .yachts-form-field span {
     flex: 0 0 auto;
     min-height: 44px;
   }
-  .yachts-catalog-sort,
+  .yachts-catalog-sort {
+    display: block;
+    width: 100%;
+  }
   .yachts-catalog-sort select {
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
     font-size: 16px;
   }
   .yachts-grid,
   .yachts-grid:has(> :nth-child(5)) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
   }
   .yacht-card-photo,
@@ -1142,20 +1164,30 @@ html[data-theme="dark"] .yachts-form-field span {
     min-height: 44px;
     justify-content: center;
   }
+  .yachts-guide-link {
+    min-height: 44px;
+  }
   .yachts-planner-shell {
     padding: 1.35rem;
     border-radius: 18px;
     gap: 1.5rem;
   }
+  .yachts-planner-copy,
+  .yachts-planner-form {
+    min-width: 0;
+    max-width: 100%;
+  }
   .yachts-planner-form {
     padding: 1.25rem;
   }
   .yachts-form-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .yachts-form-field input,
   .yachts-form-field select,
   .yachts-form-field textarea {
+    min-width: 0;
+    max-width: 100%;
     font-size: 16px;
   }
   .yachts-form-actions {
@@ -1167,6 +1199,6 @@ html[data-theme="dark"] .yachts-form-field span {
     flex: none;
   }
   .yachts-steps-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }

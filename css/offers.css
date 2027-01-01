@@ -147,7 +147,12 @@ html[data-theme="dark"] .offer-card-cta { background: var(--sy-blue); color: #10
 html[data-theme="dark"] .offer-card-cta:hover { background: #9bcaff; }
 html[data-theme="dark"] .offers-page-back:hover { color: var(--sy-text); }
 
+@media (max-width: 767.98px) {
+  .offers-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
 @media (max-width: 575.98px) {
   .offers-page-section-heading { align-items: flex-start; flex-direction: column; }
   .offer-card { padding: 1.1rem; }
+  .offer-card-cta { width: 100%; }
 }

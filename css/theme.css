@@ -204,6 +204,10 @@ html[data-theme="dark"] .btn-book.is-disabled { background: #344253; color: #a8b
 html[data-theme="dark"] .sy-footer { border-top: 1px solid var(--sy-border); }
 
 @media (max-width: 767.98px) {
+  html {
+    scroll-padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
   body:not([data-page="home"]) main > :first-child:is(
     .page-hero,
     .activities-hero,
@@ -220,7 +224,7 @@ html[data-theme="dark"] .sy-footer { border-top: 1px solid var(--sy-border); }
 
   .mobile-nav {
     display: flex;
-    padding: .3rem 0 env(safe-area-inset-bottom, 0px);
+    padding: .3rem max(0px, env(safe-area-inset-right, 0px)) max(.3rem, env(safe-area-inset-bottom, 0px)) max(0px, env(safe-area-inset-left, 0px));
     background: rgba(255, 255, 255, .97);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
@@ -289,4 +293,8 @@ html[data-theme="dark"] .sy-footer { border-top: 1px solid var(--sy-border); }
   }
 
   body { padding-bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px)); }
+  body:has(#site-footer) { padding-bottom: 0; }
+  body:has(#site-footer) .sy-footer {
+    padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+  }
 }
