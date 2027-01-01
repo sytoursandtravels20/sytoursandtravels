@@ -175,10 +175,18 @@ function initMobileRentalMenus() {
 
 /* Keep desktop and mobile navigation states in sync with the current page. */
 function markActiveNav() {
-  const page = (document.body.dataset.page || "home").trim();
+  const navPage = (document.body.dataset.navPage || "").trim();
+  const page = navPage || (document.body.dataset.page || "home").trim();
   document.querySelectorAll("[data-page]").forEach(function (el) {
     el.classList.toggle("active", el.dataset.page === page);
   });
+  // Dynamic detail pages set data-nav-page after loading the item so the mobile bottom bar
+  // highlights the parent section (Activities or Yachts) instead of leaving no tab selected.
+  if (navPage) {
+    document.querySelectorAll(".mobile-nav-item[data-page]").forEach(function (el) {
+      el.classList.toggle("is-active", el.dataset.page === navPage);
+    });
+  }
 }
 
 /* Sets header contact links from the editable company phone number. */
@@ -358,16 +366,58 @@ function vehicleCategoryLabel(category, label) {
   return label || catalogLabel(category || "car");
 }
 
+function toPackageSlug(value) {
+  return String(value || "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+// Prefer an explicit sheet slug when provided so URLs stay stable even if a title is tweaked;
+// otherwise derive a readable slug from the package name so links survive sorting and filtering.
+function packageSlug(item) {
+  return toPackageSlug(item && (item.slug || item.name));
+}
+
+// Build root-relative links (resolved via <base href="/" />) so detail pages work on any static
+// host or Apache setup without requiring URL rewrite rules.
+function packageDetailUrl(item, kind) {
+  const safeKind = kind === "water" ? "water" : "activity";
+  return "package/?type=" + encodeURIComponent(safeKind) + "&slug=" + encodeURIComponent(packageSlug(item));
+}
+
+function packageEnquiryMessage(item, isWaterTrip) {
+  const title = String(item && item.name || "");
+  const price = fmtPrice(item && item.price);
+  const unit = String(item && item.unit || "");
+  if (isWaterTrip) {
+    const typeLabel = item && item.type ? catalogLabel(item.type) : "Water Trip";
+    const detailsMeta = [item && item.duration, (item && item.location) || (item && item.meta)]
+      .filter(Boolean)
+      .join(" · ");
+    return "Hi " + CONFIG.company.name + ", I'm interested in " + title +
+      " (" + typeLabel + (detailsMeta ? " · " + detailsMeta : "") + ") starting from ₹" +
+      price + " " + unit +
+      ". Please share availability, boarding jetty, and final price. Thank you.";
+  }
+  return "Hi " + CONFIG.company.name + ", I'm interested in the " + title +
+    " experience (" + String(item && item.meta || "") + ") at ₹" + price +
+    " " + unit + ". Kindly share availability. Thank you.";
+}
+
 function activityCard(a, index) {
+  const detailHref = packageDetailUrl(a, "activity");
+  const enquireHref = waLink(packageEnquiryMessage(a, false));
   if (document.body.dataset.page !== "activities") {
     return `
-      <button class="activity-card" type="button" data-activity-index="${index}"
-            aria-haspopup="dialog" aria-label="View ${esc(a.name)} activity details">
+      <a class="activity-card" href="${esc(detailHref)}"
+            aria-label="View ${esc(a.name)} activity details">
         <img src="${esc(a.image)}" alt="" loading="lazy" decoding="async">
         <span class="activity-card-caption">
           <span class="activity-card-title">${esc(a.name)}</span>
         </span>
-      </button>`;
+      </a>`;
   }
   const price = Number(a.price || 0);
   const originalPrice = Number(a.originalPrice || 0);
@@ -380,18 +430,18 @@ function activityCard(a, index) {
   const groupSize = a.groupSize || "Up to 10";
   const loadingMode = index < 3 ? "eager" : "lazy";
   return `
-    <article class="card activity-card" data-activity-index="${index}">
-      <button class="card-photo-button" type="button" aria-haspopup="dialog" aria-label="View ${esc(a.name)} activity details">
+    <article class="card activity-card">
+      <a class="card-photo-button" href="${esc(detailHref)}" aria-label="View ${esc(a.name)} activity details">
         <img class="card-img" src="${esc(a.image)}" alt="${esc(a.name)} in Goa" loading="${loadingMode}" decoding="async">
         ${(discount || a.badge) ? `
           <span class="activity-card-badges">
             ${discount ? `<span class="activity-badge activity-badge--discount">${discount}% OFF</span>` : ""}
             ${a.badge && !/%\s*off/i.test(a.badge) ? `<span class="activity-badge activity-badge--tag">${esc(a.badge)}</span>` : ""}
           </span>` : ""}
-      </button>
+      </a>
       <div class="card-body">
         <span class="eyebrow">${esc(catalogLabel(a.category || "Water Sports"))}</span>
-        <h3><button class="title-button" type="button" aria-haspopup="dialog">${esc(a.name)}</button></h3>
+        <h3><a class="title-button" href="${esc(detailHref)}">${esc(a.name)}</a></h3>
         ${a.description ? `<p class="catalog-description">${esc(a.description)}</p>` : ""}
         <ul class="card-meta" aria-label="Activity details">
           ${duration ? `<li><i class="bi bi-clock" aria-hidden="true"></i><span>${esc(duration)}</span></li>` : ""}
@@ -408,12 +458,12 @@ function activityCard(a, index) {
             <small>${esc(a.unit)}</small>
           </div>
           <div class="card-actions">
-            <button class="card-enquire" type="button">
+            <a class="card-enquire" href="${esc(enquireHref)}" target="_blank" rel="noopener">
               <i class="bi bi-whatsapp" aria-hidden="true"></i> Enquire
-            </button>
-            <button class="category-view" type="button" aria-haspopup="dialog">
+            </a>
+            <a class="category-view" href="${esc(detailHref)}">
               Details <i class="bi bi-arrow-right" aria-hidden="true"></i>
-            </button>
+            </a>
           </div>
         </div>
       </div>
@@ -430,10 +480,12 @@ function activityImages(activity) {
 }
 
 function waterCard(item, index) {
+  const detailHref = packageDetailUrl(item, "water");
+  const enquireHref = waLink(packageEnquiryMessage(item, true));
   if (document.body.dataset.page !== "yachts") {
     return `
-      <button class="water-trip-card" type="button" data-water-trip-index="${index}"
-              aria-haspopup="dialog" aria-label="View ${esc(item.name)} details">
+      <a class="water-trip-card" href="${esc(detailHref)}"
+              aria-label="View ${esc(item.name)} details">
         <span class="water-trip-card-image">
           <img src="${esc(item.image)}" alt="" loading="lazy" decoding="async">
           ${item.badge ? `<span class="sy-badge">${esc(item.badge)}</span>` : ""}
@@ -442,7 +494,7 @@ function waterCard(item, index) {
           <span class="water-trip-card-title">${esc(item.name)}</span>
           <span class="water-trip-card-price">From \u20B9${fmtPrice(item.price)} <span>/ ${esc(item.unit)}</span></span>
         </span>
-      </button>`;
+      </a>`;
   }
 
   const price = Number(item.price || 0);
@@ -462,18 +514,18 @@ function waterCard(item, index) {
   const loadingMode = index < 2 ? "eager" : "lazy";
 
   return `
-    <article class="yacht-card water-trip-card" data-water-trip-index="${index}">
-      <button class="yacht-card-photo" type="button" aria-haspopup="dialog" aria-label="View ${esc(item.name)} details">
+    <article class="yacht-card water-trip-card">
+      <a class="yacht-card-photo" href="${esc(detailHref)}" aria-label="View ${esc(item.name)} details">
         <img class="yacht-card-img" src="${esc(item.image)}" alt="${esc(item.name)} in Goa" loading="${loadingMode}" decoding="async">
         ${(discount || item.badge) ? `
           <span class="yacht-card-badges">
             ${discount ? `<span class="yacht-badge yacht-badge--discount">${discount}% OFF</span>` : ""}
             ${item.badge ? `<span class="yacht-badge yacht-badge--tag">${esc(item.badge)}</span>` : ""}
           </span>` : ""}
-      </button>
+      </a>
       <div class="yacht-card-body">
         <span class="yacht-card-eyebrow">${esc(eyebrow)}</span>
-        <h3><button class="yacht-title-button" type="button" aria-haspopup="dialog">${esc(item.name)}</button></h3>
+        <h3><a class="yacht-title-button" href="${esc(detailHref)}">${esc(item.name)}</a></h3>
         ${item.description ? `<p class="yacht-card-desc">${esc(item.description)}</p>` : ""}
         <ul class="yacht-card-meta" aria-label="Trip specifications">
           ${duration ? `<li><i class="bi bi-clock" aria-hidden="true"></i><span>${esc(duration)}</span></li>` : ""}
@@ -490,22 +542,22 @@ function waterCard(item, index) {
             <small>${esc(item.unit)}</small>
           </div>
           <div class="yacht-card-actions">
-            <button class="yacht-card-enquire card-enquire" type="button">
+            <a class="yacht-card-enquire card-enquire" href="${esc(enquireHref)}" target="_blank" rel="noopener">
               <i class="bi bi-whatsapp" aria-hidden="true"></i> Enquire
-            </button>
-            <button class="yacht-card-view" type="button" aria-haspopup="dialog">
+            </a>
+            <a class="yacht-card-view" href="${esc(detailHref)}">
               View details <i class="bi bi-arrow-right" aria-hidden="true"></i>
-            </button>
+            </a>
           </div>
         </div>
       </div>
     </article>`;
 }
 
-function homeWaterTripCard(item, index) {
+function homeWaterTripCard(item) {
   return `
-    <button class="home-water-trip-card" type="button" data-water-trip-index="${index}"
-            aria-haspopup="dialog" aria-label="View ${esc(item.name)} details">
+    <a class="home-water-trip-card" href="${esc(packageDetailUrl(item, "water"))}"
+            aria-label="View ${esc(item.name)} details">
       <span class="home-water-trip-image">
         <img src="${esc(item.image)}" alt="" loading="lazy" decoding="async">
       </span>
@@ -515,7 +567,7 @@ function homeWaterTripCard(item, index) {
         <span class="home-water-trip-price">From \u20B9${fmtPrice(item.price)} / ${esc(item.unit)}</span>
       </span>
       <span class="home-water-trip-arrow" aria-hidden="true"><i class="bi bi-arrow-right"></i></span>
-    </button>`;
+    </a>`;
 }
 
 function catalogLabel(value) {
@@ -597,6 +649,7 @@ function mergeActivityCatalog(primary, fallback) {
     const keepLocalGallery = Boolean(fallbackItem.galleryImages && fallbackItem.galleryImages.length) &&
       (!liveGallery.length || liveGallery.every(isStockPlaceholderImage));
     return Object.assign({}, fallbackItem, liveItem, {
+      slug: liveItem.slug || fallbackItem.slug || "",
       image: fallbackItem.image,
       galleryImages: keepLocalGallery ? fallbackItem.galleryImages.slice() : liveGallery,
       originalPrice: fallbackItem.originalPrice
@@ -942,6 +995,7 @@ function parseActivitiesCsv(csv) {
   const columns = csvColumnIndexes(rows, ["name", "meta", "price", "unit", "image"], "activities");
   const headers = rows[0].map(function (header) { return header.trim().toLowerCase(); });
   columns.type = headers.indexOf("type");
+  columns.slug = headers.indexOf("slug");
   columns.category = headers.indexOf("category");
   columns.details = headers.indexOf("details");
   columns.pricedetails = headers.indexOf("pricedetails");
@@ -961,6 +1015,7 @@ function parseActivitiesCsv(csv) {
     const local = localByName.get(name.toLowerCase());
     const activity = {
       name: name,
+      slug: (columns.slug >= 0 ? get("slug") : "") || (local && local.slug) || "",
       type: get("type") || (local && local.type) || "activity",
       typeLabel: "",
       category: get("category") || (local && local.category) || "activity",
@@ -1006,6 +1061,7 @@ function parseWaterTripsCsv(csv) {
   const columns = csvColumnIndexes(rows, ["name", "type", "meta", "price", "unit", "badge", "image"], "water trips");
   const headers = rows[0].map(function (header) { return header.trim().toLowerCase(); });
   columns.category = headers.indexOf("category");
+  columns.slug = headers.indexOf("slug");
   columns.details = headers.indexOf("details");
   columns.pricedetails = headers.indexOf("pricedetails");
   columns.description = headers.indexOf("description");
@@ -1044,6 +1100,7 @@ function parseWaterTripsCsv(csv) {
     const originalPrice = parseOptionalCatalogPrice(get("originalprice")) || (local && local.originalPrice) || 0;
     const trip = {
       name: name,
+      slug: get("slug") || (local && local.slug) || "",
       type: kind,
       typeLabel: "",
       category: get("category") || (local && local.category) || "",

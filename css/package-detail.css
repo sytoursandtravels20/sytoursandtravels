@@ -1,0 +1,1052 @@
+/* ============================================================
+   package-detail.css — styles for /package/ dedicated detail page.
+   Replaces the old fullscreen <dialog> modal so visitors keep the
+   full header, footer, and mobile bottom nav while reading a package.
+   ============================================================ */
+
+/* Keep the shared header in normal flow on /package/ instead of absolutely positioned
+   over a tall hero banner, so it never covers the Back/breadcrumb bar on short phones. */
+body[data-page="package"] #site-header {
+  position: relative;
+  z-index: 30;
+}
+
+.package-page-main {
+  min-height: 55vh;
+  background: var(--sy-bg);
+}
+
+.package-loading {
+  padding: 4rem 0;
+  color: var(--sy-muted);
+  text-align: center;
+}
+
+/* ---------- TOP BAR (BACK + BREADCRUMB + SHARE) ---------- */
+.package-topbar {
+  background: var(--sy-card);
+  border-bottom: 1px solid var(--sy-border);
+}
+
+.package-topbar-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem 1rem;
+  padding-block: .75rem;
+}
+
+.package-topbar-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem .9rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.package-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 44px;
+  padding: .45rem .9rem;
+  border: 1px solid var(--sy-border);
+  border-radius: 999px;
+  background: var(--sy-bg);
+  color: var(--sy-navy);
+  font-size: .82rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color .18s ease, color .18s ease, background-color .18s ease;
+}
+
+.package-back-link:hover {
+  border-color: var(--sy-blue);
+  color: var(--sy-blue);
+  background: var(--sy-sky);
+}
+
+.package-back-link:focus-visible,
+.package-breadcrumb a:focus-visible,
+.package-share-btn:focus-visible,
+.package-detail-tabs button:focus-visible,
+.package-photo-trigger:focus-visible,
+.package-detail-wa:focus-visible,
+.package-detail-call:focus-visible,
+.package-more-card:focus-visible {
+  outline: 2px solid var(--sy-blue);
+  outline-offset: 2px;
+}
+
+.package-breadcrumb {
+  min-width: 0;
+  flex: 1 1 200px;
+}
+
+.package-breadcrumb > ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem .45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: .8rem;
+  color: var(--sy-muted);
+}
+
+.package-breadcrumb > ol > li {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-width: 0;
+}
+
+/* Generate the separator in CSS with empty alt text so screen readers announce hierarchy
+   from the <ol> list structure instead of reading "slash" between links. */
+.package-breadcrumb > ol > li + li::before {
+  content: "/" / "";
+  color: var(--sy-muted);
+}
+
+.package-breadcrumb a {
+  color: var(--sy-muted);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+  transition: color .18s ease, text-decoration-color .18s ease;
+}
+
+.package-breadcrumb a:hover,
+.package-breadcrumb a:focus-visible {
+  color: var(--sy-blue);
+  text-decoration-color: currentColor;
+}
+
+.package-breadcrumb a[aria-current="page"] {
+  color: var(--sy-navy);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.package-share-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.package-share-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  min-height: 44px;
+  padding: .45rem .95rem;
+  border: 1px solid var(--sy-border);
+  border-radius: 999px;
+  background: var(--sy-card);
+  color: var(--sy-navy);
+  font-size: .82rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color .18s ease, color .18s ease, background-color .18s ease;
+}
+
+.package-share-btn:hover {
+  border-color: var(--sy-blue);
+  color: var(--sy-blue);
+  background: var(--sy-sky);
+}
+
+.package-share-btn[data-copied] {
+  border-color: #168b4b;
+  color: #11743e;
+}
+
+.package-share-btn[data-failed] {
+  border-color: #b42318;
+  color: #b42318;
+}
+
+/* Toggle status visibility with opacity rather than display:none so the live region stays in
+   the accessibility tree and screen readers announce "Link copied" reliably. */
+.package-share-status {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 25;
+  padding: .28rem .65rem;
+  border-radius: 8px;
+  background: var(--sy-navy);
+  color: #fff;
+  font-size: .74rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+
+.package-share-status:not(:empty) {
+  opacity: 1;
+}
+
+/* ---------- HERO & QUICK FACTS ---------- */
+.package-hero-wrap {
+  padding-top: 1.25rem;
+}
+
+.package-detail-hero {
+  position: relative;
+  height: clamp(230px, 42vw, 410px);
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--sy-navy);
+  box-shadow: var(--sy-shadow);
+}
+
+.package-detail-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 37, 64, .06) 28%, rgba(10, 37, 64, .92) 100%);
+  pointer-events: none;
+}
+
+.package-detail-hero img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.package-detail-hero-copy {
+  position: absolute;
+  z-index: 2;
+  right: 28px;
+  bottom: 24px;
+  left: 28px;
+  color: #fff;
+}
+
+.package-detail-hero-copy span {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--sy-yellow);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.package-detail-hero-copy h1 {
+  max-width: 820px;
+  margin: 0;
+  color: #fff;
+  font-size: clamp(24px, 4vw, 42px);
+  font-weight: 800;
+  line-height: 1.14;
+}
+
+.package-detail-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.package-detail-facts > div {
+  min-width: 0;
+  min-height: 76px;
+  padding: 15px 16px;
+  border: 1px solid var(--sy-border);
+  border-radius: 12px;
+  background: var(--sy-card);
+}
+
+.package-detail-facts small {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--sy-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.package-detail-facts strong {
+  display: block;
+  color: var(--sy-navy);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- MAIN CONTENT + BOOKING CARD ---------- */
+.package-detail-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 40px;
+  align-items: start;
+  padding-block: 28px 44px;
+}
+
+.package-detail-main {
+  min-width: 0;
+}
+
+.package-detail-tabs {
+  display: flex;
+  gap: 22px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--sy-border);
+  white-space: nowrap;
+}
+
+.package-detail-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.package-detail-tabs button {
+  min-height: 46px;
+  padding: 12px 0;
+  border: 0;
+  background: transparent;
+  color: var(--sy-blue);
+  font-family: Poppins, sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.package-detail-tabs button:hover {
+  color: #1557b0;
+}
+
+/* Give jumped-to sections clearance under sticky mobile section tabs. */
+.package-detail-section {
+  scroll-margin-top: 64px;
+  padding: 26px 0 28px;
+  border-bottom: 1px solid var(--sy-border);
+}
+
+.package-detail-section:last-child {
+  border-bottom: 0;
+  padding-bottom: 8px;
+}
+
+.package-detail-section h2,
+.package-detail-sidebar h3 {
+  margin: 0 0 14px;
+  color: var(--sy-navy);
+  font-family: Poppins, sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.package-detail-section p,
+.package-detail-section li {
+  color: var(--sy-text);
+  font-size: 14.5px;
+  line-height: 1.8;
+}
+
+.package-detail-highlights {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.package-detail-highlights li {
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--sy-border);
+  border-radius: 10px;
+  background: var(--sy-card);
+  overflow-wrap: anywhere;
+}
+
+.package-detail-highlights li::before {
+  content: "\2713";
+  margin-right: 9px;
+  color: var(--sy-blue);
+  font-weight: 800;
+}
+
+.package-detail-itinerary {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.package-detail-itinerary li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 12px;
+  padding: 0 0 22px;
+}
+
+.package-detail-itinerary li:last-child {
+  padding-bottom: 0;
+}
+
+.package-detail-itinerary b {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--sy-blue);
+  color: #fff;
+  font-size: 13px;
+}
+
+.package-detail-itinerary h3 {
+  margin: 0;
+  color: var(--sy-navy);
+  font-size: 16.5px;
+  font-weight: 700;
+}
+
+.package-detail-itinerary p {
+  margin: 6px 0 0;
+}
+
+.package-detail-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.package-detail-columns > div {
+  min-width: 0;
+}
+
+.package-detail-columns ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+/* ---------- PHOTO GALLERY + LIGHTBOX ---------- */
+.package-detail-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.package-photo-trigger {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 168px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--sy-border);
+  border-radius: 10px;
+  background: var(--sy-navy);
+  cursor: zoom-in;
+}
+
+.package-photo-trigger img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .25s ease;
+}
+
+.package-photo-trigger:hover img,
+.package-photo-trigger:focus-visible img {
+  transform: scale(1.04);
+}
+
+.package-photo-zoom-icon {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(10, 37, 64, .72);
+  color: #fff;
+  font-size: .82rem;
+  pointer-events: none;
+}
+
+.photo-lightbox {
+  width: min(980px, 94vw);
+  max-width: none;
+  max-height: 92dvh;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 16px;
+  background: #071421;
+  color: #fff;
+  box-shadow: var(--sy-shadow-lg);
+}
+
+/* Prevent scroll gestures inside the lightbox or on its backdrop from chaining to the page
+   without mutating html/body overflow (which can jump scroll position or break sticky tabs). */
+.photo-lightbox:modal {
+  overscroll-behavior: contain;
+}
+
+.photo-lightbox::backdrop {
+  background: rgba(5, 18, 31, .86);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.photo-lightbox-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .65rem .85rem;
+  border-bottom: 1px solid rgba(255, 255, 255, .12);
+}
+
+.photo-lightbox-caption {
+  color: #d7e4f0;
+  font-size: .86rem;
+  font-weight: 600;
+}
+
+.photo-lightbox-close,
+.photo-lightbox-nav {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, .28);
+  border-radius: 50%;
+  background: rgba(10, 37, 64, .82);
+  color: #fff;
+  font-size: 1.15rem;
+  cursor: pointer;
+  transition: background-color .18s ease, border-color .18s ease;
+}
+
+.photo-lightbox-close:hover,
+.photo-lightbox-nav:hover {
+  background: rgba(30, 111, 217, .9);
+  border-color: rgba(255, 255, 255, .6);
+}
+
+.photo-lightbox-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: .85rem;
+}
+
+.photo-lightbox-figure {
+  display: flex;
+  width: 100%;
+  min-height: 220px;
+  margin: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+.photo-lightbox-figure img {
+  display: block;
+  max-width: 100%;
+  max-height: 74dvh;
+  border-radius: 8px;
+  object-fit: contain;
+}
+
+.photo-lightbox-prev,
+.photo-lightbox-next {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  transform: translateY(-50%);
+}
+
+.photo-lightbox-prev { left: .75rem; }
+.photo-lightbox-next { right: .75rem; }
+
+.photo-lightbox-nav[hidden] {
+  display: none;
+}
+
+/* ---------- SIDEBAR BOOKING CARD ---------- */
+.package-detail-sidebar {
+  position: sticky;
+  top: 24px;
+  overflow: hidden;
+  border: 1px solid var(--sy-border);
+  border-radius: 16px;
+  background: var(--sy-card);
+  box-shadow: var(--sy-shadow-lg);
+}
+
+.package-detail-price {
+  padding: 24px;
+  background: var(--sy-navy);
+  color: #fff;
+}
+
+.package-detail-price strong {
+  font-size: 34px;
+  font-weight: 800;
+}
+
+.package-detail-price del {
+  margin-left: 10px;
+  color: #b5c7dc;
+  font-size: 16px;
+}
+
+.package-detail-price small {
+  display: block;
+  margin-top: 6px;
+  color: #d7e4f0;
+  font-size: 13px;
+}
+
+.package-detail-price span {
+  display: inline-block;
+  margin-top: 12px;
+  color: var(--sy-yellow);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.package-detail-book {
+  padding: 22px;
+}
+
+.package-detail-wa,
+.package-detail-call {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-height: 50px;
+  padding: 13px 16px;
+  border-radius: 999px;
+  text-align: center;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 700;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+
+.package-detail-wa {
+  background: #168b4b;
+  color: #fff;
+}
+
+.package-detail-wa:hover {
+  background: #11743e;
+  color: #fff;
+}
+
+.package-detail-call {
+  margin: 12px 0 18px;
+  border: 1px solid var(--sy-border);
+  background: var(--sy-card);
+  color: var(--sy-navy);
+}
+
+.package-detail-call:hover {
+  border-color: var(--sy-blue);
+  color: var(--sy-blue);
+}
+
+.package-detail-sidebar h3 {
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+
+.package-detail-sidebar p {
+  margin: 0;
+  color: var(--sy-muted);
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+/* ---------- MORE EXPERIENCES ---------- */
+.package-more-section {
+  padding: 36px 0 48px;
+  border-top: 1px solid var(--sy-border);
+  background: var(--sy-card);
+}
+
+.package-more-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.package-more-head h2 {
+  margin: 0;
+  color: var(--sy-navy);
+  font-size: clamp(20px, 3vw, 26px);
+  font-weight: 800;
+}
+
+.package-more-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.package-more-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--sy-border);
+  border-radius: 14px;
+  background: var(--sy-bg);
+  color: var(--sy-text);
+  text-decoration: none;
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+
+.package-more-card:hover {
+  transform: translateY(-3px);
+  border-color: #c8d9ec;
+  color: var(--sy-text);
+  box-shadow: var(--sy-shadow);
+}
+
+.package-more-card-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--sy-navy);
+}
+
+.package-more-card-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .25s ease;
+}
+
+.package-more-card:hover .package-more-card-image img {
+  transform: scale(1.04);
+}
+
+.package-more-card-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: .25rem;
+  padding: .85rem .95rem 1rem;
+}
+
+.package-more-card-eyebrow {
+  color: var(--sy-blue);
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.package-more-card-title {
+  color: var(--sy-navy);
+  font-size: .95rem;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.package-more-card-meta {
+  color: var(--sy-muted);
+  font-size: .78rem;
+  line-height: 1.4;
+}
+
+.package-more-card-price {
+  margin-top: auto;
+  padding-top: .5rem;
+  color: var(--sy-navy);
+  font-size: .92rem;
+  font-weight: 800;
+}
+
+.package-more-card-price span {
+  color: var(--sy-muted);
+  font-size: .76rem;
+  font-weight: 500;
+}
+
+/* ---------- NOT FOUND FALLBACK ---------- */
+.package-not-found-wrap {
+  padding: 4rem 0 4.5rem;
+}
+
+.package-not-found {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 2.5rem 1.75rem;
+  border: 1px dashed var(--sy-border);
+  border-radius: 18px;
+  background: var(--sy-card);
+  text-align: center;
+}
+
+.package-not-found i {
+  font-size: 2.4rem;
+  color: var(--sy-blue);
+}
+
+.package-not-found h1 {
+  margin: .85rem 0 .5rem;
+  color: var(--sy-navy);
+  font-size: clamp(22px, 3.5vw, 30px);
+  font-weight: 800;
+}
+
+.package-not-found p {
+  margin: 0 auto 1.5rem;
+  max-width: 440px;
+  color: var(--sy-muted);
+  font-size: .95rem;
+  line-height: 1.65;
+}
+
+.package-not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .75rem;
+}
+
+.package-not-found-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  min-height: 46px;
+  padding: .65rem 1.25rem;
+  border-radius: 999px;
+  font-size: .88rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+
+.package-not-found-btn--primary {
+  background: var(--sy-navy);
+  color: #fff;
+}
+
+.package-not-found-btn--primary:hover {
+  background: var(--sy-blue);
+  color: #fff;
+}
+
+.package-not-found-btn--secondary {
+  border: 1px solid var(--sy-border);
+  background: var(--sy-bg);
+  color: var(--sy-navy);
+}
+
+.package-not-found-btn--secondary:hover {
+  border-color: var(--sy-blue);
+  color: var(--sy-blue);
+}
+
+/* ---------- DARK THEME SUPPORT ---------- */
+html[data-theme="dark"] .package-back-link,
+html[data-theme="dark"] .package-share-btn,
+html[data-theme="dark"] .package-breadcrumb a[aria-current="page"],
+html[data-theme="dark"] .package-detail-facts strong,
+html[data-theme="dark"] .package-detail-section h2,
+html[data-theme="dark"] .package-detail-sidebar h3,
+html[data-theme="dark"] .package-detail-itinerary h3,
+html[data-theme="dark"] .package-detail-call,
+html[data-theme="dark"] .package-more-head h2,
+html[data-theme="dark"] .package-more-card-title,
+html[data-theme="dark"] .package-more-card-price,
+html[data-theme="dark"] .package-not-found h1,
+html[data-theme="dark"] .package-not-found-btn--secondary {
+  color: var(--sy-text);
+}
+
+/* ---------- RESPONSIVE BREAKPOINTS ---------- */
+@media (max-width: 1099.98px) {
+  .package-more-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .package-detail-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Move the Price & Booking box right below Quick Facts on mobile/tablet so visitors
+     can enquire immediately without adding a floating bar over the mobile bottom nav. */
+  .package-detail-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .package-detail-sidebar {
+    position: static;
+    order: -1;
+  }
+}
+
+@media (max-width: 700px) {
+  .package-topbar-inner {
+    gap: .45rem .75rem;
+    padding-block: .6rem;
+  }
+
+  /* Flatten the left wrapper on phones so Back (left) and Share (right) share the first row
+     and the breadcrumb sits cleanly below without leaving Share orphaned on a third row. */
+  .package-topbar-left {
+    display: contents;
+  }
+
+  .package-back-link {
+    order: 1;
+  }
+
+  .package-share-wrap {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .package-breadcrumb {
+    order: 3;
+    flex: 1 0 100%;
+  }
+
+  .package-hero-wrap {
+    padding-top: .85rem;
+  }
+
+  .package-detail-hero {
+    height: 230px;
+    border-radius: 12px;
+  }
+
+  .package-detail-hero-copy {
+    right: 16px;
+    bottom: 16px;
+    left: 16px;
+  }
+
+  .package-detail-hero-copy span {
+    font-size: 9.5px;
+    letter-spacing: 1.5px;
+  }
+
+  .package-detail-hero-copy h1 {
+    font-size: 23px;
+  }
+
+  .package-detail-facts {
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .package-detail-facts > div {
+    min-height: 64px;
+    padding: 12px;
+  }
+
+  .package-detail-layout {
+    padding-block: 20px 32px;
+  }
+
+  .package-detail-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    gap: 16px;
+    background: var(--sy-bg);
+  }
+
+  .package-detail-section {
+    padding: 20px 0 22px;
+  }
+
+  .package-detail-section h2 {
+    font-size: 21px;
+  }
+
+  .package-detail-highlights,
+  .package-detail-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .package-detail-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .package-photo-trigger {
+    height: 128px;
+  }
+
+  .package-more-section {
+    padding: 28px 0 36px;
+  }
+
+  .photo-lightbox {
+    width: calc(100% - 1rem);
+    border-radius: 12px;
+  }
+
+  .photo-lightbox-stage {
+    padding: .5rem;
+  }
+
+  .photo-lightbox-prev { left: .35rem; }
+  .photo-lightbox-next { right: .35rem; }
+}
+
+@media (max-width: 575.98px) {
+  .package-more-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .package-detail-price strong {
+    font-size: 30px;
+  }
+
+  .package-share-btn span {
+    display: inline;
+  }
+}
+
+@media (max-width: 360px) {
+  .package-back-link,
+  .package-share-btn {
+    padding: .42rem .72rem;
+    font-size: .78rem;
+  }
+}

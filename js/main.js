@@ -4,15 +4,12 @@
 
 const activityCatalogFilters = { type: "all", category: "all" };
 const waterTripCatalogFilters = { type: "all", category: "all" };
-let activityItemsForGallery = [];
-let waterTripItemsForGallery = [];
 const activityCatalogState = { sort: "featured" };
 const waterTripCatalogState = { sort: "featured" };
 let renderedActivityItems = [];
 let renderedWaterTrips = [];
 
 document.addEventListener("DOMContentLoaded", async function () {
-  initActivityGallery();
   initYachtPageControls();
   initActivityPageControls();
 
@@ -216,7 +213,8 @@ function applyConfig() {
     privacy: "Privacy Policy | " + C.name,
     terms: "Terms of Use | " + C.name
   };
-  document.title = titles[page] || C.name;
+  // Dynamic pages like /package/ set their own title from loaded data, so leave unknown keys untouched.
+  if (titles[page]) document.title = titles[page];
 }
 
 /* ---------- Homepage & activities card rendering ---------- */
@@ -249,10 +247,10 @@ function renderExperiences(activities) {
       type: activityCatalogFilters.type,
       category: "all"
     };
-    activityItemsForGallery = filterSheetCatalog(items, catalogueFiltersForButtons).slice();
+    let visibleActivities = filterSheetCatalog(items, catalogueFiltersForButtons).slice();
     if (activityCatalogFilters.category !== "all") {
       const categoryFilter = activityCatalogFilters.category;
-      activityItemsForGallery = activityItemsForGallery.filter(function (item) {
+      visibleActivities = visibleActivities.filter(function (item) {
         if (categoryFilter === "Combo") {
           return /combo/i.test(item.category || "");
         }
@@ -263,18 +261,18 @@ function renderExperiences(activities) {
       });
     }
     if (activityCatalogState.sort === "price-asc") {
-      activityItemsForGallery.sort(function (a, b) { return Number(a.price) - Number(b.price); });
+      visibleActivities.sort(function (a, b) { return Number(a.price) - Number(b.price); });
     } else if (activityCatalogState.sort === "price-desc") {
-      activityItemsForGallery.sort(function (a, b) { return Number(b.price) - Number(a.price); });
+      visibleActivities.sort(function (a, b) { return Number(b.price) - Number(a.price); });
     }
     const count = document.getElementById("activityCatalogCount");
     if (count) {
-      const total = activityItemsForGallery.length;
+      const total = visibleActivities.length;
       count.textContent = total + " " + (total === 1 ? "experience" : "experiences") + " available";
     }
     const emptyState = document.getElementById("activitiesEmptyState");
-    if (emptyState) emptyState.hidden = activityItemsForGallery.length > 0;
-    el.innerHTML = activityItemsForGallery.map(activityCard).join("");
+    if (emptyState) emptyState.hidden = visibleActivities.length > 0;
+    el.innerHTML = visibleActivities.map(activityCard).join("");
     document.body.classList.add("catalog-ready");
     document.body.setAttribute("aria-busy", "false");
     window.requestAnimationFrame(function () {
@@ -377,310 +375,6 @@ function initActivityPageControls() {
   }
 }
 
-function initActivityGallery() {
-  const dialog = document.createElement("dialog");
-  dialog.className = "activity-gallery-dialog";
-  dialog.setAttribute("aria-label", "Experience details");
-  document.body.appendChild(dialog);
-
-  document.addEventListener("click", function (event) {
-    const directEnquiry = event.target instanceof Element
-      ? event.target.closest(".card-enquire")
-      : null;
-    if (directEnquiry) {
-      const activityCardEl = directEnquiry.closest(".activity-card");
-      if (activityCardEl) {
-        const index = Number(activityCardEl.dataset.activityIndex);
-        const item = activityItemsForGallery[index];
-        if (item) {
-          event.preventDefault();
-          const message = "Hi " + CONFIG.company.name + ", I'm interested in the " + item.name +
-            " experience (" + String(item.meta || "") + ") at ₹" + fmtPrice(item.price) +
-            " " + String(item.unit || "") + ". Kindly share availability. Thank you.";
-          window.open(waLink(message), "_blank", "noopener,noreferrer");
-          return;
-        }
-      }
-      const waterCardEl = directEnquiry.closest(".water-trip-card");
-      if (waterCardEl) {
-        const index = Number(waterCardEl.dataset.waterTripIndex);
-        const item = waterTripItemsForGallery[index];
-        if (item) {
-          event.preventDefault();
-          const typeLabel = item.type ? catalogLabel(item.type) : "Water Trip";
-          const detailsMeta = [item.duration, item.location || item.meta].filter(Boolean).join(" · ");
-          const message = "Hi " + CONFIG.company.name + ", I'm interested in " + item.name +
-            " (" + typeLabel + (detailsMeta ? " · " + detailsMeta : "") + ") starting from ₹" +
-            fmtPrice(item.price) + " " + String(item.unit || "") +
-            ". Please share availability, boarding jetty, and final price. Thank you.";
-          window.open(waLink(message), "_blank", "noopener,noreferrer");
-          return;
-        }
-      }
-    }
-    const card = event.target instanceof Element
-      ? event.target.closest(".activity-card, .water-trip-card, .home-water-trip-card")
-      : null;
-    if (!card) return;
-    const isWaterTrip = card.classList.contains("water-trip-card") ||
-      card.classList.contains("home-water-trip-card");
-    const index = Number(isWaterTrip ? card.dataset.waterTripIndex : card.dataset.activityIndex);
-    const item = (isWaterTrip ? waterTripItemsForGallery : activityItemsForGallery)[index];
-    if (!item) return;
-    openCatalogGallery(dialog, item, isWaterTrip);
-  });
-
-  dialog.addEventListener("click", function (event) {
-    const detailTab = event.target instanceof Element
-      ? event.target.closest("[data-detail-section]")
-      : null;
-    if (detailTab) {
-      event.preventDefault();
-      const section = dialog.querySelector("#" + detailTab.dataset.detailSection);
-      if (section) section.scrollIntoView({ behavior: "smooth", block: "start" });
-      return;
-    }
-    const button = event.target instanceof Element ? event.target.closest("[data-gallery-action]") : null;
-    if (button) {
-      const action = button.dataset.galleryAction;
-      if (action === "close") {
-        dialog.close();
-      } else if (action === "move") {
-        const track = dialog.querySelector(".activity-gallery-track");
-        const direction = Number(button.dataset.galleryMove);
-        if (track) track.scrollBy({ left: track.clientWidth * direction, behavior: "smooth" });
-      } else if (action === "select") {
-        const track = dialog.querySelector(".activity-gallery-track");
-        const index = Number(button.dataset.galleryIndex);
-        if (track) track.scrollTo({ left: track.clientWidth * index, behavior: "smooth" });
-      }
-    } else if (event.target === dialog) {
-      dialog.close();
-    }
-  });
-}
-
-function defaultPackageContent(item, isWaterTrip) {
-  const title = String(item.name || "this experience");
-  if (!isWaterTrip) {
-    return {
-      departure: item.departure || "10:00 AM",
-      groupSize: item.groupSize || "Up to 10",
-      aboutFallback: "Experience a thrilling Goa water-sports adventure with professional guidance and safety equipment.",
-      highlights: [
-        "Thrilling water-sports experience",
-        "Professional instructors",
-        "Safety equipment",
-        "Crystal-clear beach views",
-        "Flexible groups and families",
-        "Easy WhatsApp confirmation"
-      ],
-      itinerary: [
-        { title: "Arrival at Beach", text: "Arrive at the designated beach and meet your instructor for a safety briefing." },
-        { title: "Gear Up & Safety Briefing", text: "Get fitted with safety equipment and receive instructions for the activity." },
-        { title: "Adventure Activity", text: "Enjoy " + title + " with professional guidance." },
-        { title: "Wrap Up", text: "Return equipment and refresh before finishing the experience." }
-      ],
-      inclusions: [
-        "Multiple water-sports activities",
-        "Professional instructor",
-        "Safety equipment",
-        "Equipment rental"
-      ],
-      exclusions: [
-        "Hotel transfers",
-        "Photos & videos",
-        "Personal expenses",
-        "Tips"
-      ]
-    };
-  }
-
-  const kind = String(item.type || "").toLowerCase();
-  const isCruise = kind === "cruise" || /cruise/i.test(title);
-  if (isCruise) {
-    return {
-      departure: item.departure || "Evening departures (confirm timing)",
-      groupSize: item.groupSize || "Up to 40",
-      aboutFallback: "Enjoy a scenic Mandovi River cruise in Goa with sweeping views, welcoming hospitality, and organized boarding from Panjim.",
-      highlights: [
-        "Scenic cruising along Goa's Mandovi River",
-        "Open-air upper deck & sheltered lower seating",
-        "Onboard music and lively Goan atmosphere",
-        "Views of Panjim promenade & coastal skyline",
-        "Organized Panjim jetty boarding",
-        "Quick WhatsApp ticket confirmation"
-      ],
-      itinerary: [
-        { title: "Jetty Check-In & Boarding", text: "Report at the confirmed Panjim boarding jetty 20–30 minutes before departure." },
-        { title: "Welcome Aboard & Cast Off", text: "Take your spot on the open upper deck or sheltered lounge as the boat sets sail." },
-        { title: "River Cruising & Entertainment", text: "Enjoy " + title + " with music, cool sea breezes, and golden-hour or city-light views." },
-        { title: "Return to Jetty", text: "Dock safely back at the Panjim jetty at the end of the cruise." }
-      ],
-      inclusions: [
-        "Mandovi River cruise entry ticket",
-        "Open upper-deck & indoor seating access",
-        "Onboard music / entertainment (as scheduled)",
-        "Licensed crew and safety equipment"
-      ],
-      exclusions: [
-        "Hotel pickup and drop-off",
-        "Additional food or drinks not listed in ticket tier",
-        "Personal expenses"
-      ]
-    };
-  }
-
-  return {
-    departure: item.departure || "Flexible slots (9:00 AM – 8:00 PM)",
-    groupSize: item.groupSize || (kind === "yacht" ? "Up to 15" : "Up to 10"),
-    aboutFallback: "Enjoy an exclusive private charter on Goan waters with a licensed captain, well-maintained vessel, and flexible timing for sightseeing or celebrations.",
-    highlights: [
-      "Private vessel exclusively for your group",
-      "Licensed captain & experienced local crew",
-      "Certified life jackets & marine safety gear",
-      "Scenic views of Goa's rivers, forts & coastline",
-      "Great for families, couples & group celebrations",
-      "Direct WhatsApp coordination with our Goa team"
-    ],
-    itinerary: [
-      { title: "Boarding & Welcome at Jetty", text: "Arrive at the confirmed Goa jetty 15 minutes before departure to meet our local coordinator." },
-      { title: "Safety Briefing & Cast Off", text: "Complete a quick briefing with your captain before departing onto calm waters." },
-      { title: "Private Cruising Experience", text: "Relax on deck and enjoy " + title + " along Goa's picturesque coastline and riverways." },
-      { title: "Return to Jetty", text: "Cruise comfortably back to your starting jetty at the end of your booked slot." }
-    ],
-    inclusions: [
-      "Exclusive vessel charter for your group",
-      "Licensed captain and onboard crew",
-      "Life jackets and marine safety gear",
-      "Fuel for the confirmed charter route"
-    ],
-    exclusions: [
-      "Hotel pickup and drop-off transfers",
-      "Custom catering, cake, or decorations (available on request)",
-      "Personal expenses and gratuities"
-    ]
-  };
-}
-
-function openCatalogGallery(dialog, item, isWaterTrip) {
-  const images = activityImages(item);
-  const details = String(item.details || item.priceDetails || "").trim();
-  const description = String(item.description || "").trim();
-  const title = String(item.name || "");
-  const meta = String(item.meta || "");
-  const price = fmtPrice(item.price);
-  const unit = String(item.unit || "");
-  const tripType = isWaterTrip ? catalogTypeLabel(item.type) : "";
-  const category = isWaterTrip && item.category ? catalogLabel(item.category) : "";
-  const metaParts = meta.split(" · ").map(function (part) { return part.trim(); }).filter(Boolean);
-  const defaults = defaultPackageContent(item, isWaterTrip);
-  const duration = item.duration || metaParts[0] || "Duration on request";
-  const groupSize = item.groupSize || defaults.groupSize;
-  const location = item.location || metaParts.slice(1).join(" · ") || "Goa";
-  const departure = item.departure || defaults.departure;
-  const highlights = Array.isArray(item.highlights) && item.highlights.length ? item.highlights : defaults.highlights;
-  const itinerary = Array.isArray(item.itinerary) && item.itinerary.length ? item.itinerary : defaults.itinerary;
-  const inclusions = Array.isArray(item.inclusions) && item.inclusions.length ? item.inclusions : defaults.inclusions;
-  const exclusions = Array.isArray(item.exclusions) && item.exclusions.length ? item.exclusions : defaults.exclusions;
-  const originalPrice = Number(item.originalPrice || 0);
-  const saving = originalPrice > Number(item.price) ? originalPrice - Number(item.price) : 0;
-  const savingPercent = originalPrice > Number(item.price)
-    ? Math.round((1 - Number(item.price) / originalPrice) * 100)
-    : 0;
-  const message =
-    "Hi " + CONFIG.company.name + ", I'm interested in the " + title +
-    (isWaterTrip ? " (" + tripType + (category ? ", " + category : "") + ", " + (duration || meta) + ")" : " experience (" + meta + ")") +
-    " at \u20B9" + price + " " + unit +
-    ". Kindly share availability and booking details. Thank you.";
-  const eyebrowText = isWaterTrip
-    ? [category, item.type ? catalogLabel(item.type) : ""].filter(Boolean).join(" · ") || tripType || "On the Water in Goa"
-    : (item.category ? catalogLabel(item.category) : "Goa Experience");
-
-  dialog.innerHTML = `
-    <div class="package-detail">
-      <button class="package-detail-close" type="button" data-gallery-action="close" aria-label="Close details">
-        <i class="bi bi-x-lg" aria-hidden="true"></i>
-      </button>
-      <div class="package-detail-hero">
-        <img src="${esc(images[0] || item.image)}" alt="${esc(title)}" fetchpriority="high">
-        <div class="package-detail-hero-copy">
-          <span>${esc(eyebrowText)}</span>
-          <h1>${esc(title)}</h1>
-        </div>
-      </div>
-      <div class="package-detail-facts">
-        <div><small>Duration</small><strong>${esc(duration)}</strong></div>
-        <div><small>${isWaterTrip ? "Capacity" : "Group size"}</small><strong>${esc(groupSize)}</strong></div>
-        <div><small>Location</small><strong>${esc(location)}</strong></div>
-        <div><small>${isWaterTrip ? "Timings" : "Departure"}</small><strong>${esc(departure)}</strong></div>
-      </div>
-      <div class="package-detail-layout">
-        <div class="package-detail-main">
-          <nav class="package-detail-tabs" aria-label="Package sections">
-            <button type="button" data-detail-section="packageOverview">Overview</button>
-            <button type="button" data-detail-section="packageItinerary">Itinerary</button>
-            <button type="button" data-detail-section="packageInformation">Inclusions</button>
-            <button type="button" data-detail-section="packagePhotos">Photos</button>
-          </nav>
-          <section id="packageOverview" class="package-detail-section">
-            <h2>About This Experience</h2>
-            <p>${esc(description || defaults.aboutFallback)}</p>
-          </section>
-          <section class="package-detail-section">
-            <h2>Highlights</h2>
-            <ul class="package-detail-highlights">
-              ${highlights.map(function (point) { return `<li>${esc(point)}</li>`; }).join("")}
-            </ul>
-          </section>
-          <section id="packageItinerary" class="package-detail-section">
-            <h2>${isWaterTrip ? "Boarding &amp; Sailing Flow" : "Itinerary"}</h2>
-            <ol class="package-detail-itinerary">
-              ${itinerary.map(function (step, index) {
-                return `<li><b>${index + 1}</b><div><h3>${esc(step.title)}</h3><p>${esc(step.text)}</p></div></li>`;
-              }).join("")}
-            </ol>
-          </section>
-          <section id="packageInformation" class="package-detail-section package-detail-columns">
-            <div><h2>Inclusions</h2><ul>${inclusions.map(function (entry) { return `<li>${esc(entry)}</li>`; }).join("")}</ul></div>
-            <div><h2>Exclusions</h2><ul>${exclusions.map(function (entry) { return `<li>${esc(entry)}</li>`; }).join("")}</ul></div>
-          </section>
-          ${details ? `<section class="package-detail-section"><h2>Important Information</h2><p>${esc(details)}</p></section>` : ""}
-          <section id="packagePhotos" class="package-detail-section">
-            <h2>Photo Gallery</h2>
-            <div class="package-detail-gallery">
-              ${images.slice(0, 6).map(function (image, index) {
-                return `<figure><img src="${esc(image)}" alt="${esc(title)} photo ${index + 1}" loading="lazy"></figure>`;
-              }).join("")}
-            </div>
-          </section>
-        </div>
-        <aside class="package-detail-sidebar">
-          <div class="package-detail-price">
-            <strong>\u20B9${price}</strong>
-            ${originalPrice > Number(item.price) ? `<del>\u20B9${fmtPrice(originalPrice)}</del>` : ""}
-            <small>${esc(unit)}</small>
-            ${savingPercent ? `<span>${savingPercent}% OFF · Save ₹${fmtPrice(saving)}</span>` : ""}
-          </div>
-          <div class="package-detail-book">
-            <a class="package-detail-wa" href="${waLink(message)}" target="_blank" rel="noopener">
-              <i class="bi bi-whatsapp" aria-hidden="true"></i> Enquire on WhatsApp <i class="bi bi-arrow-right" aria-hidden="true"></i>
-            </a>
-            <a class="package-detail-call" href="tel:+${esc(CONFIG.company.phoneRaw)}">
-              <i class="bi bi-telephone-fill" aria-hidden="true"></i> Call ${esc(CONFIG.company.phone)}
-            </a>
-            <h3>Plan your experience</h3>
-            <p>Share your preferred date and group size with our team. We will confirm availability, boarding point, final price and booking details.</p>
-          </div>
-        </aside>
-      </div>
-    </div>`;
-
-  dialog.setAttribute("aria-label", title);
-  dialog.showModal();
-  dialog.scrollTop = 0;
-}
-
 function renderYachtsBoatsCruises(DATA) {
   const trips = DATA.waterTrips || [];
   renderedWaterTrips = trips;
@@ -703,23 +397,23 @@ function renderYachtsBoatsCruises(DATA) {
     renderYachtsBoatsCruises({ waterTrips: renderedWaterTrips });
   });
 
-  waterTripItemsForGallery = filterSheetCatalog(trips, waterTripCatalogFilters).slice();
+  const visibleTrips = filterSheetCatalog(trips, waterTripCatalogFilters).slice();
   if (waterTripCatalogState.sort === "price-asc") {
-    waterTripItemsForGallery.sort(function (a, b) { return Number(a.price) - Number(b.price); });
+    visibleTrips.sort(function (a, b) { return Number(a.price) - Number(b.price); });
   } else if (waterTripCatalogState.sort === "price-desc") {
-    waterTripItemsForGallery.sort(function (a, b) { return Number(b.price) - Number(a.price); });
+    visibleTrips.sort(function (a, b) { return Number(b.price) - Number(a.price); });
   }
 
   const count = document.getElementById("waterTripCatalogCount");
   if (count) {
-    const total = waterTripItemsForGallery.length;
+    const total = visibleTrips.length;
     count.textContent = total + " " + (total === 1 ? "water experience" : "water experiences") + " available";
   }
 
   const emptyState = document.getElementById("yachtsEmptyState");
-  if (emptyState) emptyState.hidden = waterTripItemsForGallery.length > 0;
+  if (emptyState) emptyState.hidden = visibleTrips.length > 0;
 
-  el.innerHTML = waterTripItemsForGallery.map(waterCard).join("");
+  el.innerHTML = visibleTrips.map(waterCard).join("");
   document.body.classList.add("catalog-ready");
   document.body.setAttribute("aria-busy", "false");
   window.requestAnimationFrame(function () {
@@ -826,18 +520,14 @@ function renderHomepagePopularWaterTrips(trips) {
   const emptyState = document.getElementById("homeWaterTripsEmpty");
   if (!grid || !emptyState) return;
 
-  waterTripItemsForGallery = trips;
+  // Cards now link to /package/ using each item's slug, so original array indices are no longer needed.
   const popularTrips = trips
-    .map(function (trip, index) { return { trip: trip, index: index }; })
-    .filter(function (entry) {
-      return /cruise|yacht|boat/i.test((entry.trip.type || "") + " " + entry.trip.name);
+    .filter(function (trip) {
+      return /cruise|yacht|boat/i.test((trip.type || "") + " " + trip.name);
     })
     .slice(0, 4);
 
-  grid.innerHTML = popularTrips.map(function (entry) {
-    // Keep original catalog indices so the shared gallery opens the matching trip.
-    return homeWaterTripCard(entry.trip, entry.index);
-  }).join("");
+  grid.innerHTML = popularTrips.map(homeWaterTripCard).join("");
   emptyState.hidden = popularTrips.length > 0;
   grid.hidden = popularTrips.length === 0;
 }

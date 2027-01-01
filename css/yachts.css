@@ -315,6 +315,7 @@ body[data-page="yachts"] .yacht-card:hover {
   background: var(--yacht-navy);
   cursor: pointer;
   text-align: left;
+  text-decoration: none;
 }
 
 .yachts-grid:has(> :nth-child(5)) .yacht-card-photo {
@@ -401,6 +402,7 @@ body[data-page="yachts"] .yacht-card:hover .yacht-card-img {
   color: inherit;
   font: inherit;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
 }
 
@@ -506,12 +508,14 @@ body[data-page="yachts"] .yacht-card:hover .yacht-card-img {
   background: #168b4b;
   color: #fff;
   font: 700 .82rem Poppins, sans-serif;
+  text-decoration: none;
   cursor: pointer;
   transition: background-color .18s ease, transform .18s ease;
 }
 
 .yacht-card-enquire:hover {
   background: #11743e;
+  color: #fff;
   transform: translateY(-1px);
 }
 
@@ -526,6 +530,7 @@ body[data-page="yachts"] .yacht-card:hover .yacht-card-img {
   background: #fff;
   color: var(--yacht-navy);
   font: 700 .82rem Poppins, sans-serif;
+  text-decoration: none;
   cursor: pointer;
   transition: border-color .18s ease, color .18s ease, background-color .18s ease;
 }

@@ -319,6 +319,7 @@ body[data-page="activities"] #experiencesGrid .card:hover {
   border: 0;
   background: var(--act-navy);
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
 }
 
@@ -403,6 +404,7 @@ body[data-page="activities"] .card-body {
   color: inherit;
   font: inherit;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
 }
 
@@ -507,12 +509,14 @@ body[data-page="activities"] .card-body {
   background: #168b4b;
   color: #fff;
   font: 700 .78rem Poppins, sans-serif;
+  text-decoration: none;
   cursor: pointer;
   transition: background-color .18s ease, transform .18s ease;
 }
 
 .card-enquire:hover {
   background: #11743e;
+  color: #fff;
   transform: translateY(-1px);
 }
 
@@ -528,6 +532,7 @@ body[data-page="activities"] .card-body {
   background: #fff;
   color: var(--act-navy);
   font: 700 .78rem Poppins, sans-serif;
+  text-decoration: none;
   cursor: pointer;
   transition: border-color .18s ease, color .18s ease, background-color .18s ease;
 }
