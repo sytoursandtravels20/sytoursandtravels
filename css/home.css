@@ -1558,13 +1558,6 @@ body[data-page="home"] #how .how-text {
   }
   .hero-benefit:nth-child(odd) { border-left: 0; }
   .hero-benefit:nth-child(n + 3) { border-top: 1px solid rgba(10, 37, 64, .14); }
-  body[data-page="home"] .navbar-collapse {
-    margin-top: .65rem;
-    padding: .7rem 1rem;
-    border: 1px solid rgba(255, 255, 255, .18);
-    border-radius: 12px;
-    background: rgba(10, 37, 64, .94);
-  }
   body[data-page="home"] .sy-nav-links .nav-link {
     color: #fff;
   }

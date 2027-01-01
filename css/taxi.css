@@ -775,6 +775,13 @@ body[data-page="taxi"] #site-header {
 }
 
 @media (max-width: 359.98px) {
+  .taxi-form-heading { flex-wrap: wrap; }
+  .taxi-form-heading h1 { white-space: normal; }
+  .taxi-action-button {
+    white-space: normal;
+    padding: .55rem .5rem;
+    font-size: .8rem;
+  }
   .taxi-rate-night-row { grid-template-columns: minmax(0, 1fr); }
   .taxi-pricing-footer .taxi-fleet-book { width: 100%; }
 }

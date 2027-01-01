@@ -117,8 +117,8 @@ document.addEventListener("DOMContentLoaded", async function () {
   });
 
   const componentsReady = Promise.all([
-    loadComponent("site-header", "components/header.html?v=20270101-1800"),
-    loadComponent("site-footer", "components/footer.html?v=20270101-1800")
+    loadComponent("site-header", "components/header.html?v=20270101-1930"),
+    loadComponent("site-footer", "components/footer.html?v=20270101-1930")
   ]);
 
   // Show saved/local content immediately, then replace it when the latest sheet loads.

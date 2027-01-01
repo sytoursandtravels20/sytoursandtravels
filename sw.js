@@ -4,7 +4,7 @@
    browse saved prices and reach our Panjim team in low signal.
    ============================================================ */
 
-const CACHE_VERSION = "sy-pwa-v1";
+const CACHE_VERSION = "sy-pwa-v2";
 const SHELL_CACHE = CACHE_VERSION + "-shell";
 const RUNTIME_CACHE = CACHE_VERSION + "-runtime";
 
@@ -130,6 +130,30 @@ async function staleWhileRevalidate(request) {
   return fresh || Response.error();
 }
 
+async function networkFirst(request) {
+  try {
+    const response = await fetch(request);
+    if (response && response.ok) {
+      return cacheIfOk(RUNTIME_CACHE, request, response);
+    }
+    const cachedOnBadStatus = (await caches.match(request)) || (await caches.match(request, { ignoreSearch: true }));
+    return cachedOnBadStatus || response;
+  } catch (error) {
+    const cached = (await caches.match(request)) || (await caches.match(request, { ignoreSearch: true }));
+    return cached || Response.error();
+  }
+}
+
+function isFreshCodeAsset(pathname) {
+  return (
+    pathname.endsWith(".css") ||
+    pathname.endsWith(".js") ||
+    pathname.endsWith(".html") ||
+    pathname.startsWith("/components/") ||
+    pathname === "/site.webmanifest"
+  );
+}
+
 self.addEventListener("fetch", function (event) {
   const request = event.request;
   if (request.method !== "GET") return;
@@ -154,7 +178,7 @@ self.addEventListener("fetch", function (event) {
     return;
   }
 
-  // Same-origin HTML navigations: network-first so prices stay fresh, with offline fallback.
+  // Same-origin HTML navigations: network-first so prices and updates stay fresh, with offline fallback.
   if (request.mode === "navigate") {
     event.respondWith((async function () {
       try {
@@ -173,6 +197,12 @@ self.addEventListener("fetch", function (event) {
         });
       }
     })());
+    return;
+  }
+
+  // Keep CSS, JS, components, and manifest network-first so code updates appear on the next online load.
+  if (isFreshCodeAsset(url.pathname)) {
+    event.respondWith(networkFirst(request));
     return;
   }
 

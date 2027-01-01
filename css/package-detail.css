@@ -1023,8 +1023,16 @@ html[data-theme="dark"] .package-not-found-btn--secondary {
   }
 }
 
-@media (max-width: 360px) {
-  .package-back-link,
+@media (max-width: 399.98px) {
+  .package-topbar-inner {
+    flex-wrap: wrap;
+    gap: .5rem;
+  }
+  .package-back-link {
+    white-space: normal;
+    padding: .42rem .75rem;
+    font-size: .8rem;
+  }
   .package-share-btn {
     padding: .42rem .72rem;
     font-size: .78rem;

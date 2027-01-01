@@ -344,47 +344,52 @@ html[data-theme="dark"] .sy-footer { border-top: 1px solid var(--sy-border); }
 
 .pwa-offline-bar {
   position: fixed;
-  top: max(.5rem, env(safe-area-inset-top, .5rem));
   right: .75rem;
+  bottom: 1rem;
   left: .75rem;
-  z-index: 1080;
+  z-index: 1050;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: .6rem;
-  max-width: 520px;
+  gap: .65rem;
+  max-width: 480px;
   margin: 0 auto;
-  padding: .5rem .65rem .5rem .85rem;
+  padding: .55rem .65rem .55rem .9rem;
   border: 1px solid rgba(255, 200, 0, .45);
-  border-radius: 999px;
+  border-radius: 16px;
   background: #0a2540;
   color: #fff;
-  font-size: .78rem;
+  font-size: .8rem;
   font-weight: 600;
   box-shadow: 0 10px 26px rgba(5, 18, 31, .28);
 }
 .pwa-offline-text {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: .4rem;
+  gap: .45rem;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  flex: 1 1 auto;
 }
-.pwa-offline-text i { color: #ffc800; flex: 0 0 auto; }
+.pwa-offline-text span {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+  line-height: 1.3;
+}
+.pwa-offline-text i { color: #ffc800; flex: 0 0 auto; font-size: .95rem; }
 .pwa-offline-call {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 34px;
-  padding: .25rem .8rem;
+  min-height: 40px;
+  padding: .3rem .95rem;
   border-radius: 999px;
   background: #ffc800;
   color: #0a2540;
-  font-size: .76rem;
+  font-size: .78rem;
   font-weight: 700;
   text-decoration: none;
+  white-space: nowrap;
   flex: 0 0 auto;
 }
 
@@ -456,6 +461,60 @@ html[data-theme="dark"] .sy-footer { border-top: 1px solid var(--sy-border); }
 }
 .pwa-install-dismiss:hover { background: var(--sy-sky); color: var(--sy-navy); }
 
+/* Homepage Download App section card matching SY navy/yellow theme. */
+.pwa-app-section {
+  padding-top: 0;
+}
+.pwa-app-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem 1.25rem;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1.35rem 1.6rem;
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 90% 15%, rgba(255, 200, 0, .18), transparent 16rem),
+    linear-gradient(125deg, #0a2540 0%, #123a5c 100%);
+  color: #fff;
+  box-shadow: var(--sy-shadow);
+}
+.pwa-app-card-copy {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+  flex: 1 1 320px;
+}
+.pwa-app-card-logo {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, .24);
+  flex: 0 0 56px;
+}
+.pwa-app-card-copy h2 {
+  margin: 0 0 .25rem;
+  color: #fff;
+  font-size: clamp(1.05rem, 2.5vw, 1.22rem);
+  font-weight: 800;
+  line-height: 1.25;
+}
+.pwa-app-card-copy p {
+  margin: 0;
+  color: #d6e4f2;
+  font-size: .85rem;
+  line-height: 1.5;
+}
+.pwa-app-card-btn {
+  flex: 0 0 auto;
+  min-height: 46px;
+  justify-content: center;
+}
+
 .pwa-ios-dialog {
   width: min(360px, calc(100% - 2rem));
   padding: 0;
@@ -488,6 +547,7 @@ html[data-theme="dark"] .sy-footer { border-top: 1px solid var(--sy-border); }
   display: grid;
   width: 40px;
   height: 40px;
+  flex: 0 0 40px;
   place-items: center;
   border: 1px solid var(--sy-border);
   border-radius: 50%;
@@ -504,7 +564,7 @@ html[data-theme="dark"] .sy-footer { border-top: 1px solid var(--sy-border); }
 .pwa-ios-steps {
   display: grid;
   gap: .65rem;
-  margin: 0 0 1.1rem;
+  margin: 0 0 .9rem;
   padding: 0;
   list-style: none;
   font-size: .88rem;
@@ -529,6 +589,16 @@ html[data-theme="dark"] .sy-footer { border-top: 1px solid var(--sy-border); }
   font-weight: 800;
   flex: 0 0 24px;
 }
+.pwa-ios-note {
+  margin: 0 0 1rem;
+  padding: .55rem .75rem;
+  border-radius: 10px;
+  background: #fff6cc;
+  color: #4f3a00;
+  font-size: .78rem;
+  line-height: 1.45;
+}
+.pwa-ios-note[hidden] { display: none; }
 .pwa-ios-done {
   width: 100%;
   min-height: 46px;
@@ -546,14 +616,21 @@ html[data-theme="dark"] .sy-footer { border-top: 1px solid var(--sy-border); }
   bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
   z-index: 1090;
   transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 1.5rem);
   padding: .55rem 1rem;
-  border-radius: 999px;
+  border-radius: 16px;
   background: var(--sy-navy);
   color: #fff;
   font-size: .82rem;
   font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  white-space: normal;
   box-shadow: 0 8px 24px rgba(5, 18, 31, .28);
-  white-space: nowrap;
+}
+body:has(.pwa-offline-bar:not([hidden])) .pwa-toast {
+  bottom: calc(9.25rem + env(safe-area-inset-bottom, 0px));
 }
 
 @media (max-width: 1199.98px) {
@@ -574,7 +651,15 @@ html[data-theme="dark"] .sy-footer { border-top: 1px solid var(--sy-border); }
 }
 
 @media (max-width: 767.98px) {
-  /* Sit cleanly above the fixed .mobile-nav bar so neither overlaps the other. */
+  /* Sit cleanly above the fixed .mobile-nav bar so neither overlaps the other or #site-header. */
+  .pwa-offline-bar {
+    right: .65rem;
+    left: .65rem;
+    bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+    max-width: none;
+    padding: .5rem .6rem .5rem .8rem;
+    font-size: .76rem;
+  }
   .pwa-install-banner {
     right: .65rem;
     left: .65rem;
@@ -589,17 +674,53 @@ html[data-theme="dark"] .sy-footer { border-top: 1px solid var(--sy-border); }
     height: 36px;
     flex-basis: 36px;
   }
+  .pwa-install-copy strong,
+  .pwa-install-copy span {
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
   .pwa-install-copy strong { font-size: .82rem; }
   .pwa-install-copy span { font-size: .7rem; }
   .pwa-install-action { padding: .42rem .8rem; font-size: .78rem; }
-  .pwa-offline-bar { font-size: .74rem; }
+  .pwa-app-card { padding: 1.15rem; }
+  .pwa-app-card-copy { flex: 1 1 100%; align-items: flex-start; }
+  .pwa-app-card-btn { width: 100%; }
+}
+
+@media (max-width: 575.98px) {
+  .btn-sy,
+  .btn-ghost {
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+@media (max-width: 359.98px) {
+  .pwa-install-banner {
+    gap: .4rem;
+    padding: .5rem .55rem;
+  }
+  .pwa-install-logo {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
+  }
+  .pwa-install-action {
+    padding: .4rem .68rem;
+    font-size: .74rem;
+  }
+  .pwa-install-dismiss {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+  }
 }
 
 @media (display-mode: standalone) {
   .pwa-install-banner,
   .sy-install-btn,
-  .sy-footer-install {
+  .sy-footer-install,
+  [data-pwa-install-card] {
     display: none !important;
   }
 }
-

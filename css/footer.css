@@ -159,7 +159,12 @@
   color: var(--sy-text);
   box-shadow: var(--sy-shadow-lg);
 }
-.visitor-enquiry-dialog::backdrop { background: rgba(5, 18, 31, .68); }
+.visitor-enquiry-dialog:modal { overscroll-behavior: contain; }
+.visitor-enquiry-dialog::backdrop {
+  background: rgba(5, 18, 31, .68);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
 .visitor-enquiry-form { display: grid; gap: 1rem; padding: 1.25rem; }
 .visitor-enquiry-heading {
   display: flex;
@@ -259,12 +264,20 @@ html[data-theme="dark"] .visitor-enquiry-heading h2 { color: var(--sy-text); }
   }
   .sy-footer-company-help { display: contents; }
   .sy-footer-contact { grid-column: 1 / -1; }
+  .visitor-enquiry-dialog {
+    max-height: calc(100dvh - 5.5rem - env(safe-area-inset-bottom, 0px));
+  }
+  .visitor-enquiry-form {
+    gap: .6rem;
+    padding: .95rem 1rem 1.1rem;
+  }
   .visitor-enquiry-fields { grid-template-columns: minmax(0, 1fr); }
   .visitor-enquiry-field input,
   .visitor-enquiry-field textarea {
     font-size: 16px;
     min-height: 44px;
   }
+  .visitor-enquiry-field textarea { min-height: 58px; }
   .visitor-enquiry-close {
     width: 44px;
     height: 44px;

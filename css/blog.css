@@ -57,7 +57,7 @@
     position: fixed;
     top: auto;
     right: 1rem;
-    bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px));
+    bottom: calc(4.85rem + env(safe-area-inset-bottom, 0px));
     z-index: 1029;
     min-height: 48px;
   }

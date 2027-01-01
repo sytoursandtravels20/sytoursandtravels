@@ -20,9 +20,17 @@ function isInstalledApp() {
     window.navigator.standalone === true;
 }
 
-function isIosSafariBrowser() {
+function getInstallDeviceKind() {
   const ua = window.navigator.userAgent || "";
-  return /iphone|ipad|ipod/i.test(ua) && /safari/i.test(ua) && !/crios|fxios|edgios|opios/i.test(ua);
+  if (/iphone|ipad|ipod/i.test(ua)) {
+    return /safari/i.test(ua) && !/crios|fxios|edgios|opios/i.test(ua) ? "ios-safari" : "ios-other";
+  }
+  if (/android/i.test(ua)) return "android";
+  return "desktop";
+}
+
+function isIosSafariBrowser() {
+  return getInstallDeviceKind() === "ios-safari";
 }
 
 function isPwaBannerSnoozed() {
@@ -43,10 +51,11 @@ function snoozePwaBanner() {
 }
 
 // Re-run after async header/footer injection so newly inserted [data-pwa-install] buttons match current state.
+// Show download buttons whenever the app is not yet installed so users always have a clear path.
 function syncPwaInstallButtons() {
-  const canInstall = !isInstalledApp() && (Boolean(deferredPwaPrompt) || isIosSafariBrowser());
-  document.querySelectorAll("[data-pwa-install]").forEach(function (btn) {
-    btn.hidden = !canInstall;
+  const installed = isInstalledApp();
+  document.querySelectorAll("[data-pwa-install], [data-pwa-install-card]").forEach(function (el) {
+    el.hidden = installed;
   });
 }
 
@@ -66,29 +75,69 @@ function showPwaToast(text) {
   }, 3200);
 }
 
-function openIosInstallDialog() {
+function buildInstallGuideContent() {
+  const kind = getInstallDeviceKind();
+  if (kind === "ios-safari") {
+    return {
+      intro: "Add SY Tours to your iPhone or iPad Home Screen for quick booking and offline access in Goa:",
+      steps: [
+        'Tap the <strong>Share</strong> button <i class="bi bi-box-arrow-up" aria-hidden="true"></i> in Safari.',
+        "Scroll down, tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>."
+      ],
+      note: ""
+    };
+  }
+  if (kind === "ios-other") {
+    return {
+      intro: "Install SY Tours on your iPhone or iPad Home Screen in 2 quick steps:",
+      steps: [
+        "Open <strong>sytoursandtravels.com</strong> in <strong>Safari</strong>.",
+        'Tap <strong>Share</strong> <i class="bi bi-box-arrow-up" aria-hidden="true"></i> and choose <strong>Add to Home Screen</strong>.'
+      ],
+      note: ""
+    };
+  }
+  if (kind === "android") {
+    return {
+      intro: "Save SY Tours & Travels to your phone's Home Screen — no Play Store download needed:",
+      steps: [
+        "Tap the browser menu (<strong>⋮</strong>) in the top-right corner.",
+        "Tap <strong>Install app</strong> (or <strong>Add to Home screen</strong>)."
+      ],
+      note: "Viewing inside WhatsApp or Instagram? Tap ⋮ and choose Open in Chrome first."
+    };
+  }
+  return {
+    intro: "Save SY Tours & Travels for instant 1-click access from your browser:",
+    steps: [
+      "Click the <strong>Install</strong> icon in your browser's address bar (or open the browser menu).",
+      "Click <strong>Install SY Tours &amp; Travels</strong> to finish."
+    ],
+    note: ""
+  };
+}
+
+function openInstallGuideDialog() {
   if (!pwaIosDialogEl) {
     pwaIosDialogEl = document.createElement("dialog");
     pwaIosDialogEl.className = "pwa-ios-dialog";
     pwaIosDialogEl.setAttribute("closedby", "any");
-    pwaIosDialogEl.setAttribute("aria-labelledby", "pwaIosTitle");
+    pwaIosDialogEl.setAttribute("aria-labelledby", "pwaInstallGuideTitle");
     pwaIosDialogEl.innerHTML =
       '<div class="pwa-ios-inner">' +
         '<div class="pwa-ios-head">' +
-          '<h2 id="pwaIosTitle">Install SY Tours App</h2>' +
-          '<button type="button" class="pwa-ios-close" data-pwa-ios-close aria-label="Close install instructions">' +
+          '<h2 id="pwaInstallGuideTitle">Download SY Tours App</h2>' +
+          '<button type="button" class="pwa-ios-close" data-pwa-guide-close aria-label="Close install instructions">' +
             '<i class="bi bi-x-lg" aria-hidden="true"></i>' +
           '</button>' +
         '</div>' +
-        '<p class="pwa-ios-intro">Add SY Tours to your iPhone or iPad Home Screen for quick booking and offline access in Goa:</p>' +
-        '<ol class="pwa-ios-steps">' +
-          '<li><span>1</span>Tap the <strong>Share</strong> button <i class="bi bi-box-arrow-up" aria-hidden="true"></i> in Safari.</li>' +
-          '<li><span>2</span>Scroll down and tap <strong>Add to Home Screen</strong>.</li>' +
-        '</ol>' +
-        '<button type="button" class="pwa-ios-done" data-pwa-ios-close>Got it</button>' +
+        '<p class="pwa-ios-intro" data-pwa-guide-intro></p>' +
+        '<ol class="pwa-ios-steps" data-pwa-guide-steps></ol>' +
+        '<p class="pwa-ios-note" data-pwa-guide-note hidden></p>' +
+        '<button type="button" class="pwa-ios-done" data-pwa-guide-close>Got it</button>' +
       '</div>';
     pwaIosDialogEl.addEventListener("click", function (event) {
-      if (event.target instanceof Element && event.target.closest("[data-pwa-ios-close]")) {
+      if (event.target instanceof Element && event.target.closest("[data-pwa-guide-close]")) {
         pwaIosDialogEl.close();
       }
     });
@@ -104,7 +153,23 @@ function openIosInstallDialog() {
     }
     document.body.appendChild(pwaIosDialogEl);
   }
+  const content = buildInstallGuideContent();
+  pwaIosDialogEl.querySelector("[data-pwa-guide-intro]").textContent = content.intro;
+  pwaIosDialogEl.querySelector("[data-pwa-guide-steps]").innerHTML = content.steps.map(function (step, idx) {
+    return "<li><span>" + (idx + 1) + "</span><div>" + step + "</div></li>";
+  }).join("");
+  const noteEl = pwaIosDialogEl.querySelector("[data-pwa-guide-note]");
+  noteEl.textContent = content.note;
+  noteEl.hidden = !content.note;
   pwaIosDialogEl.showModal();
+}
+
+function closeMobileNavIfOpen() {
+  const nav = document.querySelector("#site-header .navbar-collapse.show");
+  if (!nav) return;
+  if (typeof window.bootstrap !== "undefined" && window.bootstrap.Collapse) {
+    window.bootstrap.Collapse.getOrCreateInstance(nav).hide();
+  }
 }
 
 function hidePwaBanner() {
@@ -142,22 +207,24 @@ function ensurePwaBanner() {
 }
 
 async function triggerPwaInstall() {
+  closeMobileNavIfOpen();
   if (deferredPwaPrompt) {
-    deferredPwaPrompt.prompt();
+    const promptEvent = deferredPwaPrompt;
+    deferredPwaPrompt = null;
     try {
-      const choice = await deferredPwaPrompt.userChoice;
+      await promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
       if (choice && choice.outcome === "accepted") {
         hidePwaBanner();
       }
+    } catch (error) {
+      openInstallGuideDialog();
     } finally {
-      deferredPwaPrompt = null;
       syncPwaInstallButtons();
     }
     return;
   }
-  if (isIosSafariBrowser()) {
-    openIosInstallDialog();
-  }
+  openInstallGuideDialog();
 }
 
 function initOfflineBar() {
@@ -166,12 +233,15 @@ function initOfflineBar() {
   bar.setAttribute("role", "status");
   const phoneRaw = (typeof CONFIG !== "undefined" && CONFIG.company && CONFIG.company.phoneRaw) || "919021954978";
   bar.innerHTML =
-    '<span class="pwa-offline-text"><i class="bi bi-wifi-off" aria-hidden="true"></i> Offline mode — showing saved Goa prices</span>' +
+    '<span class="pwa-offline-text"><i class="bi bi-wifi-off" aria-hidden="true"></i><span>Offline mode · Saved Goa prices ready</span></span>' +
     '<a class="pwa-offline-call" href="tel:+' + phoneRaw + '">Call</a>';
   document.body.appendChild(bar);
 
   function syncOnlineState() {
-    bar.hidden = window.navigator.onLine !== false;
+    const isOffline = window.navigator.onLine === false;
+    bar.hidden = !isOffline;
+    // Never stack the install banner with the offline bar on mobile screens.
+    if (isOffline) hidePwaBanner();
   }
   syncOnlineState();
   window.addEventListener("online", syncOnlineState);
@@ -199,7 +269,7 @@ function initPwaApp() {
     event.preventDefault();
     deferredPwaPrompt = event;
     syncPwaInstallButtons();
-    if (!isInstalledApp() && !isPwaBannerSnoozed()) {
+    if (!isInstalledApp() && !isPwaBannerSnoozed() && window.navigator.onLine !== false) {
       ensurePwaBanner().hidden = false;
     }
   });
@@ -211,15 +281,11 @@ function initPwaApp() {
     showPwaToast("SY Tours App installed");
   });
 
-  // Expose iOS Safari instructions calmly since Safari does not fire beforeinstallprompt.
-  if (isIosSafariBrowser() && !isInstalledApp()) {
-    syncPwaInstallButtons();
-    if (!isPwaBannerSnoozed()) {
-      ensurePwaBanner().hidden = false;
-    }
-  } else {
-    syncPwaInstallButtons();
+  // Expose iOS Safari banner calmly since Safari does not fire beforeinstallprompt.
+  if (isIosSafariBrowser() && !isInstalledApp() && !isPwaBannerSnoozed() && window.navigator.onLine !== false) {
+    ensurePwaBanner().hidden = false;
   }
+  syncPwaInstallButtons();
 }
 
 function formatText(source, values) {
