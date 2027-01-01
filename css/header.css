@@ -77,8 +77,7 @@
 .sy-nav-links .nav-link:hover,
 .sy-nav-links .nav-link.active { color: #123a5c; }
 
-.sy-nav-links .nav-link.active::after,
-.sy-nav-links .nav-link:hover::after {
+.sy-nav-links .nav-link::after {
   content: "";
   position: absolute;
   left: .9rem; right: .9rem;
@@ -86,6 +85,18 @@
   height: 2px;
   border-radius: 2px;
   background: var(--sy-yellow);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sy-nav-links .nav-link::after {
+    transition: transform .22s var(--sy-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+}
+.sy-nav-links .nav-link.active::after,
+.sy-nav-links .nav-link:hover::after,
+.sy-nav-links .nav-link:focus-visible::after {
+  transform: scaleX(1);
 }
 .sy-nav-menu-title { display: none; }
 .sy-nav-links .nav-link > i,
@@ -150,8 +161,7 @@
     font-size: .875rem;
     white-space: nowrap;
   }
-  .sy-nav-links .nav-link.active::after,
-  .sy-nav-links .nav-link:hover::after {
+  .sy-nav-links .nav-link::after {
     right: .45rem;
     left: .45rem;
   }
@@ -203,8 +213,7 @@
     padding-left: .32rem;
     font-size: .82rem;
   }
-  .sy-nav-links .nav-link.active::after,
-  .sy-nav-links .nav-link:hover::after {
+  .sy-nav-links .nav-link::after {
     right: .32rem;
     left: .32rem;
   }
@@ -226,8 +235,7 @@
     padding-left: .28rem;
     font-size: .8rem;
   }
-  .sy-nav-links .nav-link.active::after,
-  .sy-nav-links .nav-link:hover::after {
+  .sy-nav-links .nav-link::after {
     right: .28rem;
     left: .28rem;
   }
@@ -367,6 +375,7 @@
     background: linear-gradient(100deg, #ffc928, #ffdb57);
     color: #092c48;
   }
+  .sy-nav-links .nav-link::after,
   .sy-nav-links .nav-link.active::after,
   .sy-nav-links .nav-link:hover::after { display: none; }
   /* Match .sy-nav-links .nav-link > i specificity so mobile carets stay visible. */
@@ -389,6 +398,21 @@
     background: rgba(255, 255, 255, .08);
   }
   .sy-nav-rentals[open] > .sy-nav-submenu { display: grid; }
+  @media (prefers-reduced-motion: no-preference) {
+    .sy-nav-rentals::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      opacity: 1;
+      transition:
+        block-size .24s var(--sy-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+        opacity .2s ease,
+        content-visibility .24s allow-discrete;
+    }
+    .sy-nav-rentals:not([open])::details-content {
+      block-size: 0;
+      opacity: 0;
+    }
+  }
   .sy-nav-sublink {
     display: flex;
     min-height: 40px;

@@ -5,7 +5,122 @@ document.documentElement.dataset.theme = "light";
 document.addEventListener("DOMContentLoaded", function () {
   initMobileRentalMenus();
   initPwaApp();
+  initScrollRevealFallback();
 });
+
+// Probe discrete display transition support so Safari/Firefox animate dialog exits smoothly before close().
+let supportsDisplayTransition;
+function canTransitionDisplay() {
+  if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+  if (!window.CSS || !window.CSS.supports || !window.CSS.supports("transition-behavior", "allow-discrete") || !document.body) {
+    return false;
+  }
+  const probe = document.createElement("div");
+  probe.style.cssText = "transition: display 1s allow-discrete !important; display: block;";
+  document.body.appendChild(probe);
+  window.getComputedStyle(probe).display;
+  probe.style.display = "none";
+  supportsDisplayTransition = window.getComputedStyle(probe).display === "block";
+  probe.remove();
+  return supportsDisplayTransition;
+}
+
+function supportsTopLayerExit() {
+  return Boolean(window.CSS && window.CSS.supports && window.CSS.supports("overlay", "auto") && canTransitionDisplay());
+}
+
+async function closeAnimatedDialog(dialog) {
+  if (!dialog || !dialog.open) return;
+  if (!supportsTopLayerExit()) {
+    dialog.setAttribute("data-closing", "");
+    const animations = typeof dialog.getAnimations === "function" ? dialog.getAnimations({ subtree: true }) : [];
+    if (animations.length > 0) {
+      await Promise.race([
+        Promise.allSettled(animations.map(function (anim) { return anim.finished; })),
+        new Promise(function (resolve) { window.setTimeout(resolve, 600); })
+      ]);
+    }
+    if (!dialog.hasAttribute("data-closing")) return;
+    dialog.removeAttribute("data-closing");
+  }
+  if (dialog.open) dialog.close();
+}
+
+const SY_REVEAL_SELECTOR = [
+  ".section-head",
+  ".taxi-pricing-heading",
+  ".taxi-sightseeing-heading",
+  ".offers-page-section-heading",
+  ".package-more-head",
+  ".home-shortcut-card",
+  ".why-item",
+  ".how-item",
+  ".mobile-why-benefits .hero-benefit",
+  ".home-water-trip-card",
+  ".home-reviews-cta-card",
+  ".pwa-app-card",
+  ".sy-card",
+  ".card.activity-card",
+  ".yacht-card",
+  ".taxi-pricing-card",
+  ".taxi-sightseeing-card",
+  ".offer-card",
+  ".blog-card",
+  ".about-offering",
+  ".about-founder-card",
+  ".about-metric",
+  ".faq-item",
+  ".contact-form",
+  ".package-details-card",
+  ".package-more-card"
+].join(",");
+
+// Only runs when native CSS scroll-driven animations are unavailable and motion is permitted.
+function initScrollRevealFallback() {
+  if (!("IntersectionObserver" in window)) return;
+  if (window.CSS && window.CSS.supports && window.CSS.supports("(animation-timeline: view()) and (animation-range: entry)")) return;
+  if (!window.matchMedia || !window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+
+  const observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.remove("sy-reveal-pending");
+      entry.target.classList.add("sy-reveal-visible");
+      observer.unobserve(entry.target);
+    });
+  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
+
+  function register(root) {
+    if (!root || !root.querySelectorAll) return;
+    const targets = [];
+    if (root.matches && root.matches(SY_REVEAL_SELECTOR)) targets.push(root);
+    root.querySelectorAll(SY_REVEAL_SELECTOR).forEach(function (el) { targets.push(el); });
+    targets.forEach(function (el) {
+      if (el.dataset.syRevealBound) return;
+      el.dataset.syRevealBound = "1";
+      // Keep above-the-fold and back-scroll-restored items immediately visible to avoid flicker.
+      if (el.getBoundingClientRect().top > window.innerHeight * 0.95) {
+        el.classList.add("sy-reveal-pending");
+        observer.observe(el);
+      }
+    });
+  }
+
+  register(document);
+
+  const dynamicIds = ["rentalGrid", "activitiesGrid", "yachtsGrid", "homeWaterTripsGrid", "whyGrid", "howGrid", "offersGrid", "blogGrid"];
+  const mutationObserver = new MutationObserver(function (mutations) {
+    mutations.forEach(function (mutation) {
+      mutation.addedNodes.forEach(function (node) {
+        if (node.nodeType === 1) register(node);
+      });
+    });
+  });
+  dynamicIds.forEach(function (id) {
+    const container = document.getElementById(id);
+    if (container) mutationObserver.observe(container, { childList: true });
+  });
+}
 
 const PWA_DISMISS_KEY = "sy-pwa-banner-dismissed";
 const PWA_DISMISS_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -138,8 +253,12 @@ function openInstallGuideDialog() {
       '</div>';
     pwaIosDialogEl.addEventListener("click", function (event) {
       if (event.target instanceof Element && event.target.closest("[data-pwa-guide-close]")) {
-        pwaIosDialogEl.close();
+        closeAnimatedDialog(pwaIosDialogEl);
       }
+    });
+    pwaIosDialogEl.addEventListener("cancel", function (event) {
+      event.preventDefault();
+      closeAnimatedDialog(pwaIosDialogEl);
     });
     // Fallback backdrop dismiss for Safari builds without <dialog closedby="any">.
     if (!("closedBy" in HTMLDialogElement.prototype)) {
@@ -148,7 +267,7 @@ function openInstallGuideDialog() {
         const rect = pwaIosDialogEl.getBoundingClientRect();
         const inside = rect.top <= event.clientY && event.clientY <= rect.top + rect.height &&
           rect.left <= event.clientX && event.clientX <= rect.left + rect.width;
-        if (!inside) pwaIosDialogEl.close();
+        if (!inside) closeAnimatedDialog(pwaIosDialogEl);
       });
     }
     document.body.appendChild(pwaIosDialogEl);
@@ -353,8 +472,12 @@ function initVisitorEnquiry() {
 
   dialog.addEventListener("click", function (event) {
     if (event.target instanceof Element && event.target.closest("[data-close-visitor-enquiry]")) {
-      dialog.close();
+      closeAnimatedDialog(dialog);
     }
+  });
+  dialog.addEventListener("cancel", function (event) {
+    event.preventDefault();
+    closeAnimatedDialog(dialog);
   });
 
   form.addEventListener("submit", function (event) {
@@ -378,7 +501,7 @@ function initVisitorEnquiry() {
     } else {
       window.location.assign(waLink(message));
     }
-    dialog.close();
+    closeAnimatedDialog(dialog);
   });
 }
 

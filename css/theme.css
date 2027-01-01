@@ -724,3 +724,356 @@ body:has(.pwa-offline-bar:not([hidden])) .pwa-toast {
     display: none !important;
   }
 }
+
+/* ---------- REFINED MOTION & MICRO-INTERACTIONS ---------- */
+/* Restrained, executive easing shared site-wide: fast settle, zero bounce, compositor-only. */
+:root {
+  --sy-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --sy-motion-fast: 180ms;
+  --sy-motion-base: 260ms;
+  --sy-motion-enter: 420ms;
+  interpolate-size: allow-keywords;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Native cross-document view transitions give MPA page changes a calm, app-like cross-fade. */
+  @view-transition {
+    navigation: auto;
+  }
+
+  @keyframes sy-page-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+
+  @keyframes sy-page-in {
+    from {
+      opacity: 0;
+      translate: 0 6px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  ::view-transition-old(root) {
+    animation: sy-page-out 200ms ease-out both;
+  }
+
+  ::view-transition-new(root) {
+    animation: sy-page-in 260ms var(--sy-ease-out) both;
+  }
+
+  @media (max-width: 767.98px) {
+    /* Anchor the fixed mobile bottom nav during cross-document transitions like a native app shell. */
+    .mobile-nav {
+      view-transition-name: sy-mobile-nav;
+    }
+  }
+
+  /* Subtle hero copy entrance (never delays or hides hero LCP images). */
+  @keyframes sy-fade-up {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  :is(
+    .about-hero-inner,
+    .contact-hero .container,
+    .offers-page-hero-inner,
+    .faq-hero-content,
+    .blog-hero .container,
+    .page-hero-inner,
+    .activity-heading,
+    .yachts-hero-inner
+  ) > * {
+    animation: sy-fade-up var(--sy-motion-enter) var(--sy-ease-out) backwards;
+  }
+
+  :is(
+    .about-hero-inner,
+    .contact-hero .container,
+    .offers-page-hero-inner,
+    .faq-hero-content,
+    .blog-hero .container,
+    .page-hero-inner,
+    .activity-heading,
+    .yachts-hero-inner
+  ) > :nth-child(2) { animation-delay: 60ms; }
+
+  :is(
+    .about-hero-inner,
+    .contact-hero .container,
+    .offers-page-hero-inner,
+    .faq-hero-content,
+    .blog-hero .container,
+    .page-hero-inner,
+    .activity-heading,
+    .yachts-hero-inner
+  ) > :nth-child(3) { animation-delay: 120ms; }
+
+  :is(
+    .about-hero-inner,
+    .contact-hero .container,
+    .offers-page-hero-inner,
+    .faq-hero-content,
+    .blog-hero .container,
+    .page-hero-inner,
+    .activity-heading,
+    .yachts-hero-inner
+  ) > :nth-child(4) { animation-delay: 180ms; }
+
+  body[data-page="home"] .hero-actions,
+  body[data-page="home"] .hero-benefits:not(.mobile-why-benefits) {
+    animation: sy-fade-up 380ms var(--sy-ease-out) backwards;
+  }
+
+  /* Scroll-driven entrance reveals: use backwards fill so settled cards release any transform layer,
+     keeping :hover lifts crisp and avoiding fixed-position containing-block traps on rental popovers. */
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes sy-reveal-rise {
+      from {
+        opacity: 0.08;
+        translate: 0 18px;
+        scale: 0.985;
+      }
+      to {
+        opacity: 1;
+        translate: 0 0;
+        scale: 1;
+      }
+    }
+
+    :is(
+      .section-head,
+      .taxi-pricing-heading,
+      .taxi-sightseeing-heading,
+      .offers-page-section-heading,
+      .package-more-head,
+      .home-shortcut-card,
+      .why-item,
+      .how-item,
+      .mobile-why-benefits .hero-benefit,
+      .home-water-trip-card,
+      .home-reviews-cta-card,
+      .pwa-app-card,
+      .sy-card,
+      .card.activity-card,
+      .yacht-card,
+      .taxi-pricing-card,
+      .taxi-sightseeing-card,
+      .offer-card,
+      .blog-card,
+      .about-offering,
+      .about-founder-card,
+      .about-metric,
+      .faq-item,
+      .contact-form,
+      .package-details-card,
+      .package-more-card
+    ) {
+      animation: sy-reveal-rise auto var(--sy-ease-out) backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+
+    .rental-grid .rental-card:has(.rental-price-info.is-positioned[open]) {
+      animation: none;
+    }
+  }
+
+  /* Lightweight JS IntersectionObserver fallback classes for browsers without scroll-driven animations. */
+  .sy-reveal-pending {
+    opacity: 0.08;
+    translate: 0 18px;
+    scale: 0.985;
+  }
+
+  .sy-reveal-visible {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+    transition:
+      opacity var(--sy-motion-enter) var(--sy-ease-out),
+      translate var(--sy-motion-enter) var(--sy-ease-out),
+      scale var(--sy-motion-enter) var(--sy-ease-out);
+  }
+
+  /* Smooth entry for floating bars, toasts, and mobile rental submenu popover. */
+  :is(
+    .pwa-install-banner,
+    .pwa-offline-bar,
+    .pwa-toast,
+    .mobile-rental-menu
+  ):not([hidden]) {
+    transition:
+      opacity 220ms var(--sy-ease-out),
+      translate 220ms var(--sy-ease-out);
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 10px;
+    }
+  }
+
+  /* Tactile press feedback for touch and pointer controls. */
+  :is(
+    .btn-sy,
+    .btn-ghost,
+    .btn-book,
+    .sy-install-btn,
+    .pwa-install-action,
+    .pwa-offline-call,
+    .package-btn-wa,
+    .package-btn-call,
+    .taxi-action-button,
+    .taxi-fleet-book,
+    .offer-card-cta,
+    .card-enquire,
+    .category-view,
+    .home-reviews-link,
+    .home-reviews-wa
+  ):active {
+    transform: scale(0.975);
+  }
+
+  :is(.home-shortcut-card, .home-water-trip-card, .package-more-card):active {
+    transform: scale(0.985);
+  }
+
+  /* Mobile bottom navigation active indicator and subtle icon settle. */
+  .mobile-nav-item {
+    position: relative;
+    transition: color var(--sy-motion-fast) ease;
+  }
+
+  .mobile-nav-item i {
+    transition: transform var(--sy-motion-fast) var(--sy-ease-out);
+  }
+
+  .mobile-nav-item:active i {
+    transform: scale(0.9);
+  }
+
+  .mobile-nav-item.is-active i {
+    transform: translateY(-1px) scale(1.06);
+  }
+
+  .mobile-nav-item.is-active::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 24px;
+    height: 2.5px;
+    border-radius: 999px;
+    background: var(--sy-navy);
+    translate: -50% 0;
+
+    @starting-style {
+      opacity: 0;
+      scale: 0.4 1;
+    }
+
+    transition:
+      opacity var(--sy-motion-fast) ease,
+      scale var(--sy-motion-base) var(--sy-ease-out);
+  }
+
+  /* Directional arrow micro-glide on desktop pointer devices. */
+  @media (hover: hover) and (pointer: fine) {
+    :is(
+      .home-shortcut-arrow,
+      .home-water-trip-arrow,
+      .category-view i,
+      .btn-book i,
+      .section-link i,
+      .offers-page-back i,
+      .package-back-link i,
+      .sy-nav-links .nav-link > .sy-nav-caret
+    ) {
+      transition: transform var(--sy-motion-fast) var(--sy-ease-out);
+    }
+
+    :is(.home-shortcut-card, .home-water-trip-card):hover :is(.home-shortcut-arrow, .home-water-trip-arrow),
+    :is(.category-view, .btn-book, .section-link):hover i {
+      transform: translateX(3px);
+    }
+
+    :is(.offers-page-back, .package-back-link):hover i {
+      transform: translateX(-3px);
+    }
+  }
+}
+
+/* Top-layer <dialog> entry & exit transitions with data-closing fallback for Safari/Firefox. */
+:is(.pwa-ios-dialog, .visitor-enquiry-dialog, .taxi-map-dialog, .photo-lightbox) {
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.24s;
+  transition-timing-function: var(--sy-ease-out);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.pwa-ios-dialog, .visitor-enquiry-dialog, .taxi-map-dialog, .photo-lightbox) {
+    transform: scale(0.96) translateY(8px);
+  }
+}
+
+:is(.pwa-ios-dialog, .visitor-enquiry-dialog, .taxi-map-dialog, .photo-lightbox)[open]:where(:not([data-closing])) {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.pwa-ios-dialog, .visitor-enquiry-dialog, .taxi-map-dialog, .photo-lightbox)[open]:where(:not([data-closing])) {
+    transform: scale(1) translateY(0);
+
+    @starting-style {
+      transform: scale(0.96) translateY(8px);
+    }
+  }
+}
+
+:is(.pwa-ios-dialog, .visitor-enquiry-dialog, .taxi-map-dialog, .photo-lightbox)::backdrop {
+  background-color: rgba(5, 18, 31, 0);
+  transition-property: background-color, display, overlay;
+  transition-duration: 0.24s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+:is(.pwa-ios-dialog, .visitor-enquiry-dialog, .taxi-map-dialog)[open]:where(:not([data-closing]))::backdrop {
+  background-color: rgba(5, 18, 31, .68);
+
+  @starting-style {
+    background-color: rgba(5, 18, 31, 0);
+  }
+}
+
+.photo-lightbox[open]:where(:not([data-closing]))::backdrop {
+  background-color: rgba(5, 18, 31, .9);
+
+  @starting-style {
+    background-color: rgba(5, 18, 31, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.pwa-ios-dialog, .visitor-enquiry-dialog, .taxi-map-dialog, .photo-lightbox),
+  :is(.pwa-ios-dialog, .visitor-enquiry-dialog, .taxi-map-dialog, .photo-lightbox)::backdrop {
+    transition-duration: 0.1s;
+  }
+}
+
