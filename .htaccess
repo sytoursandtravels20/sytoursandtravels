@@ -29,6 +29,8 @@ RewriteEngine On
   <FilesMatch "\.(png|jpe?g|webp|svg)$">
     Header set Cache-Control "public, max-age=2592000"
   </FilesMatch>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
 </IfModule>
 
 <IfModule mod_filter.c>
@@ -42,9 +44,9 @@ RewriteEngine On
   AddType application/manifest+json .webmanifest
 </IfModule>
 
-# Redirect /index.html → /  (clean URL)
-RewriteCond %{THE_REQUEST} \s/index\.html [NC]
-RewriteRule ^index\.html$ / [R=301,L]
+# Redirect /index.html and /subdir/index.html → / and /subdir/ (clean canonical URLs)
+RewriteCond %{THE_REQUEST} \s/+(?:(.+)/)?index\.html(?:[\s?]|$) [NC]
+RewriteRule ^(?:.+/)?index\.html$ /%1 [R=301,L]
 
-# Allow /home to serve the homepage
-RewriteRule ^home/?$ index.html [L]
+# Canonicalize /home to / so search engines never index a duplicate homepage
+RewriteRule ^home/?$ / [R=301,L]

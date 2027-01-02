@@ -288,24 +288,7 @@ function applyConfig() {
   const activityFormCall = document.getElementById("activityFormCall");
   if (activityFormCall) activityFormCall.href = primaryCtaHref;
 
-  const page = document.body.dataset.page;
-  const titles = {
-    home: "Explore Goa | Rentals & Experiences | " + C.name,
-    about: "About " + C.name + " | Goa",
-    faq: "Frequently Asked Questions | " + C.name,
-    rentals: "Car Rentals in Goa | " + C.name,
-    offers: "Offers & Discounts | " + C.name,
-    taxi: "Taxi Service in Goa | " + C.name,
-    activities: "Water Activities in Goa | " + C.name,
-    "two-wheelers": "Bike & Scooter Rentals in Goa | " + C.name,
-    yachts: "Yacht, Boat & Cruise Trips in Goa | " + C.name,
-    blog: "Goa Travel Stories | " + C.name,
-    contact: "Contact " + C.name + " | Goa",
-    privacy: "Privacy Policy | " + C.name,
-    terms: "Terms of Use | " + C.name
-  };
-  // Dynamic pages like /package/ set their own title from loaded data, so leave unknown keys untouched.
-  if (titles[page]) document.title = titles[page];
+  // Leave document.title to each page's HTML <title> (or dynamic loader) as the single source of truth for SEO.
 }
 
 /* ---------- Homepage & activities card rendering ---------- */

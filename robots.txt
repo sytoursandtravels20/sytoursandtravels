@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /components/
+Disallow: /offline/
 
 Sitemap: https://www.sytoursandtravels.com/sitemap.xml

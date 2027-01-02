@@ -594,7 +594,5 @@ function applyConfig() {
   const ctaWa = document.getElementById("ctaWa");
   if (ctaWa) ctaWa.href = waLink("Hi " + C.name + ", I'd like to enquire about renting a vehicle in Goa. Please share availability.");
 
-  document.title = rentalPageType === "two-wheeler"
-    ? "Scooty & Bike Rentals in Goa | " + C.name
-    : "Car Rentals in Goa | " + C.name;
+  // Keep each page's HTML <title> as the single source of truth for SEO.
 }

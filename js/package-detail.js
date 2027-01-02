@@ -255,6 +255,82 @@
     moreSection.hidden = false;
   }
 
+  // Keep canonical URL, social previews, and structured data aligned with the active package.
+  function syncPackageSeo(item, kind, title, desc, imageUrl) {
+    const base = "https://www.sytoursandtravels.com";
+    const isWaterTrip = kind === "water";
+    const canonicalUrl = base + "/" + packageDetailUrl(item, kind);
+    const fullTitle = title + " | " + CONFIG.company.name;
+    let absoluteImage = base + "/assets/images/explore-goa-desktop-banner.webp";
+    if (imageUrl) {
+      try {
+        absoluteImage = new URL(imageUrl, base + "/").href;
+      } catch (error) {
+        // Keep default banner if image URL is malformed.
+      }
+    }
+    const setAttr = function (id, attr, value) {
+      const el = document.getElementById(id);
+      if (el) el.setAttribute(attr, value);
+    };
+    setAttr("packageCanonical", "href", canonicalUrl);
+    setAttr("packageOgTitle", "content", fullTitle);
+    setAttr("packageOgDesc", "content", desc);
+    setAttr("packageOgUrl", "content", canonicalUrl);
+    setAttr("packageOgImage", "content", absoluteImage);
+    setAttr("packageTwTitle", "content", fullTitle);
+    setAttr("packageTwDesc", "content", desc);
+    setAttr("packageTwImage", "content", absoluteImage);
+
+    let ldEl = document.getElementById("packageJsonLd");
+    if (!ldEl) {
+      ldEl = document.createElement("script");
+      ldEl.type = "application/ld+json";
+      ldEl.id = "packageJsonLd";
+      document.head.appendChild(ldEl);
+    }
+    const sectionUrl = base + (isWaterTrip ? "/yachts/" : "/activities/");
+    const sectionName = isWaterTrip ? "Yachts & Boats" : "Water Activities";
+    const numericPrice = Number(item.price || 0);
+    const tripSchema = {
+      "@type": "TouristTrip",
+      name: title,
+      description: desc,
+      url: canonicalUrl,
+      image: absoluteImage,
+      touristType: isWaterTrip ? "Cruises & Yachts" : "Adventure & Water Sports",
+      provider: {
+        "@type": "TravelAgency",
+        "@id": base + "/#business",
+        name: CONFIG.company.name,
+        url: base + "/"
+      }
+    };
+    if (numericPrice > 0) {
+      tripSchema.offers = {
+        "@type": "Offer",
+        price: String(numericPrice),
+        priceCurrency: "INR",
+        availability: "https://schema.org/InStock",
+        url: canonicalUrl
+      };
+    }
+    ldEl.textContent = JSON.stringify({
+      "@context": "https://schema.org",
+      "@graph": [
+        tripSchema,
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: base + "/" },
+            { "@type": "ListItem", position: 2, name: sectionName, item: sectionUrl },
+            { "@type": "ListItem", position: 3, name: title, item: canonicalUrl }
+          ]
+        }
+      ]
+    });
+  }
+
   function renderPackage(item, kind, list) {
     const isWaterTrip = kind === "water";
     const title = String(item.name || "Goa Experience");
@@ -293,9 +369,11 @@
     currentBackTarget = getBackTarget(isWaterTrip);
     setSectionNavHighlight(kind);
     document.title = title + " | " + CONFIG.company.name;
+    const seoDesc = description || defaults.aboutFallback;
     if (metaDescription) {
-      metaDescription.content = description || defaults.aboutFallback;
+      metaDescription.content = seoDesc;
     }
+    syncPackageSeo(item, kind, title, seoDesc, images[0] || item.image || "");
 
     root.innerHTML = `
       <div class="package-topbar">

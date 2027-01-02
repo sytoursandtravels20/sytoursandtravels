@@ -5,16 +5,22 @@
   <meta charset="UTF-8" />
   <base href="/" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>About SY Tours &amp; Travels | Goa</title>
-  <meta name="description" content="Get to know SY Tours &amp; Travels, your Panjim-based starting point for exploring Goa by road and water." />
+  <title>About SY Tours &amp; Travels | Travel Agency in Panjim, Goa</title>
+  <meta name="description" content="Meet SY Tours &amp; Travels, founded by Mohammed Yunus Shaikh in Panjim, Goa — your local partner for car rentals, taxis, water sports, yachts &amp; cruises." />
   <link rel="canonical" href="https://www.sytoursandtravels.com/about/" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="About SY Tours &amp; Travels | Goa" />
+  <meta property="og:site_name" content="SY Tours &amp; Travels" />
+  <meta property="og:locale" content="en_IN" />
+  <meta property="og:title" content="About SY Tours &amp; Travels | Travel Agency in Panjim, Goa" />
   <meta property="og:description" content="Meet the Panjim-based team helping visitors explore Goa by road and water." />
   <meta property="og:url" content="https://www.sytoursandtravels.com/about/" />
   <meta property="og:image" content="https://www.sytoursandtravels.com/assets/images/explore-goa-desktop-banner.webp" />
-  <meta property="og:image:alt" content="Goa travel experiences, rentals, water activities, and cruises" />
+  <meta property="og:image:alt" content="SY Tours &amp; Travels local travel team in Panjim, Goa" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="About SY Tours &amp; Travels | Travel Agency in Panjim, Goa" />
+  <meta name="twitter:description" content="Meet the Panjim-based team helping visitors explore Goa by road and water." />
+  <meta name="twitter:image" content="https://www.sytoursandtravels.com/assets/images/explore-goa-desktop-banner.webp" />
+  <meta name="twitter:image:alt" content="SY Tours &amp; Travels local travel team in Panjim, Goa" />
   <meta name="theme-color" content="#0A2540" />
   <link rel="icon" type="image/svg+xml" href="/sy-logo.svg" />
   <link rel="manifest" href="/site.webmanifest" />
@@ -36,7 +42,41 @@
   <link href="css/theme.css?v=20270101-2000" rel="stylesheet" />
   <link href="css/about.css?v=20270101-1430" rel="stylesheet" />
   <script type="application/ld+json">
-    {"@context":"https://schema.org","@type":"AboutPage","name":"About SY Tours & Travels","url":"https://www.sytoursandtravels.com/about/","mainEntity":{"@type":"Person","name":"Mohammed Yunus Shaikh","jobTitle":"Founder","worksFor":{"@type":"TravelAgency","name":"SY Tours & Travels","url":"https://www.sytoursandtravels.com/"}}}
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "AboutPage",
+      "name": "About SY Tours & Travels",
+      "url": "https://www.sytoursandtravels.com/about/",
+      "mainEntity": {
+        "@type": "Person",
+        "name": "Mohammed Yunus Shaikh",
+        "jobTitle": "Founder",
+        "worksFor": {
+          "@id": "https://www.sytoursandtravels.com/#business"
+        }
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://www.sytoursandtravels.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "About Us",
+          "item": "https://www.sytoursandtravels.com/about/"
+        }
+      ]
+    }
+  ]
+}
   </script>
 </head>
 <body data-page="about">
@@ -56,7 +96,7 @@
       <div class="container">
         <div class="row g-4 g-lg-5 align-items-center">
           <div class="col-lg-6">
-            <img class="about-story-image" src="https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=960&q=72" alt="A view of Goa's coastline" loading="lazy" />
+            <img class="about-story-image" src="https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=960&q=72" alt="A view of Goa's coastline" width="960" height="720" loading="lazy" decoding="async" />
           </div>
           <div class="col-lg-6">
             <span class="about-kicker">OUR PLACE</span>
@@ -161,6 +201,6 @@
   <script src="js/config.js" defer></script>
   <script src="js/data.js?v=20261230-1808" defer></script>
   <script src="js/components.js?v=20270101-2000" defer></script>
-  <script src="js/main.js?v=20270101-1930" defer></script>
+  <script src="js/main.js?v=20270102-0615" defer></script>
 </body>
 </html>
